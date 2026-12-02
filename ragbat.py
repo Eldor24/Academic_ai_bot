@@ -52,7 +52,8 @@ esc = lambda t: html.escape(str(t), quote=False)
 # ═══════════════════════════════════════════════════════════════════
 # NARXLAR VA TUGMA
 # ═══════════════════════════════════════════════════════════════════
-NARX = {"rg_bitta": 2, "rg_guruh": 4, "rg_shablon": 1, "rg_dars": 6, "rg_natija": 5}
+import narxlar as _N
+NARX = {k: _N.NARX[k] for k in ("rg_bitta", "rg_guruh", "rg_shablon", "rg_dars", "rg_natija")}   # so'mda
 X.NARX.update(NARX)
 X.BTN["uz"]["ragbat"] = "🏅 Rag'batlantirish"
 X.BTN["ru"]["ragbat"] = "🏅 Поощрение"
@@ -65,15 +66,15 @@ _TX = {
         "intro": ("🏅 <b>Rag'batlantirish</b>\n\n"
                   "O'quvchi, talaba, hamkasb yoki jamoani chiroyli va rasmiy shaklda taqdirlang:\n\n"
                   "🏅 <b>Tashakkurnoma va yorliqlar</b> — faxriy yorliq, maqtov yorlig'i, sertifikat, diplom… "
-                  "8 xil dizayn (rasmiy va bolalar uchun), bitta odamga yoki butun guruhga — {rg_bitta} 🪙 dan\n"
+                  "8 xil dizayn (rasmiy va bolalar uchun), bitta odamga yoki butun guruhga — {rg_bitta} so'mdan\n"
                   "🎓 <b>Dars to'plami</b> — mavzu yoki ma'ruza matningizdan tarqatma, savollar, javob kaliti, "
-                  "baholash mezoni va dars rejasi — {rg_dars} 🪙\n"
+                  "baholash mezoni va dars rejasi — {rg_dars} so'm\n"
                   "🎴 <b>Taqdimot + savol kartochkalari</b> — taqdimot mazmunidan chop etiladigan savol-javob "
-                  "kartalari (shakl, rang, varaqda 4–12 ta) — {rg_kart} 🪙 dan\n"
-                  "👥 <b>Mavzularni taqsimlash</b> — o'quvchilar dars o'tadi: guruhlar, sanalar, rollar, rubrika — {rg_jadval} 🪙\n"
+                  "kartalari (shakl, rang, varaqda 4–12 ta) — {rg_kart} so'mdan\n"
+                  "👥 <b>Mavzularni taqsimlash</b> — o'quvchilar dars o'tadi: guruhlar, sanalar, rollar, rubrika — {rg_jadval} so'm\n"
                   "🏆 <b>Natijalar bo'yicha taqdirlash</b> — «ism — ball» ro'yxatidan har kimga mos yorliq va "
-                  "shaxsiy maqtov matni — {rg_natija} 🪙\n"
-                  "🖨 <b>Bo'sh shablon</b> — ismni qo'lda yozasiz — {rg_shablon} 🪙\n"
+                  "shaxsiy maqtov matni — {rg_natija} so'm\n"
+                  "🖨 <b>Bo'sh shablon</b> — ismni qo'lda yozasiz — {rg_shablon} so'm\n"
                   "💡 <b>Qanday rag'batlantirish to'g'ri?</b> — xalqaro tajriba (bepul)\n\n"
                   "Tanlang 👇"),
         "b_cert": "🏅 Tashakkurnoma / yorliq", "b_dars": "🎓 Dars to'plami (tarqatma + savollar)",
@@ -87,7 +88,7 @@ _TX = {
         "dz_sor": "🎨 <b>Dizaynni tanlang</b> (raqamini bosing).\n\n1-6 — rasmiy, 7-8 — bolalar uchun.",
         "ism_sor": ("👤 <b>Kim taqdirlanadi?</b>\n\nFamiliya va ismni yozing. Guruh uchun — har birini yangi qatordan "
                     "(ko'pi bilan {m} ta):\n<code>Toshmatova Malika\nKarimov Sardor\n9-«B» sinf jamoasi</code>\n\n"
-                    "💡 1 kishi — {rg_bitta} 🪙, guruh (2-{m}) — {rg_guruh} 🪙"),
+                    "💡 1 kishi — {rg_bitta} so'm, guruh (2-{m}) — {rg_guruh} so'm"),
         "ism_kop": "⚠️ Ko'pi bilan {m} ta ism. Ro'yxatni qisqartiring yoki ikkiga bo'lib yuboring.",
         "ism_xato": "⚠️ Ism juda qisqa yoki juda uzun: «{x}». Har qatorda 2-80 belgi bo'lsin.",
         "sabab_sor": ("✍️ <b>Nima uchun taqdirlanadi?</b>\n\nQisqacha yozing — bot uni rasmiy va chiroyli uslubda "
@@ -103,10 +104,10 @@ _TX = {
         "b_skip": "⏭ O'tkazib yuborish",
         "tasdiq": ("✅ <b>Tayyor bo'lishiga bir qadam</b>\n\n"
                    "📄 Turi: <b>{tur}</b>\n🎨 Dizayn: <b>{dz}</b>\n🌐 Til: <b>{til}</b>\n👤 {soni}\n"
-                   "✍️ {sabab}\n🖋 {ber}\n\n💰 Narxi: <b>{narx} 🪙</b>"),
+                   "✍️ {sabab}\n🖋 {ber}\n\n💰 Narxi: <b>{narx} so'm</b>"),
         "soni_1": "Taqdirlanuvchi: <b>{x}</b>", "soni_n": "Taqdirlanuvchilar: <b>{n} ta</b> (har biriga alohida varaq)",
         "soni_0": "Ism: <b>bo'sh joy</b> (qo'lda yoziladi)",
-        "b_ok": "✅ Tayyorlash ({n} 🪙)", "b_dz": "🎨 Dizaynni o'zgartirish", "b_menu": "⬅️ Bo'lim menyusi",
+        "b_ok": "✅ Tayyorlash ({n} so'm)", "b_dz": "🎨 Dizaynni o'zgartirish", "b_menu": "⬅️ Bo'lim menyusi",
         "wait": "⏳ <b>Tayyorlanmoqda...</b>\n\n🎨 Dizayn chizilmoqda va matn rasmiylashtirilmoqda...",
         "done_1": "🏅 <b>{tur}</b> tayyor!\n\n🖨 PDF — chop etish uchun (A4, albom). Rasm — Telegram orqali yuborish uchun.",
         "done_n": ("🏅 <b>{n} ta {tur}</b> tayyor!\n\n📕 PDF — hammasi bitta faylda, chop etishga tayyor.\n"
@@ -117,7 +118,7 @@ _TX = {
                 "Sinf (guruh) tadbirini tashkil etishdagi faolligi uchun",
                 "Mehnatsevarligi, intizomi va o'qishdagi yuksak natijalari uchun"],
         # dars to'plami
-        "d_src": ("🎓 <b>Dars to'plami</b> — {rg_dars} 🪙\n\nTayyorlab beraman:\n"
+        "d_src": ("🎓 <b>Dars to'plami</b> — {rg_dars} so'm\n\nTayyorlab beraman:\n"
                   "📄 <b>Tarqatma</b> (o'quvchilar uchun): asosiy tushunchalar, savollar oddiydan murakkabga "
                   "(eslash → tushunish → qo'llash → tahlil → baholash → ijodiy), test, bo'sh joy to'ldirish, "
                   "moslashtirish, refleksiya «3-2-1»\n"
@@ -135,7 +136,7 @@ _TX = {
                     "matnini tayyorlab beraman."),
         "b_nat2": "🏆 Natijalarni kiritib taqdirlash", "b_ppt": "📊 Shu mavzuda taqdimot",
         # natijalar
-        "n_mavzu": ("🏆 <b>Natijalar bo'yicha taqdirlash</b> — {rg_natija} 🪙\n\nAvval <b>fan va mavzu</b> "
+        "n_mavzu": ("🏆 <b>Natijalar bo'yicha taqdirlash</b> — {rg_natija} so'm\n\nAvval <b>fan va mavzu</b> "
                     "(yoki tadbir nomi)ni yozing:\n<code>Matematika: Kasrlarni qo'shish</code>"),
         "n_list": ("📋 <b>Natijalarni yuboring</b> — har qatorda familiya, ism va ball:\n"
                    "<code>Toshmatova Malika — 18\nKarimov Sardor 15\nAliyeva Zarina 9/20</code>\n\n"
@@ -179,15 +180,15 @@ _TX = {
         "intro": ("🏅 <b>Поощрение</b>\n\n"
                   "Красиво и официально отметьте ученика, студента, коллегу или команду:\n\n"
                   "🏅 <b>Грамоты и благодарности</b> — почётная грамота, похвальный лист, сертификат, диплом… "
-                  "8 дизайнов (официальные и детские), одному человеку или всей группе — от {rg_bitta} 🪙\n"
+                  "8 дизайнов (официальные и детские), одному человеку или всей группе — от {rg_bitta} сум\n"
                   "🎓 <b>Пакет к уроку</b> — по теме или тексту лекции: раздаточный материал, вопросы, ключ ответов, "
-                  "критерии оценки и план урока — {rg_dars} 🪙\n"
+                  "критерии оценки и план урока — {rg_dars} сум\n"
                   "🎴 <b>Презентация + карточки с вопросами</b> — печатные карточки «вопрос–ответ» по содержанию "
-                  "презентации (форма, цвет, 4–12 на листе) — от {rg_kart} 🪙\n"
-                  "👥 <b>Распределение тем</b> — ученики ведут урок: группы, даты, роли, рубрика — {rg_jadval} 🪙\n"
+                  "презентации (форма, цвет, 4–12 на листе) — от {rg_kart} сум\n"
+                  "👥 <b>Распределение тем</b> — ученики ведут урок: группы, даты, роли, рубрика — {rg_jadval} сум\n"
                   "🏆 <b>Награждение по результатам</b> — из списка «имя — балл» каждому подходящая грамота и "
-                  "личный текст похвалы — {rg_natija} 🪙\n"
-                  "🖨 <b>Пустой бланк</b> — имя впишете от руки — {rg_shablon} 🪙\n"
+                  "личный текст похвалы — {rg_natija} сум\n"
+                  "🖨 <b>Пустой бланк</b> — имя впишете от руки — {rg_shablon} сум\n"
                   "💡 <b>Как правильно поощрять?</b> — международный опыт (бесплатно)\n\nВыберите 👇"),
         "b_cert": "🏅 Грамота / благодарность", "b_dars": "🎓 Пакет к уроку (раздатка + вопросы)",
         "b_nat": "🏆 Награждение по результатам", "b_blank": "🖨 Пустой бланк (имя от руки)",
@@ -200,7 +201,7 @@ _TX = {
         "dz_sor": "🎨 <b>Выберите дизайн</b> (нажмите номер).\n\n1-6 — официальные, 7-8 — детские.",
         "ism_sor": ("👤 <b>Кого награждаем?</b>\n\nНапишите фамилию и имя. Для группы — каждого с новой строки "
                     "(до {m}):\n<code>Тошматова Малика\nКаримов Сардор\nКоманда 9 «Б» класса</code>\n\n"
-                    "💡 1 человек — {rg_bitta} 🪙, группа (2-{m}) — {rg_guruh} 🪙"),
+                    "💡 1 человек — {rg_bitta} сум, группа (2-{m}) — {rg_guruh} сум"),
         "ism_kop": "⚠️ Не более {m} имён. Сократите список или отправьте двумя частями.",
         "ism_xato": "⚠️ Слишком короткое или длинное имя: «{x}». В строке 2-80 символов.",
         "sabab_sor": ("✍️ <b>За что награждается?</b>\n\nНапишите кратко — бот оформит в официальном и красивом "
@@ -214,10 +215,10 @@ _TX = {
         "ber_xato": "⚠️ Строка не длиннее 100 символов, не более 4 строк.",
         "b_skip": "⏭ Пропустить",
         "tasdiq": ("✅ <b>Остался один шаг</b>\n\n📄 Тип: <b>{tur}</b>\n🎨 Дизайн: <b>{dz}</b>\n🌐 Язык: <b>{til}</b>\n"
-                   "👤 {soni}\n✍️ {sabab}\n🖋 {ber}\n\n💰 Стоимость: <b>{narx} 🪙</b>"),
+                   "👤 {soni}\n✍️ {sabab}\n🖋 {ber}\n\n💰 Стоимость: <b>{narx} сум</b>"),
         "soni_1": "Награждаемый: <b>{x}</b>", "soni_n": "Награждаемых: <b>{n}</b> (каждому отдельный лист)",
         "soni_0": "Имя: <b>пустая строка</b> (от руки)",
-        "b_ok": "✅ Создать ({n} 🪙)", "b_dz": "🎨 Изменить дизайн", "b_menu": "⬅️ Меню раздела",
+        "b_ok": "✅ Создать ({n} сум)", "b_dz": "🎨 Изменить дизайн", "b_menu": "⬅️ Меню раздела",
         "wait": "⏳ <b>Готовим...</b>\n\n🎨 Рисуем дизайн и оформляем текст...",
         "done_1": "🏅 <b>{tur}</b> готов(а)!\n\n🖨 PDF — для печати (A4, альбомная). Картинка — для отправки в Telegram.",
         "done_n": ("🏅 <b>{n} шт. «{tur}»</b> готовы!\n\n📕 PDF — все в одном файле, для печати.\n"
@@ -227,7 +228,7 @@ _TX = {
                 "За высокий результат на предметной олимпиаде",
                 "За активность в организации классного (группового) мероприятия",
                 "За трудолюбие, дисциплину и высокие успехи в учёбе"],
-        "d_src": ("🎓 <b>Пакет к уроку</b> — {rg_dars} 🪙\n\nПодготовлю:\n"
+        "d_src": ("🎓 <b>Пакет к уроку</b> — {rg_dars} сум\n\nПодготовлю:\n"
                   "📄 <b>Раздаточный материал</b> (для учеников): ключевые понятия, вопросы от простого к сложному "
                   "(запомнить → понять → применить → анализ → оценка → творчество), тест, пропуски, "
                   "сопоставление, рефлексия «3-2-1»\n"
@@ -243,7 +244,7 @@ _TX = {
         "d_done2": ("🧑‍🏫 <b>Для учителя</b>: ключ ответов, критерии, шкала поощрений и план урока.\n\n"
                     "👉 После урока введите результаты — подготовлю каждому подходящую грамоту и личный текст похвалы."),
         "b_nat2": "🏆 Ввести результаты и наградить", "b_ppt": "📊 Презентация по этой теме",
-        "n_mavzu": ("🏆 <b>Награждение по результатам</b> — {rg_natija} 🪙\n\nСначала напишите <b>предмет и тему</b> "
+        "n_mavzu": ("🏆 <b>Награждение по результатам</b> — {rg_natija} сум\n\nСначала напишите <b>предмет и тему</b> "
                     "(или название мероприятия):\n<code>Математика: Сложение дробей</code>"),
         "n_list": ("📋 <b>Отправьте результаты</b> — в каждой строке фамилия, имя и балл:\n"
                    "<code>Тошматова Малика — 18\nКаримов Сардор 15\nАлиева Зарина 9/20</code>\n\n{max}До {m} учеников."),
@@ -284,15 +285,15 @@ _TX = {
     "en": {
         "intro": ("🏅 <b>Awards</b>\n\nRecognise a pupil, student, colleague or team — beautifully and officially:\n\n"
                   "🏅 <b>Certificates</b> — certificate of honor, merit, appreciation, diploma… 8 designs (formal "
-                  "and for kids), for one person or a whole group — from {rg_bitta} 🪙\n"
+                  "and for kids), for one person or a whole group — from {rg_bitta} UZS\n"
                   "🎓 <b>Lesson pack</b> — from a topic or your lecture text: handout, questions, answer key, "
-                  "marking criteria and lesson plan — {rg_dars} 🪙\n"
+                  "marking criteria and lesson plan — {rg_dars} UZS\n"
                   "🎴 <b>Presentation + question cards</b> — printable Q&A cards from the presentation content "
-                  "(shape, colour, 4–12 per sheet) — from {rg_kart} 🪙\n"
-                  "👥 <b>Assign topics</b> — students teach: groups, dates, roles, rubric — {rg_jadval} 🪙\n"
+                  "(shape, colour, 4–12 per sheet) — from {rg_kart} UZS\n"
+                  "👥 <b>Assign topics</b> — students teach: groups, dates, roles, rubric — {rg_jadval} UZS\n"
                   "🏆 <b>Awards by results</b> — from a «name — score» list: the right certificate and a personal "
-                  "praise text for everyone — {rg_natija} 🪙\n"
-                  "🖨 <b>Blank template</b> — write the name by hand — {rg_shablon} 🪙\n"
+                  "praise text for everyone — {rg_natija} UZS\n"
+                  "🖨 <b>Blank template</b> — write the name by hand — {rg_shablon} UZS\n"
                   "💡 <b>How to praise well?</b> — international practice (free)\n\nChoose 👇"),
         "b_cert": "🏅 Certificate / award", "b_dars": "🎓 Lesson pack (handout + questions)",
         "b_nat": "🏆 Awards by results", "b_blank": "🖨 Blank template (name by hand)",
@@ -305,7 +306,7 @@ _TX = {
         "dz_sor": "🎨 <b>Choose a design</b> (tap its number).\n\n1-6 — formal, 7-8 — for kids.",
         "ism_sor": ("👤 <b>Who is being awarded?</b>\n\nWrite the full name. For a group — one per line (up to {m}):\n"
                     "<code>Malika Toshmatova\nSardor Karimov\nClass 9B team</code>\n\n"
-                    "💡 1 person — {rg_bitta} 🪙, group (2-{m}) — {rg_guruh} 🪙"),
+                    "💡 1 person — {rg_bitta} UZS, group (2-{m}) — {rg_guruh} UZS"),
         "ism_kop": "⚠️ At most {m} names. Shorten the list or send it in two parts.",
         "ism_xato": "⚠️ Name too short or too long: «{x}». 2-80 characters per line.",
         "sabab_sor": ("✍️ <b>What is it for?</b>\n\nWrite briefly — the bot will phrase it formally and nicely. "
@@ -319,10 +320,10 @@ _TX = {
         "ber_xato": "⚠️ Each line up to 100 characters, at most 4 lines.",
         "b_skip": "⏭ Skip",
         "tasdiq": ("✅ <b>One step left</b>\n\n📄 Type: <b>{tur}</b>\n🎨 Design: <b>{dz}</b>\n🌐 Language: <b>{til}</b>\n"
-                   "👤 {soni}\n✍️ {sabab}\n🖋 {ber}\n\n💰 Price: <b>{narx} 🪙</b>"),
+                   "👤 {soni}\n✍️ {sabab}\n🖋 {ber}\n\n💰 Price: <b>{narx} UZS</b>"),
         "soni_1": "Recipient: <b>{x}</b>", "soni_n": "Recipients: <b>{n}</b> (a separate page each)",
         "soni_0": "Name: <b>blank line</b> (by hand)",
-        "b_ok": "✅ Create ({n} 🪙)", "b_dz": "🎨 Change design", "b_menu": "⬅️ Section menu",
+        "b_ok": "✅ Create ({n} UZS)", "b_dz": "🎨 Change design", "b_menu": "⬅️ Section menu",
         "wait": "⏳ <b>Preparing...</b>\n\n🎨 Drawing the design and polishing the text...",
         "done_1": "🏅 <b>{tur}</b> is ready!\n\n🖨 PDF — for printing (A4 landscape). Image — for sending in Telegram.",
         "done_n": ("🏅 <b>{n} × {tur}</b> ready!\n\n📕 PDF — all in one file, print-ready.\n"
@@ -332,7 +333,7 @@ _TX = {
                 "For an outstanding result in the subject olympiad",
                 "For initiative in organising a class (group) event",
                 "For diligence, discipline and excellent academic achievement"],
-        "d_src": ("🎓 <b>Lesson pack</b> — {rg_dars} 🪙\n\nI will prepare:\n"
+        "d_src": ("🎓 <b>Lesson pack</b> — {rg_dars} UZS\n\nI will prepare:\n"
                   "📄 <b>Handout</b> (for learners): key concepts, questions from simple to complex (remember → "
                   "understand → apply → analyse → evaluate → create), multiple choice, gap fill, matching, "
                   "«3-2-1» reflection\n🧑‍🏫 <b>For the teacher</b>: answer key, marking criteria, award scale, "
@@ -348,7 +349,7 @@ _TX = {
                     "👉 After the lesson, enter the results — I will prepare the right certificate and a personal "
                     "praise text for everyone."),
         "b_nat2": "🏆 Enter results and award", "b_ppt": "📊 Presentation on this topic",
-        "n_mavzu": ("🏆 <b>Awards by results</b> — {rg_natija} 🪙\n\nFirst write the <b>subject and topic</b> "
+        "n_mavzu": ("🏆 <b>Awards by results</b> — {rg_natija} UZS\n\nFirst write the <b>subject and topic</b> "
                     "(or event name):\n<code>Maths: Adding fractions</code>"),
         "n_list": ("📋 <b>Send the results</b> — one line each: full name and score:\n"
                    "<code>Malika Toshmatova — 18\nSardor Karimov 15\nZarina Aliyeva 9/20</code>\n\n{max}Up to {m} learners."),

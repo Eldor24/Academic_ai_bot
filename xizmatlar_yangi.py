@@ -35,7 +35,8 @@ import security
 
 log = logging.getLogger(__name__)
 
-NARX = {"konspekt": 4, "imtihon": 5, "masala": 3, "mustaqil": 7}
+import narxlar as _N
+NARX = {k: _N.NARX[k] for k in ("konspekt", "imtihon", "masala", "mustaqil")}   # so'mda (narxlar.py)
 
 BTN = {
     "uz": {"konspekt": "📚 Konspekt", "imtihon": "🎯 Imtihonga tayyorlov",
@@ -48,7 +49,7 @@ BTN = {
 
 T = {
     "uz": {
-        "konspekt_start": ("📚 <b>Konspekt tayyorlash</b> — {narx} 🪙\n\n"
+        "konspekt_start": ("📚 <b>Konspekt tayyorlash</b> — {narx} so'm\n\n"
                            "Menga quyidagilardan birini yuboring:\n"
                            "• matn (ma'ruza, darslik bo'limi)\n"
                            "• Word (.docx) yoki PDF fayl (40 betgacha)\n"
@@ -59,7 +60,7 @@ T = {
         "konspekt_bad": "⚠️ Matn juda qisqa. Kamida 300 belgili matn, fayl yoki rasm yuboring.",
         "konspekt_wait": "📚 Konspekt tayyorlanmoqda... (30-60 soniya)",
         "konspekt_done": "✅ <b>Konspekt tayyor!</b>",
-        "imtihon_start": ("🎯 <b>Imtihonga tayyorlov</b> — {narx} 🪙\n\n"
+        "imtihon_start": ("🎯 <b>Imtihonga tayyorlov</b> — {narx} so'm\n\n"
                           "Fan nomi va imtihon mavzularini yozing (yoki ma'ruza faylini yuboring).\n\n"
                           "<i>Misol: Makroiqtisodiyot — inflyatsiya, YaIM, pul-kredit siyosati, ishsizlik</i>"),
         "imtihon_kun": "📅 Imtihongacha necha kun qoldi?",
@@ -69,7 +70,7 @@ T = {
                          "Testni hoziroq shu yerda yechib ko'rasizmi?"),
         "imtihon_quiz_btn": "🧠 Testni Telegramda yechish",
         "imtihon_quiz_start": "🧠 Test boshlandi! Har bir savolga javob bering — to'g'ri javob va izoh darhol chiqadi.",
-        "masala_start": ("🧮 <b>Masala yechish</b> — {narx} 🪙\n\n"
+        "masala_start": ("🧮 <b>Masala yechish</b> — {narx} so'm\n\n"
                          "Masalaning <b>rasmini</b> yuboring yoki <b>matnini</b> yozing.\n"
                          "• Matematika, fizika, iqtisod, statistika, dasturlash\n"
                          "• 🧪 Kimyoviy reaksiyalar va formulalar (tenglash, reaksiya turi)\n"
@@ -77,7 +78,7 @@ T = {
                          "Yechim bosqichma-bosqich tushuntiriladi — mavzuni o'zingiz ham tushunib olasiz."),
         "masala_wait": "🧮 Masala yechilmoqda... (20-60 soniya)",
         "masala_bad": "⚠️ Masala matni yoki rasmini yuboring.",
-        "mustaqil_otm": "🗂 <b>Mustaqil ish</b> — {narx} 🪙\n\n🏛 OTM nomini yozing:",
+        "mustaqil_otm": "🗂 <b>Mustaqil ish</b> — {narx} so'm\n\n🏛 OTM nomini yozing:",
         "mustaqil_fan": "📘 Fan nomini yozing:",
         "mustaqil_mavzu": "📝 Mustaqil ish mavzusini yozing:",
         "mustaqil_ism": "👤 Ism-familiyangiz va guruhingiz (masalan: Aliyev Sardor, 201-guruh):",
@@ -86,14 +87,14 @@ T = {
         "mustaqil_done": ("✅ <b>Mustaqil ish tayyor!</b>\n\n"
                           "⚠️ Adabiyotlar ro'yxatidagi manbalarni Google Scholar yoki kutubxona orqali "
                           "albatta tekshirib chiqing: AI ba'zan yil yoki nashriyotni noto'g'ri yozishi mumkin."),
-        "err": "❌ Xatolik yuz berdi. Tangalaringiz qaytarildi. Qayta urinib ko'ring.",
+        "err": "❌ Xatolik yuz berdi. Mablag'ingiz hisobingizga qaytarildi. Qayta urinib ko'ring.",
         "busy": "⏳ Oldingi so'rovingiz hali bajarilmoqda, kuting...",
-        "coins": "💰 Qolgan tangalar: <b>{c} 🪙</b>",
+        "coins": "💰 Balans: <b>{c} so'm</b>",
         "file_bad": "⚠️ Faylni o'qib bo'lmadi. Boshqa fayl yoki matn yuboring.",
         "kun": "kun",
     },
     "ru": {
-        "konspekt_start": ("📚 <b>Конспект</b> — {narx} 🪙\n\n"
+        "konspekt_start": ("📚 <b>Конспект</b> — {narx} сум\n\n"
                            "Отправьте одно из:\n• текст лекции или главы\n"
                            "• файл Word (.docx) или PDF (до 40 страниц)\n• фото страницы\n\n"
                            "Результат: краткое содержание, главные идеи, словарь терминов и вопросы для самопроверки."),
@@ -102,7 +103,7 @@ T = {
         "konspekt_bad": "⚠️ Текст слишком короткий. Отправьте текст от 300 символов, файл или фото.",
         "konspekt_wait": "📚 Готовлю конспект... (30-60 секунд)",
         "konspekt_done": "✅ <b>Конспект готов!</b>",
-        "imtihon_start": ("🎯 <b>Подготовка к экзамену</b> — {narx} 🪙\n\n"
+        "imtihon_start": ("🎯 <b>Подготовка к экзамену</b> — {narx} сум\n\n"
                           "Напишите предмет и темы экзамена (или отправьте файл лекции).\n\n"
                           "<i>Пример: Макроэкономика — инфляция, ВВП, денежно-кредитная политика</i>"),
         "imtihon_kun": "📅 Сколько дней до экзамена?",
@@ -111,7 +112,7 @@ T = {
                          "Пройти тест прямо здесь?"),
         "imtihon_quiz_btn": "🧠 Пройти тест в Telegram",
         "imtihon_quiz_start": "🧠 Тест начался! Отвечайте — правильный ответ и пояснение появятся сразу.",
-        "masala_start": ("🧮 <b>Решение задач</b> — {narx} 🪙\n\n"
+        "masala_start": ("🧮 <b>Решение задач</b> — {narx} сум\n\n"
                          "Отправьте <b>фото</b> задачи или напишите её <b>текст</b>.\n"
                          "• Математика, физика, экономика, статистика, программирование\n"
                          "• 🧪 Химические реакции и формулы (уравнивание, тип реакции)\n"
@@ -119,7 +120,7 @@ T = {
                          "Решение объясняется пошагово."),
         "masala_wait": "🧮 Решаю задачу... (20-60 секунд)",
         "masala_bad": "⚠️ Отправьте текст или фото задачи.",
-        "mustaqil_otm": "🗂 <b>Самостоятельная работа</b> — {narx} 🪙\n\n🏛 Напишите название вуза:",
+        "mustaqil_otm": "🗂 <b>Самостоятельная работа</b> — {narx} сум\n\n🏛 Напишите название вуза:",
         "mustaqil_fan": "📘 Название предмета:",
         "mustaqil_mavzu": "📝 Тема работы:",
         "mustaqil_ism": "👤 ФИО и группа (например: Алиев Сардор, гр. 201):",
@@ -129,12 +130,12 @@ T = {
                           "или библиотеку: ИИ может ошибиться в годе или издательстве."),
         "err": "❌ Произошла ошибка. Монеты возвращены. Попробуйте ещё раз.",
         "busy": "⏳ Предыдущий запрос ещё выполняется, подождите...",
-        "coins": "💰 Осталось монет: <b>{c} 🪙</b>",
+        "coins": "💰 Баланс: <b>{c} сум</b>",
         "file_bad": "⚠️ Не удалось прочитать файл. Отправьте другой файл или текст.",
         "kun": "дн.",
     },
     "en": {
-        "konspekt_start": ("📚 <b>Summary notes</b> — {narx} 🪙\n\n"
+        "konspekt_start": ("📚 <b>Summary notes</b> — {narx} UZS\n\n"
                            "Send one of:\n• lecture or chapter text\n• a Word (.docx) or PDF file (up to 40 pages)\n"
                            "• a photo of a page\n\n"
                            "You get: a short summary, key ideas, a glossary and self-check questions."),
@@ -143,7 +144,7 @@ T = {
         "konspekt_bad": "⚠️ Text is too short. Send at least 300 characters, a file or a photo.",
         "konspekt_wait": "📚 Preparing notes... (30-60 seconds)",
         "konspekt_done": "✅ <b>Your notes are ready!</b>",
-        "imtihon_start": ("🎯 <b>Exam prep</b> — {narx} 🪙\n\n"
+        "imtihon_start": ("🎯 <b>Exam prep</b> — {narx} UZS\n\n"
                           "Write the subject and exam topics (or send a lecture file).\n\n"
                           "<i>Example: Macroeconomics — inflation, GDP, monetary policy, unemployment</i>"),
         "imtihon_kun": "📅 How many days until the exam?",
@@ -152,7 +153,7 @@ T = {
                          "Take the quiz right here?"),
         "imtihon_quiz_btn": "🧠 Take the quiz in Telegram",
         "imtihon_quiz_start": "🧠 Quiz started! Answer each question — the correct answer and explanation appear instantly.",
-        "masala_start": ("🧮 <b>Problem solver</b> — {narx} 🪙\n\n"
+        "masala_start": ("🧮 <b>Problem solver</b> — {narx} UZS\n\n"
                          "Send a <b>photo</b> of the problem or type its <b>text</b>.\n"
                          "• Maths, physics, economics, statistics, programming\n"
                          "• 🧪 Chemical reactions and formulas (balancing, reaction type)\n"
@@ -160,7 +161,7 @@ T = {
                          "The solution is explained step by step."),
         "masala_wait": "🧮 Solving... (20-60 seconds)",
         "masala_bad": "⚠️ Send the problem as text or a photo.",
-        "mustaqil_otm": "🗂 <b>Independent work</b> — {narx} 🪙\n\n🏛 University name:",
+        "mustaqil_otm": "🗂 <b>Independent work</b> — {narx} UZS\n\n🏛 University name:",
         "mustaqil_fan": "📘 Subject:",
         "mustaqil_mavzu": "📝 Topic:",
         "mustaqil_ism": "👤 Your name and group (e.g. Sardor Aliyev, group 201):",
@@ -168,9 +169,9 @@ T = {
         "mustaqil_wait": "🗂 Writing your paper... (1-2 minutes)",
         "mustaqil_done": ("✅ <b>Your paper is ready!</b>\n\n⚠️ Please verify every reference in Google Scholar or a "
                           "library: AI can get a year or publisher wrong."),
-        "err": "❌ Something went wrong. Your coins were refunded. Please try again.",
+        "err": "❌ Something went wrong. The amount was refunded to your balance. Please try again.",
         "busy": "⏳ Your previous request is still running, please wait...",
-        "coins": "💰 Coins left: <b>{c} 🪙</b>",
+        "coins": "💰 Balance: <b>{c} UZS</b>",
         "file_bad": "⚠️ Could not read the file. Send another file or text.",
         "kun": "days",
     },
@@ -544,7 +545,7 @@ def _tts_kb(cid: int):
     """Hujjat ostidagi '🎧 Ovozli tinglash' tugmasi (xizmatlar_qoshimcha.py dagi TTS ishlatiladi)."""
     narx = NARX.get("tts", 2)
     kb = InlineKeyboardMarkup()
-    kb.add(InlineKeyboardButton(f"{_TTS_BTN.get(_til(cid), _TTS_BTN['uz'])} — {narx} 🪙", callback_data="tts_last"))
+    kb.add(InlineKeyboardButton(f"{_TTS_BTN.get(_til(cid), _TTS_BTN['uz'])} — {narx} so'm", callback_data="tts_last"))
     return kb
 
 

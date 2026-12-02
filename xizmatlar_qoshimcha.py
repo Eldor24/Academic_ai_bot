@@ -33,7 +33,8 @@ log = logging.getLogger(__name__)
 # ═══════════════════════════════════════════════════════════════════
 # NARX, TUGMA, MATNLAR (xizmatlar_yangi lug'atlariga qo'shiladi)
 # ═══════════════════════════════════════════════════════════════════
-X.NARX.update({"ftest": 4, "quiz": 2, "tts": 2, "sardor": 4})
+import narxlar as _N
+X.NARX.update({k: _N.NARX[k] for k in ("ftest", "quiz", "tts", "sardor")})
 
 for _til, _b in {
     "uz": {"ftest": "🧠 Test markazi", "tts": "🎧 Ovozli matn", "sardor": "🧑‍🏫 Sinf sardori"},
@@ -44,7 +45,7 @@ for _til, _b in {
 
 _TXT = {
     "uz": {
-        "ft_start": ("🧠 <b>Fayldan test tuzish</b> — {narx} 🪙\n\n"
+        "ft_start": ("🧠 <b>Fayldan test tuzish</b> — {narx} so'm\n\n"
                      "Test tuziladigan materialni yuboring:\n"
                      "• 📕 <b>PDF</b> (darslik, qo'llanma — 300 betgacha)\n"
                      "• 📄 <b>Word</b> fayl\n"
@@ -66,7 +67,7 @@ _TXT = {
                     "Testni hoziroq shu yerda yechib ko'rasizmi?"),
         "ft_bad_src": "⚠️ PDF, Word, rasm yoki matn yuboring.",
         "ft_short": "⚠️ Materialdan yetarli matn olinmadi. Boshqa fayl yoki aniqroq rasm yuboring.",
-        "tts_start": ("🎧 <b>Matnni ovozga aylantirish</b> — {narx} 🪙\n\n"
+        "tts_start": ("🎧 <b>Matnni ovozga aylantirish</b> — {narx} so'm\n\n"
                       "Tinglamoqchi bo'lgan matnni yuboring:\n"
                       "• ✍️ matn, 📄 Word, 📕 PDF yoki 📷 rasm\n"
                       "• {limit} belgigacha (~{daq} daqiqa audio)\n\n"
@@ -76,14 +77,14 @@ _TXT = {
         "tts_done": "✅ Audio tayyor! 🎧",
         "tts_cut": "ℹ️ Matn uzun edi — dastlabki {limit} belgisi ovozga aylantirildi.",
         "tts_none": "⚠️ Ovozga aylantiriladigan matn topilmadi. Avval hujjat yarating yoki 🎧 Ovozli matn bo'limidan foydalaning.",
-        "sd_start": ("🧑‍🏫 <b>Sinf sardori va yetakchilar uchun</b> — {narx} 🪙\n\n"
+        "sd_start": ("🧑‍🏫 <b>Sinf sardori va yetakchilar uchun</b> — {narx} so'm\n\n"
                      "Qaysi hujjat kerak?"),
         "sd_wait": "🧑‍🏫 Hujjat tayyorlanmoqda... (30-60 soniya)",
         "sd_done": "✅ <b>Hujjat tayyor!</b> Kerakli joylarini to'ldirib, chop etishingiz mumkin.",
         "sd_short": "⚠️ Biroz batafsilroq yozing (kamida 10 belgi).",
     },
     "ru": {
-        "ft_start": ("🧠 <b>Тест из файла</b> — {narx} 🪙\n\n"
+        "ft_start": ("🧠 <b>Тест из файла</b> — {narx} сум\n\n"
                      "Отправьте материал для теста:\n"
                      "• 📕 <b>PDF</b> (учебник, пособие — до 300 стр.)\n"
                      "• 📄 файл <b>Word</b>\n"
@@ -105,7 +106,7 @@ _TXT = {
                     "Пройти тест прямо здесь?"),
         "ft_bad_src": "⚠️ Отправьте PDF, Word, фото или текст.",
         "ft_short": "⚠️ Из материала не удалось получить достаточно текста. Отправьте другой файл или чёткое фото.",
-        "tts_start": ("🎧 <b>Текст в аудио</b> — {narx} 🪙\n\n"
+        "tts_start": ("🎧 <b>Текст в аудио</b> — {narx} сум\n\n"
                       "Отправьте текст, который хотите прослушать:\n"
                       "• ✍️ текст, 📄 Word, 📕 PDF или 📷 фото\n"
                       "• до {limit} символов (~{daq} мин аудио)\n\n"
@@ -115,13 +116,13 @@ _TXT = {
         "tts_done": "✅ Аудио готово! 🎧",
         "tts_cut": "ℹ️ Текст длинный — озвучены первые {limit} символов.",
         "tts_none": "⚠️ Нет текста для озвучки. Сначала создайте документ или используйте раздел 🎧 Текст в аудио.",
-        "sd_start": "🧑‍🏫 <b>Для старост и лидеров</b> — {narx} 🪙\n\nКакой документ нужен?",
+        "sd_start": "🧑‍🏫 <b>Для старост и лидеров</b> — {narx} сум\n\nКакой документ нужен?",
         "sd_wait": "🧑‍🏫 Готовлю документ... (30-60 секунд)",
         "sd_done": "✅ <b>Документ готов!</b> Заполните нужные поля и распечатайте.",
         "sd_short": "⚠️ Напишите чуть подробнее (минимум 10 символов).",
     },
     "en": {
-        "ft_start": ("🧠 <b>Quiz from a file</b> — {narx} 🪙\n\n"
+        "ft_start": ("🧠 <b>Quiz from a file</b> — {narx} UZS\n\n"
                      "Send the material for the quiz:\n"
                      "• 📕 <b>PDF</b> (textbook, manual — up to 300 pages)\n"
                      "• 📄 <b>Word</b> file\n"
@@ -143,7 +144,7 @@ _TXT = {
                     "Take the quiz right here?"),
         "ft_bad_src": "⚠️ Send a PDF, Word file, photo or text.",
         "ft_short": "⚠️ Not enough text could be read from the material. Send another file or a clearer photo.",
-        "tts_start": ("🎧 <b>Text to audio</b> — {narx} 🪙\n\n"
+        "tts_start": ("🎧 <b>Text to audio</b> — {narx} UZS\n\n"
                       "Send the text you want to listen to:\n"
                       "• ✍️ text, 📄 Word, 📕 PDF or 📷 photo\n"
                       "• up to {limit} characters (~{daq} min of audio)\n\n"
@@ -153,7 +154,7 @@ _TXT = {
         "tts_done": "✅ Audio ready! 🎧",
         "tts_cut": "ℹ️ The text was long — the first {limit} characters were voiced.",
         "tts_none": "⚠️ No text to voice. Create a document first or use 🎧 Text to audio.",
-        "sd_start": "🧑‍🏫 <b>For class leaders</b> — {narx} 🪙\n\nWhich document do you need?",
+        "sd_start": "🧑‍🏫 <b>For class leaders</b> — {narx} UZS\n\nWhich document do you need?",
         "sd_wait": "🧑‍🏫 Preparing the document... (30-60 seconds)",
         "sd_done": "✅ <b>Document ready!</b> Fill in the blanks and print it.",
         "sd_short": "⚠️ Please write a bit more detail (at least 10 characters).",
@@ -162,10 +163,10 @@ _TXT = {
 _TXT2 = {
     "uz": {
         "tm_menu": ("🧠 <b>Test markazi</b>\n\n"
-                    "📖 <b>Materialdan test tuzish</b> — {n1} 🪙\n"
+                    "📖 <b>Materialdan test tuzish</b> — {n1} so'm\n"
                     "Darslik (PDF), Word, rasm yoki matn yuborasiz → bot shu material asosida yangi test tuzadi. "
                     "Kerakli betlar yoki bobni ko'rsatish, o'z <b>namuna testingizni</b> berish mumkin.\n\n"
-                    "🎯 <b>Tayyor testni quizga aylantirish</b> — {n2} 🪙\n"
+                    "🎯 <b>Tayyor testni quizga aylantirish</b> — {n2} so'm\n"
                     "Qo'lingizdagi tayyor testni (Word, PDF, rasm, matn) yuborasiz → bot uni Telegram ichida "
                     "yechiladigan interaktiv quizga aylantiradi. Guruhga forward qilsangiz, talabalar ham yechadi."),
         "tm_b1": "📖 Materialdan test tuzish", "tm_b2": "🎯 Tayyor testni quizga aylantirish",
@@ -175,7 +176,7 @@ _TXT2 = {
                       "sahifa sozlamalari, shrifti va kolontitullari bilan chiqadi.\n\n"
                       "Namuna bo'lmasa — standart formatni tanlang:"),
         "ft_std": "➡️ Standart format (A, B, C, D)",
-        "fq_start": ("🎯 <b>Tayyor testni quizga aylantirish</b> — {narx} 🪙\n\n"
+        "fq_start": ("🎯 <b>Tayyor testni quizga aylantirish</b> — {narx} so'm\n\n"
                      "Tayyor testni yuboring: 📄 Word, 📕 PDF, 📷 rasm yoki ✍️ matn.\n"
                      "• Keyin to'g'ri javob qanday belgilanganini o'zingiz yozasiz "
                      "(masalan: <i>doim birinchi qator</i>, <i>qalin yozilgan</i>, <i>* belgisi bor</i>)\n"
@@ -191,10 +192,10 @@ _TXT2 = {
     },
     "ru": {
         "tm_menu": ("🧠 <b>Тест-центр</b>\n\n"
-                    "📖 <b>Тест по материалу</b> — {n1} 🪙\n"
+                    "📖 <b>Тест по материалу</b> — {n1} сум\n"
                     "Отправьте учебник (PDF), Word, фото или текст → бот составит новый тест по материалу. "
                     "Можно указать страницы/главу и дать свой <b>образец теста</b>.\n\n"
-                    "🎯 <b>Готовый тест → квиз</b> — {n2} 🪙\n"
+                    "🎯 <b>Готовый тест → квиз</b> — {n2} сум\n"
                     "Отправьте готовый тест (Word, PDF, фото, текст) → бот превратит его в интерактивный квиз "
                     "в Telegram. Перешлите в группу — студенты тоже смогут решать."),
         "tm_b1": "📖 Тест по материалу", "tm_b2": "🎯 Готовый тест → квиз",
@@ -203,7 +204,7 @@ _TXT2 = {
                       "число вариантов, стиль и длина вопросов. Если образец в <b>Word</b>, результат сохранит его "
                       "поля, шрифт и колонтитулы.\n\nНет образца — выберите стандартный формат:"),
         "ft_std": "➡️ Стандартный формат (A, B, C, D)",
-        "fq_start": ("🎯 <b>Готовый тест → квиз</b> — {narx} 🪙\n\n"
+        "fq_start": ("🎯 <b>Готовый тест → квиз</b> — {narx} сум\n\n"
                      "Отправьте готовый тест: 📄 Word, 📕 PDF, 📷 фото или ✍️ текст.\n"
                      "• Затем вы сами напишете, как отмечен правильный ответ "
                      "(например: <i>всегда первая строка</i>, <i>выделен жирным</i>, <i>есть *</i>)\n"
@@ -219,10 +220,10 @@ _TXT2 = {
     },
     "en": {
         "tm_menu": ("🧠 <b>Quiz center</b>\n\n"
-                    "📖 <b>Quiz from material</b> — {n1} 🪙\n"
+                    "📖 <b>Quiz from material</b> — {n1} UZS\n"
                     "Send a textbook (PDF), Word file, photo or text → the bot writes a new quiz from it. "
                     "You can choose pages/chapter and give your own <b>sample test</b>.\n\n"
-                    "🎯 <b>Ready test → interactive quiz</b> — {n2} 🪙\n"
+                    "🎯 <b>Ready test → interactive quiz</b> — {n2} UZS\n"
                     "Send an existing test (Word, PDF, photo, text) → the bot turns it into an interactive Telegram quiz. "
                     "Forward it to your group so students can take it too."),
         "tm_b1": "📖 Quiz from material", "tm_b2": "🎯 Ready test → quiz",
@@ -231,7 +232,7 @@ _TXT2 = {
                       "options, question style and length. If the sample is a <b>Word</b> file, the result keeps its "
                       "margins, font and headers.\n\nNo sample — choose the standard format:"),
         "ft_std": "➡️ Standard format (A, B, C, D)",
-        "fq_start": ("🎯 <b>Ready test → quiz</b> — {narx} 🪙\n\n"
+        "fq_start": ("🎯 <b>Ready test → quiz</b> — {narx} UZS\n\n"
                      "Send your test: 📄 Word, 📕 PDF, 📷 photo or ✍️ text.\n"
                      "• Then you tell the bot how the correct answer is marked "
                      "(e.g. <i>always the first line</i>, <i>in bold</i>, <i>has a *</i>)\n"

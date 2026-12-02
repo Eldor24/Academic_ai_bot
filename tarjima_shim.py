@@ -1,7 +1,7 @@
 """
 tarjima_shim.py — eski kodda qattiq yozilgan o'zbekcha xabarlarni rus/ingliz tilidagi foydalanuvchilar uchun tarjima qiladi
 ═══════════════════════════════════════════════════════════════════
-Botning ba'zi joylarida (validatsiya xatolari, «Qolgan tangalar», esse tekshiruvi va h.k.) xabar to'g'ridan-to'g'ri
+Botning ba'zi joylarida (validatsiya xatolari, «Balans», esse tekshiruvi va h.k.) xabar to'g'ridan-to'g'ri
 o'zbekcha yozilgan edi — rus va ingliz tilini tanlagan foydalanuvchi ham o'zbekcha ko'rardi.
 Bu modul bot.send_message / reply_to / answer_callback_query / send_document (caption) / edit_message_text ni
 o'raydi: foydalanuvchi tili ru/en bo'lsa, ma'lum o'zbekcha bo'laklar tarjimasi bilan almashtiriladi.
@@ -32,7 +32,8 @@ QATORLAR = [
     ("❌ Xato. Qayta urinib ko'ring.", "❌ Ошибка. Попробуйте ещё раз.", "❌ Error. Please try again."),
     ("(Savollar tugadi)", "(Вопросы закончились)", "(No questions left)"),
     ("(Admin — cheksiz savol ✅)", "(Админ — без ограничений ✅)", "(Admin — unlimited ✅)"),
-    ("💰 Qolgan tangalar:", "💰 Осталось монет:", "💰 Coins left:"),
+    ("💰 Balans:", "💰 Баланс:", "💰 Balance:"),
+    (" so'm</b>", " сум</b>", " UZS</b>"),
     ("• Matn juda qisqa", "• Текст слишком короткий", "• The text is too short"),
     ("• Matn dasturlash kodi ko'rinishida", "• Текст похож на программный код", "• The text looks like program code"),
     ("• Matn asosan URL/havolalardan iborat", "• Текст состоит в основном из ссылок", "• The text consists mostly of links"),

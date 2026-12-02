@@ -27,6 +27,9 @@ from google import genai  # Gemini Vision API (yangi paketi
 from PIL import Image                # Rasm o'lchamini kamaytirish
 import io                            # Bytes buffer
 import pytz
+import narxlar                       # v17: narxlar so'mda (yagona manba)
+from narxlar import Som, som as _som_fmt
+import katalog, tolov, yordamchi      # v17: xizmatlar katalogi, to'lov oqimi, AI yordamchi
 from logging.handlers import RotatingFileHandler
 # === ESSE MODUL IMPORTS ===
 from reportlab.lib.pagesizes import A4, landscape
@@ -120,15 +123,7 @@ BAD_WORDS: set = {
 CARD_NUMBER = os.getenv("CARD_NUMBER", "Admindan so'rang: @endlessscience")
 CARD_OWNER  = os.getenv("CARD_OWNER",  "@endlessscience")
 
-# ── TANGA NARXLARI (so'm) ──
-TANGA_NARXLARI = {
-    # paket_hajmi: narx_som — 2026-noyabr: talabalar uchun ~2 baravar arzonlashtirildi
-    10:  9_900,    # kirish paketi (990 so'm/tanga)
-    25:  19_900,   # ⭐ eng ommabop (796 so'm/tanga, −20%)
-    60:  39_900,   # 665 so'm/tanga, −33%
-    150: 89_900,   # 🔥 eng foydali — guruh/sardorlar uchun (599 so'm/tanga, −40%)
-}
-BIRINCHI_TOLOV_BONUS = 20   # % — birinchi to'lovga qo'shimcha tanga (/topupconfirm avtomatik qo'shadi)
+BIRINCHI_TOLOV_BONUS = narxlar.BIRINCHI_TOLOV_BONUS   # % — birinchi to'lovga bonus (narxlar.py)
 # === ESSE FONT SETUP ===
 import os as _os
 
@@ -208,64 +203,11 @@ def _esse_reg_fonts():
 
 _esse_reg_fonts()
 # === ESSE FONT SETUP END ===
-# ── HUJJAT NARXLARI (tangada) ──
-DOC_NARX = {
-    # ── ASOSIY HUJJATLAR (qiymat yuqori — narx biroz ko'tarildi) ──
-    "docx":        12,   # Kurs ishi — standart, 25-30 bet
-    "docx_katta":  25,   # Kurs ishi — kengaytirilgan, 65-70 bet (3 bob, ~1,5 baravar ko'p jadval/grafik)
-    "bmi":         35,   # Bitiruv malakaviy ishi — 65-75 bet, annotatsiya 3 tilda, ilmiy yangilik, ilovalar
-    "himoya":       8,   # Himoyaga tayyorlov: taqdimot + himoya nutqi + komissiya savollari (xizmatlar_talaba.py)
-    "amaliyot":     8,   # Amaliyot hisoboti: kundalik + hisobot + tavsifnoma (xizmatlar_talaba.py)
-    # 👨‍🔬 Ilmiy izlanuvchi bo'limi (ilmiy_izlanuvchi.py) — OAK jurnallari va qo'llanmalar BEPUL
-    "iz_mos":       3,   # Mos jurnal topish (OAK ro'yxati + OpenAlex)
-    "iz_adab":      3,   # Mavzu bo'yicha haqiqiy adabiyotlar (OpenAlex), GOST/APA
-    "iz_moslik":    3,   # Mavzu va ixtisoslik mosligi
-    "iz_mavzu":     4,   # Dissertatsiya mavzusi variantlari
-    "iz_bib":       2,   # Bibliografiyani rasmiylashtirish
-    "iz_savol":     1,   # Ilmiy maslahatchi (1 savol)
-    "iz_reja_phd": 12,   # Individual reja — PhD
-    "iz_reja_dsc": 18,   # Individual reja — DSc
-    "pptx":         5,   # 5  → 6   | Taqdimot 10-15 slayd
-    "maqola":       8,   # 7  → 9   | IMRAD format, ilmiy qiymat
-    "tezis":        5,   # 5  → 6   | Konferensiya tezisi
-    # ── QOʻSHIMCHA XIZMATLAR ──
-    "qayta":        3,   # o'zgarmadi — raqobat ko'p
-    "tarjima":      3,   # o'zgarmadi — raqobat ko'p
-    "grammatika":   2,   # o'zgarmadi — kichik xizmat
-    "referat":      5,   # 5  → 6   | 8-12 bet
-    "test":         4,   # 3  → 4   | Test generatori (30 tagacha savol)
-    "test_katta":   6,   # Test generatori: 40-50 savol
-    "nutq":         4,   # 3  → 4   | Teleprompter nutq
-    "cv":           6,   # 5  → 9   | Ish topishga yordam = yuqori qiymat
-    "antiplagiat":  5,   # 4  → 5   | Kerakli, muqobil yo'q
-    "original":     6,   # 5  → 6   | Originalizatsiya
-    "gipoteza":     5,   # 4  → 5   | Ilmiy muammo
-    "esse":         5,   # o'zgarmadi — esse tekshirish
-    "spiker":       4,   # 3  → 4   | Spiker nutqi
-    # ── YANGI XIZMATLAR (xizmatlar_yangi.py) ──
-    "konspekt":     4,   # Konspekt (matn/fayl/rasmdan)
-    "imtihon":      5,   # Imtihonga tayyorlov to'plami + Telegram test
-    "masala":       3,   # Masala yechish (rasmdan)
-    "mustaqil":     6,   # Mustaqil ish + APA/GOST/MLA adabiyotlar
-    # ── FOYDALANUVCHI TAKLIFLARI (xizmatlar_qoshimcha.py) ──
-    "ftest":        4,   # Test markazi: materialdan test (PDF, Word, rasm) + namuna asosida
-    "quiz":         2,   # Test markazi: tayyor testni Telegram quizga aylantirish
-    "tts":          2,   # Matnni ovozga (MP3)
-    "sardor":       4,   # Sinf sardori: bayonnoma, ssenariy, tarbiyaviy soat...
-    # 🏅 Rag'batlantirish (ragbat.py) — narxlar ragbat.NARX bilan bir xil bo'lishi shart
-    "ragbat":       2,   # bo'lim (marketing posti uchun «...dan» narx)
-    "rg_bitta":     2,   # tashakkurnoma / yorliq — 1 kishiga (PDF + rasm)
-    "rg_guruh":     4,   # guruhga: 2-60 ta ism, har biriga alohida varaq (PDF + ZIP)
-    "rg_shablon":   1,   # bo'sh shablon (ism qo'lda yoziladi)
-    "rg_dars":      6,   # dars to'plami: tarqatma + savollar + javob kaliti + rubrika + dars rejasi
-    "rg_natija":    5,   # natijalar bo'yicha taqdirlash: shaxsiy matnlar + qaydnoma
-    "rg_kart":      3,   # taqdimot asosida savol kartochkalari (24 tagacha)
-    "rg_kart_k":    5,   # savol kartochkalari 25–72 ta
-    "rg_jadval":    2,   # mavzularni guruhlarga taqsimlash: jadval, rollar, rubrika, o'zaro baholash
-}
-XUSH_BONUS     = 5
-HAFTALIK_BONUS = 5    # har dushanba balansi shundan kam bo'lganlarga shu miqdorgacha to'ldiriladi (1 taqdimot)
-REFERRAL_BONUS = 10
+# ── HUJJAT NARXLARI (SO'MDA) — yagona manba: narxlar.py ──
+DOC_NARX = dict(narxlar.NARX)
+XUSH_BONUS     = narxlar.XUSH_BONUS       # 4 500 so'm
+HAFTALIK_BONUS = narxlar.HAFTALIK_BONUS   # har dushanba balans shu miqdorgacha to'ldiriladi (1 taqdimot)
+REFERRAL_BONUS = narxlar.REFERRAL_BONUS   # 9 000 so'm
 MAX_RETRIES    = 3
 
 MAX_CONCURRENT_REQUESTS = 3
@@ -821,7 +763,38 @@ def load_users():
     data.setdefault("onboarding",       {})   # Onboarding holati
     data.setdefault("birinchi_doc_ber", [])   # Birinchi hujjat bepul olganlar
     data.pop("allowed", None)
+    _som_migratsiya(data)
     return data
+
+
+def _som_migratsiya(data: dict) -> bool:
+    """
+    v17.0: tanga → so'm (1 tanga = narxlar.KURS so'm). BIR MARTA bajariladi (meta.som_v1 belgisi).
+    O'giriladi: balanslar (coins), xaridlar tarixi (xaridlar_jami), promokod bonuslari va min_xarid sharti.
+    Migratsiyadan oldingi balanslar meta.som_v1_zaxira ga yozib qo'yiladi (tekshirish/qaytarish uchun).
+    """
+    meta = data.setdefault("meta", {})
+    if meta.get("som_v1"):
+        return False
+    k = narxlar.KURS
+    coins = data.get("coins", {}) or {}
+    meta["som_v1_zaxira"] = {"coins": dict(coins), "xaridlar_jami": dict(data.get("xaridlar_jami", {}) or {})}
+    data["coins"] = {u: int(round(float(v or 0) * k)) for u, v in coins.items()}
+    if isinstance(data.get("xaridlar_jami"), dict):
+        data["xaridlar_jami"] = {u: int(round(float(v or 0) * k)) for u, v in data["xaridlar_jami"].items()}
+    for p in (data.get("promokodlar") or {}).values():
+        if isinstance(p, dict):
+            if isinstance(p.get("bonus"), (int, float)):
+                p["bonus"] = int(round(p["bonus"] * k))
+            sh = p.get("shartlar") or {}
+            if isinstance(sh.get("min_xarid"), (int, float)) and sh["min_xarid"]:
+                sh["min_xarid"] = int(round(sh["min_xarid"] * k))
+    meta["som_v1"] = int(time.time())
+    try:
+        log.info(f"💱 Tanga → so'm migratsiyasi: {len(coins)} ta balans ×{k} (jami {sum(data['coins'].values()):,} so'm)")
+    except Exception:
+        pass
+    return True
 
 
 # Obuna paketlari konfiguratsiyasi
@@ -831,7 +804,7 @@ OBUNA_PAKETLARI = {
         "nomi_ru":    "📗 Lite Подписка",
         "nomi_en":    "📗 Lite Subscription",
         "narx":       19_900,          # so'm/oy
-        "tanga":      35,              # har oyda beriladigan tanga
+        "tanga":      31_000,          # har oyda hisobga beriladigan summa (so'm; eski 35 tanga × 890)
         "chegirma":   10,              # % chegirma (hali ishlatilmaydi, kelajak uchun)
         "kunlar":     30,
     },
@@ -840,7 +813,7 @@ OBUNA_PAKETLARI = {
         "nomi_ru":    "📘 Стандарт Подписка",
         "nomi_en":    "📘 Standard Subscription",
         "narx":       34_900,          # so'm/oy
-        "tanga":      75,              # har oyda beriladigan tanga
+        "tanga":      66_500,          # har oyda hisobga beriladigan summa (so'm; eski 75 tanga × 890)
         "chegirma":   15,
         "kunlar":     30,
     },
@@ -872,7 +845,7 @@ def promo_yaratish(
     
     shartlar misoli:
     {
-        "min_xarid": 35,        # kamida 35 tanga sotib olgan bo'lsin
+        "min_xarid": 30000,     # kamida 30 000 so'm to'lov qilgan bo'lsin
         "min_vazifa_hafta": 3,  # shu hafta kamida 3 hujjat yaratgan
         "only_new": False,      # faqat yangi foydalanuvchilar
         "only_sub": False,      # faqat obunachillar
@@ -1107,7 +1080,7 @@ def _obuna_eslatma_yuborish(uid: int, tur: str, til: str, qoldi: int = 0):
             "uz": (
                 "⏰ <b>Obunangiz tugadi!</b>\n\n"
                 "Balansni to'ldirish yoki qayta obuna bo'lish uchun:\n"
-                "/topup — tanga to'ldirish\n\n"
+                "/topup — hisobni to'ldirish\n\n"
                 "Xizmatlarimizdan foydalanishda davom eting! 🎓"
             ),
             "ru": (
@@ -1118,7 +1091,7 @@ def _obuna_eslatma_yuborish(uid: int, tur: str, til: str, qoldi: int = 0):
             "en": (
                 "⏰ <b>Your subscription has expired!</b>\n\n"
                 "To top up or renew:\n"
-                "/topup — add coins"
+                "/topup — top up balance"
             ),
         },
         "3_kun": {
@@ -1126,7 +1099,7 @@ def _obuna_eslatma_yuborish(uid: int, tur: str, til: str, qoldi: int = 0):
                 f"⚠️ <b>Obunangiz {qoldi} kun ichida tugaydi!</b>\n\n"
                 f"Qayta obuna bo'lish uchun adminga murojaat qiling:\n"
                 f"👤 @endlessscience\n\n"
-                f"💡 Obunani yangilang va {OBUNA_PAKETLARI['lite']['tanga']} tanga bonus oling!"
+                f"💡 Hisobni to'ldirish: /topup"
             ),
             "ru": (
                 f"⚠️ <b>Ваша подписка истекает через {qoldi} дня!</b>\n\n"
@@ -1324,28 +1297,28 @@ ONBOARDING_XABARLARI = {
         "uz": (
             "🎓 <b>Botdan maksimal foyda olish uchun:</b>\\n\\n"
             "📌 Eng ko'p ishlatiladigan xizmatlar:\\n"
-            "1️⃣ <b>Kurs ishi</b> — 12 tanga (25-30 bet) yoki 25 tanga (65-70 bet)\\n"
-            "2️⃣ <b>Taqdimot</b> — 5 tanga (15 ta shablon)\\n"
-            "3️⃣ <b>Maqola</b> — 8 tanga (IMRAD format)\\n\\n"
-            "💡 Hozir sizda tanga bor. Sinab ko'ring! 👇\\n"
+            f"1️⃣ <b>Kurs ishi</b> — {narxlar.NARX['docx']} so'm (25-30 bet) yoki {narxlar.NARX['docx_katta']} so'm (65-70 bet)\\n"
+            f"2️⃣ <b>Taqdimot</b> — {narxlar.NARX['pptx']} so'm (15 ta shablon)\\n"
+            f"3️⃣ <b>Maqola</b> — {narxlar.NARX['maqola']} so'm (IMRAD format)\\n\\n"
+            "💡 Hisobingizda sovg'a mablag'i bor. Sinab ko'ring! 👇\\n"
             "👉 /start — asosiy menyu"
         ),
         "ru": (
             "🎓 <b>Как получить максимум от бота:</b>\\n\\n"
             "📌 Самые популярные услуги:\\n"
-            "1️⃣ <b>Курсовая работа</b> — 12 монет (25-30 стр.) или 25 монет (65-70 стр.)\\n"
-            "2️⃣ <b>Презентация</b> — 5 монет (15 шаблонов)\\n"
-            "3️⃣ <b>Статья</b> — 8 монет (IMRAD формат)\\n\\n"
-            "💡 У вас есть монеты. Попробуйте! 👇\\n"
+            f"1️⃣ <b>Курсовая работа</b> — {narxlar.NARX['docx']} сум (25-30 стр.) или {narxlar.NARX['docx_katta']} сум (65-70 стр.)\\n"
+            f"2️⃣ <b>Презентация</b> — {narxlar.NARX['pptx']} сум (15 шаблонов)\\n"
+            f"3️⃣ <b>Статья</b> — {narxlar.NARX['maqola']} сум (IMRAD формат)\\n\\n"
+            "💡 На вашем счёте есть подарочные средства. Попробуйте! 👇\\n"
             "👉 /start — главное меню"
         ),
         "en": (
             "🎓 <b>Get the most out of this bot:</b>\\n\\n"
             "📌 Most popular services:\\n"
-            "1️⃣ <b>Course work</b> — 12 coins (25-30 pages) or 25 coins (65-70 pages)\\n"
-            "2️⃣ <b>Presentation</b> — 5 coins (15 templates)\\n"
-            "3️⃣ <b>Article</b> — 8 coins (IMRAD format)\\n\\n"
-            "💡 You have coins. Try it out! 👇\\n"
+            f"1️⃣ <b>Course work</b> — {narxlar.NARX['docx']} UZS (25-30 pages) or {narxlar.NARX['docx_katta']} UZS (65-70 pages)\\n"
+            f"2️⃣ <b>Presentation</b> — {narxlar.NARX['pptx']} UZS (15 templates)\\n"
+            f"3️⃣ <b>Article</b> — {narxlar.NARX['maqola']} UZS (IMRAD format)\\n\\n"
+            "💡 You have a gift balance. Try it out! 👇\\n"
             "👉 /start — main menu"
         ),
     },
@@ -1357,7 +1330,7 @@ ONBOARDING_XABARLARI = {
             "• Shaxsiy ma'lumot + foto\\n"
             "• Ta'lim va tajriba\\n"
             "• Ko'nikmalar va tillar\\n\\n"
-            "⏱️ 5 daqiqada tayyor | 6 tanga\\n"
+            f"⏱️ 5 daqiqada tayyor | {narxlar.NARX['cv']} so'm\\n"
             "👉 /start → Resume/CV"
         ),
         "ru": (
@@ -1367,7 +1340,7 @@ ONBOARDING_XABARLARI = {
             "• Личные данные + фото\\n"
             "• Образование и опыт\\n"
             "• Навыки и языки\\n\\n"
-            "⏱️ Готово за 5 минут | 6 монет\\n"
+            f"⏱️ Готово за 5 минут | {narxlar.NARX['cv']} сум\\n"
             "👉 /start → Resume/CV"
         ),
         "en": (
@@ -1377,7 +1350,7 @@ ONBOARDING_XABARLARI = {
             "• Personal info + photo\\n"
             "• Education and experience\\n"
             "• Skills and languages\\n\\n"
-            "⏱️ Ready in 5 minutes | 6 coins\\n"
+            f"⏱️ Ready in 5 minutes | {narxlar.NARX['cv']} UZS\\n"
             "👉 /start → Resume/CV"
         ),
     },
@@ -1390,7 +1363,7 @@ ONBOARDING_XABARLARI = {
             "• Diagramma va jadvallar\\n"
             "• Barcha ma'lumotlar to'ldirilgan\\n\\n"
             "💡 Freelancer: 50,000-150,000 so'm\\n"
-            "🤖 Bot: 5 tanga — atigi ~4 000 so'm\\n\\n"
+            f"🤖 Bot: atigi {narxlar.NARX['pptx']} so'm\\n\\n"
             "👉 /start → Taqdimot (PPTX)"
         ),
         "ru": (
@@ -1401,7 +1374,7 @@ ONBOARDING_XABARLARI = {
             "• Диаграммы и таблицы\\n"
             "• Все данные заполнены\\n\\n"
             "💡 Фрилансер: 50,000-150,000 сум\\n"
-            "🤖 Бот: 5 монет — всего ~4 000 сум\\n\\n"
+            f"🤖 Бот: всего {narxlar.NARX['pptx']} сум\\n\\n"
             "👉 /start → Презентация (PPTX)"
         ),
         "en": (
@@ -1412,7 +1385,7 @@ ONBOARDING_XABARLARI = {
             "• Charts and tables\\n"
             "• All content filled in\\n\\n"
             "💡 Freelancer: 50,000-150,000 UZS\\n"
-            "🤖 Bot: 5 coins — only ~4,000 UZS\\n\\n"
+            f"🤖 Bot: only {narxlar.NARX['pptx']} UZS\\n\\n"
             "👉 /start → Presentation (PPTX)"
         ),
     },
@@ -1425,7 +1398,7 @@ ONBOARDING_XABARLARI = {
             "• Ob'ekt va predmet\\n"
             "• Ilmiy gipoteza\\n"
             "• Yangilik va metodlar\\n\\n"
-            "⏱️ 3 daqiqada | 5 tanga\\n"
+            f"⏱️ 3 daqiqada | {narxlar.NARX['gipoteza']} so'm\\n"
             "👉 /start → Ilmiy Muammo"
         ),
         "ru": (
@@ -1436,7 +1409,7 @@ ONBOARDING_XABARLARI = {
             "• Объект и предмет\\n"
             "• Научная гипотеза\\n"
             "• Новизна и методы\\n\\n"
-            "⏱️ 3 минуты | 5 монет\\n"
+            f"⏱️ 3 минуты | {narxlar.NARX['gipoteza']} сум\\n"
             "👉 /start → Научная проблема"
         ),
         "en": (
@@ -1447,7 +1420,7 @@ ONBOARDING_XABARLARI = {
             "• Object and subject\\n"
             "• Scientific hypothesis\\n"
             "• Novelty and methods\\n\\n"
-            "⏱️ 3 minutes | 5 coins\\n"
+            f"⏱️ 3 minutes | {narxlar.NARX['gipoteza']} UZS\\n"
             "👉 /start → Research Problem"
         ),
     },
@@ -1486,48 +1459,45 @@ ONBOARDING_XABARLARI = {
     6: {
         "uz": (
             "🎁 <b>Do'stingizni taklif qiling!</b>\\n\\n"
-            "Har bir do'stingiz uchun sizga <b>+10 tanga</b>, do'stingizga <b>+5 tanga</b> sovg'a!\\n\\n"
-            "📊 Misol: 5 do'st = 50 tanga = 10 ta taqdimot yoki 4 ta kurs ishi BEPUL\\n\\n"
+            f"Har bir do'stingiz uchun sizga <b>+{narxlar.REFERRAL_BONUS} so'm</b>, do'stingizga <b>+{narxlar.XUSH_BONUS} so'm</b> sovg'a!\\n\\n"
+            f"📊 Misol: 5 do'st = {narxlar.Som(5 * narxlar.REFERRAL_BONUS)} so'm = {5 * narxlar.REFERRAL_BONUS // narxlar.NARX['pptx']} ta taqdimot BEPUL\\n\\n"
             "📨 Referral linkinngizni /kabinet dan oling\\n"
             "yoki /start → 👤 Kabinet → Referral link"
         ),
         "ru": (
             "🎁 <b>Пригласите друга!</b>\\n\\n"
-            "За каждого друга вам <b>+10 монет</b>, другу — <b>+5 монет</b> в подарок!\\n\\n"
-            "📊 Пример: 5 друзей = 50 монет = 10 презентаций или 4 курсовые БЕСПЛАТНО\\n\\n"
+            f"За каждого друга вам <b>+{narxlar.REFERRAL_BONUS} сум</b>, другу — <b>+{narxlar.XUSH_BONUS} сум</b> в подарок!\\n\\n"
+            f"📊 Пример: 5 друзей = {narxlar.Som(5 * narxlar.REFERRAL_BONUS)} сум = {5 * narxlar.REFERRAL_BONUS // narxlar.NARX['pptx']} презентаций БЕСПЛАТНО\\n\\n"
             "📨 Получите реферальную ссылку через /kabinet"
         ),
         "en": (
             "🎁 <b>Invite a friend!</b>\\n\\n"
-            "For each friend you get <b>+10 coins</b> and your friend gets <b>+5 coins</b>!\\n\\n"
-            "📊 Example: 5 friends = 50 coins = 10 presentations or 4 course works FREE\\n\\n"
+            f"For each friend you get <b>+{narxlar.REFERRAL_BONUS} UZS</b> and your friend gets <b>+{narxlar.XUSH_BONUS} UZS</b>!\\n\\n"
+            f"📊 Example: 5 friends = {narxlar.Som(5 * narxlar.REFERRAL_BONUS)} UZS = {5 * narxlar.REFERRAL_BONUS // narxlar.NARX['pptx']} presentations FREE\\n\\n"
             "📨 Get your referral link via /kabinet"
         ),
     },
     7: {
         "uz": (
-            "💳 <b>Oylik obuna haqida bilasizmi?</b>\\n\\n"
-            "Har oy alohida tanga sotib olish o'rniga:\\n\\n"
-            "📗 <b>Lite Obuna</b> — 19,900 so'm/oy\\n"
-            "   → har oy 35 tanga + ustuvorlik\\n\\n"
-            "📘 <b>Standart Obuna</b> — 34,900 so'm/oy\\n"
-            "   → har oy 75 tanga (1 tanga ~465 so'm!)\\n\\n"
-            "💡 Paketlarga nisbatan 40% gacha arzon!\\n\\n"
-            "Obuna uchun: 👤 @endlessscience"
+            "💳 <b>Hisobni to'ldirish — bonus bilan</b>\\n\\n"
+            "Narxlar endi oddiy so'mda — qancha to'lasangiz, shuncha ishlatasiz.\\n\\n"
+            f"🎁 Birinchi to'lovga <b>+{narxlar.BIRINCHI_TOLOV_BONUS}%</b>\\n"
+            "🎁 50 000 so'mdan <b>+10%</b>, 100 000 so'mdan <b>+20%</b>\\n\\n"
+            "👉 «💳 Hisobni to'ldirish» tugmasi yoki /topup"
         ),
         "ru": (
-            "💳 <b>Знаете об ежемесячной подписке?</b>\\n\\n"
-            "Вместо покупки монет каждый месяц:\\n\\n"
-            "📗 <b>Lite</b> — 19,900 сум/мес → 35 монет + приоритет\\n\\n"
-            "📘 <b>Стандарт</b> — 34,900 сум/мес → 75 монет (до 40% дешевле пакетов!)\\n\\n"
-            "Для подписки: 👤 @endlessscience"
+            "💳 <b>Пополнение баланса — с бонусом</b>\\n\\n"
+            "Цены теперь в обычных сумах — сколько пополнили, столько и тратите.\\n\\n"
+            f"🎁 К первому платежу <b>+{narxlar.BIRINCHI_TOLOV_BONUS}%</b>\\n"
+            "🎁 От 50 000 сум <b>+10%</b>, от 100 000 сум <b>+20%</b>\\n\\n"
+            "👉 Кнопка «💳 Пополнить баланс» или /topup"
         ),
         "en": (
-            "💳 <b>Did you know about monthly subscription?</b>\\n\\n"
-            "Instead of buying coins each month:\\n\\n"
-            "📗 <b>Lite</b> — 19,900 UZS/mo → 35 coins + priority\\n\\n"
-            "📘 <b>Standard</b> — 34,900 UZS/mo → 75 coins (up to 40% cheaper than packs!)\\n\\n"
-            "For subscription: 👤 @endlessscience"
+            "💳 <b>Top up your balance — with a bonus</b>\\n\\n"
+            "Prices are now in plain UZS — you spend exactly what you top up.\\n\\n"
+            f"🎁 First payment <b>+{narxlar.BIRINCHI_TOLOV_BONUS}%</b>\\n"
+            "🎁 From 50,000 UZS <b>+10%</b>, from 100,000 UZS <b>+20%</b>\\n\\n"
+            "👉 «💳 Top up balance» button or /topup"
         ),
     },
 }
@@ -2355,7 +2325,7 @@ def _periodic_save_thread_start():
 def haftalik_bonus_tarqatish():
     """
     Har Dushanba kuni soat 09:00 da (Toshkent vaqti) ishlaydi.
-    Tangasi 3 tadan kam bo'lgan foydalanuvchilarga tangasini 3 taga to'ldirib beradi
+    Balansi HAFTALIK_BONUS (so'm) dan kam bo'lgan foydalanuvchilarga balansni shu miqdorgacha to'ldirib beradi
     va avtomatik bildirishnoma yuboradi. Shuningdek, adminga hisobot beradi.
     """
     TOSHKENT_TZ = pytz.timezone("Asia/Tashkent")
@@ -2404,10 +2374,10 @@ def haftalik_bonus_tarqatish():
                             til = holat.get(uid, {}).get("til", "uz")
                         
                         xabar = {
-                            "uz": f"🎉 <b>Yangi hafta boshlandi!</b>\n\n🎁 Sizning haftalik bepul limitingiz yangilandi. Hozirgi balansingiz: <b>{HAFTALIK_BONUS} tanga 🪙</b> — bitta taqdimotga yetadi!\n\n<i>Akademik hujjatlaringizni yaratishni davom eting!</i>",
-                            "ru": f"🎉 <b>Началась новая неделя!</b>\n\n🎁 Ваш еженедельный бесплатный лимит обновлен. Текущий баланс: <b>{HAFTALIK_BONUS} монет 🪙</b> — хватит на презентацию!\n\n<i>Продолжайте создавать свои академические документы!</i>",
-                            "en": f"🎉 <b>A new week has started!</b>\n\n🎁 Your weekly free limit has been refreshed. Current balance: <b>{HAFTALIK_BONUS} coins 🪙</b> — enough for a presentation!\n\n<i>Continue creating your academic documents!</i>"
-                        }.get(til, "🎉 <b>Yangi hafta boshlandi!</b> Hisobingiz 3 tangaga to'ldirildi.")
+                            "uz": f"🎉 <b>Yangi hafta boshlandi!</b>\n\n🎁 Sizning haftalik bepul limitingiz yangilandi. Hozirgi balansingiz: <b>{HAFTALIK_BONUS} so'm</b> — bitta taqdimotga yetadi!\n\n<i>Akademik hujjatlaringizni yaratishni davom eting!</i>",
+                            "ru": f"🎉 <b>Началась новая неделя!</b>\n\n🎁 Ваш еженедельный бесплатный лимит обновлен. Текущий баланс: <b>{HAFTALIK_BONUS} сум</b> — хватит на презентацию!\n\n<i>Продолжайте создавать свои академические документы!</i>",
+                            "en": f"🎉 <b>A new week has started!</b>\n\n🎁 Your weekly free limit has been refreshed. Current balance: <b>{HAFTALIK_BONUS} UZS</b> — enough for a presentation!\n\n<i>Continue creating your academic documents!</i>"
+                        }.get(til, f"🎉 <b>Yangi hafta boshlandi!</b> Hisobingiz {HAFTALIK_BONUS} so'mgacha to'ldirildi.")
                         
                         bot.send_message(uid, xabar, parse_mode="HTML")
                         muvaffaqiyatli += 1
@@ -2420,7 +2390,7 @@ def haftalik_bonus_tarqatish():
                     bot.send_message(
                         ADMIN_ID,
                         f"📊 <b>Haftalik bonus hisoboti:</b>\n\n"
-                        f"👥 <b>{len(yangilangan_uidlar)}</b> ta foydalanuvchining balansi 3 tangagacha to'ldirildi.\n"
+                        f"👥 <b>{len(yangilangan_uidlar)}</b> ta foydalanuvchining balansi {HAFTALIK_BONUS} so'mgacha to'ldirildi.\n"
                         f"✅ <b>{muvaffaqiyatli}</b> ta foydalanuvchiga muvaffaqiyatli xabar yetkazildi (qolganlari botni bloklagan bo'lishi mumkin).",
                         parse_mode="HTML"
                     )
@@ -2539,13 +2509,18 @@ def avtomatik_zaxira_kanalga():
     t.start()
     log.info("✅ Kunlik zaxira thread ishga tushdi (har kuni 09:00 Toshkent).")
 
+_SAVE_LOCK = threading.Lock()
+
+
 def save_users(data):
     """
     Atomic write: Windows va Linux da ishlaydigan xavfsiz versiya.
     MUHIM: Chaqiruvchi USERS_DB_LOCK ni avvaldan olgan bo'lishi kerak.
     """
-    temp_file = USERS_FILE + ".tmp"
+    # Har bir chaqiruv o'z vaqtinchalik faylida + yozishlar ketma-ket (bir vaqtdagi ikki saqlash bir-birini buzmasin)
+    temp_file = f"{USERS_FILE}.{os.getpid()}.{threading.get_ident()}.tmp"
     try:
+      with _SAVE_LOCK:
         with open(temp_file, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
         # Windows uchun: avval eski faylni o'chirib, keyin ko'chiramiz
@@ -2566,16 +2541,16 @@ def save_users(data):
                 pass
 
 def get_coins(uid: int) -> int:
-    """Foydalanuvchi tangasini qaytaradi. Thread-xavfsiz."""
+    """Foydalanuvchi balansi (SO'MDA). Matnda «12 500» ko'rinishida chiqadi. Thread-xavfsiz."""
     with USERS_DB_LOCK:
-        return users_db["coins"].get(str(uid), 0)
+        return Som(users_db["coins"].get(str(uid), 0))
 
 
 def add_coins(uid: int, amount: int):
     """Tangani qo'shadi. Thread-xavfsiz. Disk yozish kechiktiriladi."""
     key = str(uid)
     with USERS_DB_LOCK:
-        users_db["coins"][key] = users_db["coins"].get(key, 0) + amount
+        users_db["coins"][key] = int(users_db["coins"].get(key, 0) + int(amount))
     _mark_dirty()          # ← Disk ga yozish kerakligini belgilaymiz
     # save_users() darhol chaqirilmaydi — 1-2 daqiqa...da batch saqlash
 
@@ -2590,7 +2565,7 @@ def deduct_coins(uid: int, amount: int) -> bool:
         cur = users_db["coins"].get(key, 0)
         if cur < amount:
             return False
-        users_db["coins"][key] = cur - amount
+        users_db["coins"][key] = int(cur - int(amount))
     _mark_dirty()          # ← Disk ga yozish kerakligini belgilaymiz
     return True
 
@@ -2663,7 +2638,7 @@ I18N = {
         "xush": (
             "👋 <b>Assalomu alaykum!</b>\n\n"
             "🤖 Men <b>akademik va ilmiy hujjatlar yaratuvchi AI bot</b>man.\n\n"
-            "🎁 <b>Sizga {bonus} tanga sovg'a!</b>\n\n"
+            "🎁 <b>Sizga {bonus} so'm sovg'a!</b>\n\n"
             "📚 <b>Mening imkoniyatlarim:</b>\n"
             "📄 Kurs ishi • 📑 Referat • 📊 Taqdimot (PPTX)\n"
             "📝 IMRAD Maqola • 📋 Tezis • 🔬 Ilmiy Muammo\n"
@@ -2671,7 +2646,9 @@ I18N = {
             "🎤 Nutq Tayyorlash • 📽 Spiker (Taqdimot) Nutqi\n"
             "✨ Matnni Originallashtirish • 🔄 Qayta yozish\n"
             "🌍 Ilmiy Tarjima • ✍️ Akademik Tahrir • 📝 Esse Tekshirish\n\n"
-            "Barcha akademik hujjatlarni <b>AI yordamida</b> daqiqalar ichida tayyorlayman!"
+            "Barcha akademik hujjatlarni <b>AI yordamida</b> daqiqalar ichida tayyorlayman!\n\n"
+            "💬 Nima kerakligini oddiy so'z bilan yozing — mos xizmatni topib beraman. "
+            "Barcha xizmatlar va narxlar: <b>📋 Xizmatlar va narxlar</b>"
         ),
         "xush_qayta": (
             "👋 <b>Xush kelibsiz!</b>\n\n"
@@ -2682,7 +2659,8 @@ I18N = {
             "🎤 Nutq Tayyorlash • 📽 Spiker (Taqdimot) Nutqi\n"
             "✨ Matnni Originallashtirish • 🔄 Qayta yozish\n"
             "🌍 Ilmiy Tarjima • ✍️ Akademik Tahrir • 📝 Esse Tekshirish\n\n"
-            "Barcha akademik hujjatlarni <b>AI yordamida</b> daqiqalar ichida tayyorlayman!"
+            "Barcha akademik hujjatlarni <b>AI yordamida</b> daqiqalar ichida tayyorlayman!\n\n"
+            "💬 Nima kerakligini oddiy so'z bilan yozing — mos xizmatni topib beraman."
         ),
         "tur_tanlash": "📂 <b>Hujjat turini tanlang:</b>",
         "btn_pptx":   "📊 Taqdimot (PPTX)",
@@ -2690,7 +2668,7 @@ I18N = {
         "btn_maqola": "📝 Maqola (IMRAD)",
         "btn_tezis":  "📋 Tezis",
         "btn_kabinet": "👤 Kabinet",
-        "btn_topup":   "💳 Tanga to'ldirish",
+        "btn_topup":   "💳 Hisobni to'ldirish",
         "maqola_start": (
             "📝 <b>IMRAD formatida Maqola tayyorlaymiz!</b>\n\n"
             "✏️ Maqola <b>mavzusini</b> yozing:"
@@ -2791,7 +2769,7 @@ I18N = {
         ),
         "err": (
             "❌ <b>Xatolik yuz berdi.</b>\n\n"
-            "💰 Tangangiz qaytarildi.\n\n"
+            "💰 Mablag'ingiz hisobingizga qaytarildi.\n\n"
             "🔄 Qayta urinib ko'ring yoki bosh menyuga qayting.\n\n"
             "👨‍💻 <i>Taklif, shikoyat yoki xatoliklar bo'yicha adminga murojaat qiling:</i> @endlessscience"
         ),
@@ -2882,7 +2860,7 @@ I18N = {
         "original_tayor": (
             "✅ <b>Matn originallashtirildi!</b>\n\n"
             "📊 Asl va yangilangan matn yonma-yon Word faylda\n"
-            "💰 Qolgan tangalar: <b>{coins} 🪙</b>"
+            "💰 Balans: <b>{coins} so'm</b>"
         ),
         "original_qisqa":      "⚠️ Minimum <b>50 so'z</b> yuboring.",
         "original_uzun":       "⚠️ Maksimum <b>2000 so'z</b>. Bo'lib yuboring.",
@@ -2899,7 +2877,7 @@ I18N = {
         "qayta_tayor": (
             "✅ <b>Matn qayta yozildi!</b>\n\n"
             "💡 <i>Asl ma'no saqlab qolindi, so'zlar o'zgartirildi.</i>\n"
-            "💰 Qolgan tangalar: <b>{coins} 🪙</b>\n\n"
+            "💰 Balans: <b>{coins} so'm</b>\n\n"
             "━━━━━━━━━━━━━━━━━━━━━━\n"
             "📝 <b>Natija:</b>"
         ),
@@ -2939,7 +2917,7 @@ I18N = {
         "tarjima_tayor": (
             "✅ <b>Tarjima tayyor!</b>\n\n"
             "📐 <i>Akademik uslubda tarjima qilindi.</i>\n"
-            "💰 Qolgan tangalar: <b>{coins} 🪙</b>\n\n"
+            "💰 Balans: <b>{coins} so'm</b>\n\n"
             "━━━━━━━━━━━━━━━━━━━━━━\n"
             "📝 <b>Natija:</b>"
         ),
@@ -2948,7 +2926,7 @@ I18N = {
             "📄 Ikki ustunli (Bilingval) Word fayl:\n"
             "• Chap ustun: Asl matn\n"
             "• O'ng ustun: Tarjima\n\n"
-            "💰 Qolgan tangalar: <b>{coins} 🪙</b>"
+            "💰 Balans: <b>{coins} so'm</b>"
         ),
         "tarjima_uzun": "⚠️ Matn juda uzun (maks. 3000 so'z). Bo'lib-bo'lib yuboring.",
         "tarjima_fayl_xato": "❌ Faqat <b>.docx</b> (Word) fayl qabul qilinadi.",
@@ -2978,7 +2956,7 @@ I18N = {
             "🔍 <b>Tahlil natijalari:</b>\n"
             "❗️ Topilgan xatolar: <b>{xato} ta</b>\n"
             "🎓 Uslub darajasi: <b>Ilmiy-akademik darajaga ko'tarildi</b>\n\n"
-            "💰 Qolgan tangalar: <b>{coins} 🪙</b>\n\n"
+            "💰 Balans: <b>{coins} so'm</b>\n\n"
             "📄 Tuzatilgan to'liq matnni quyidagi Word fayldan yuklab oling 🔽"
         ),
         "grammatika_tavsiyalar": "💡 <b>AI Tavsiyalari:</b>",
@@ -2991,34 +2969,34 @@ I18N = {
 
         # Coin tizimi
         "yetarsiz_tanga": (
-            "💰 <b>Tangalar yetarli emas!</b>\n\n"
-            "Sizda: <b>{mavjud} tanga</b>\n"
-            "Kerak: <b>{kerak} tanga</b>\n\n"
-            "💳 Tanga to'ldirish uchun:\n"
-            "• <b>«💳 Tanga to'ldirish»</b> tugmasini bosing\n"   # ← aniqroq
+            "💰 <b>Hisobingizda mablag' yetarli emas!</b>\n\n"
+            "Sizda: <b>{mavjud} so'm</b>\n"
+            "Kerak: <b>{kerak} so'm</b>\n\n"
+            "💳 Hisobni to'ldirish uchun:\n"
+            "• <b>«💳 Hisobni to'ldirish»</b> tugmasini bosing\n"   # ← aniqroq
             "• yoki /topup buyrug'ini yuboring"                    # ← yangi
         ),
         "kabinet_msg": (
             "👤 <b>Shaxsiy Kabinet</b>\n\n"
             "🆔 ID: <code>{uid}</code>\n"
             "👤 Ism: {ism}\n"
-            "💰 Tangalar: <b>{coins} 🪙</b>\n"
+            "💰 Balans: <b>{coins} so'm</b>\n"
             "👥 Referallar: <b>{refs} ta</b>\n"
             "📊 Hujjatlar: <b>{docs} ta</b>\n\n"
             "━━━━━━━━━━━━━━━━━━━━━━\n"
             "🔗 <b>Referal havolangiz:</b>\n"
             "<code>https://t.me/{botname}?start=ref_{uid}</code>\n\n"
-            "💡 Har bir do'stingiz uchun <b>+{ref_bonus} tanga</b> bonus!\n\n"
+            "💡 Har bir do'stingiz uchun <b>+{ref_bonus} so'm</b> bonus!\n\n"
             "💬 <b>Yordam, taklif va shikoyatlar uchun:</b> @endlessscience"
         ),
         "referral_bonus_msg": (
             "🎉 <b>Referral bonus!</b>\n\n"
-            "Do'stingiz bot orqali ulanib, sizga <b>+{bonus} tanga</b> sovg'a qildi!\n"
-            "Hozir: <b>{total} tanga</b> 🪙"
+            "Do'stingiz bot orqali ulanib, sizga <b>+{bonus} so'm</b> sovg'a qildi!\n"
+            "Hozir: <b>{total} so'm</b>"
         ),
         "coins_added_msg": (
-            "💰 <b>Hisobingizga {amount} tanga qo'shildi!</b>\n\n"
-            "Hozirgi balans: <b>{total} tanga</b> 🪙\n\n"
+            "💰 <b>Hisobingizga {amount} so'm qo'shildi!</b>\n\n"
+            "Hozirgi balans: <b>{total} so'm</b>\n\n"
             "Xarid uchun rahmat!"
         ),
 
@@ -3061,7 +3039,7 @@ I18N = {
     "📊 Ball: <b>{ball}/75</b>  {emoji}\n"
     "🎯 Daraja: <b>{daraja}</b>\n\n"
     "📄 Professional PDF hisobot yuborildi.\n"
-    "💰 Qolgan tangalar: <b>{coins} 🪙</b>\n\n"
+    "💰 Balans: <b>{coins} so'm</b>\n\n"
     "🧠 <b>AI Mentor</b> — tushunmagan joylaringizni so'rang!\n"
     "<i>({mentor_qoldi} ta bepul savol qoldi)</i>"
 ),
@@ -3069,7 +3047,7 @@ I18N = {
     "🏆 <b>Tabriklaymiz! Sertifikat darajasi!</b>\n\n"
     "📜 <b>Maxsus Academic AI sertifikati</b> yuborildi!\n"
     "📊 Natija: <b>{ball}/75</b> — {daraja}\n"
-    "💰 Qolgan tangalar: <b>{coins} 🪙</b>\n\n"
+    "💰 Balans: <b>{coins} so'm</b>\n\n"
     "Bu natijani ulashing! 🎉"
 ),
 "esse_bepul_xabar":     (
@@ -3155,7 +3133,7 @@ I18N = {
         "✅ <b>Testlar tayyor!</b>\n\n"
         "📝 {soni} ta savol yaratildi\n"
         "📊 To'g'ri javoblar belgilangan\n"
-        "💰 Qolgan tangalar: <b>{coins} 🪙</b>"
+        "💰 Balans: <b>{coins} so'm</b>"
     ),
     "test_soni_err": "⚠️ Iltimos, <b>10 dan 30 gacha</b> raqam kiriting.",
 
@@ -3225,7 +3203,7 @@ I18N = {
      "nutq_tayor": (
         "✅ <b>Teleprompter Nutq Tayyor!</b>\n\n"
         "🎤 {muddat} daqiqalik nutq (~{so_z} so'z)\n"
-        "💰 Qolgan tangalar: <b>{coins} 🪙</b>\n\n"
+        "💰 Balans: <b>{coins} so'm</b>\n\n"
         "📖 <b>Foydalanish:</b>\n"
         "• Word faylni oching\n"
         "• <b>Qora matn</b> = nutq matni (ovoz chiqarib o'qing)\n"
@@ -3391,7 +3369,7 @@ I18N = {
         "💼 Xalqaro Europass standartida professional CV\n"
         "📸 Rasm, barcha bo'limlar va Professional Summary kiritildi\n"
         "📄 Word (.docx) formatida yuborildi\n\n"
-        "💰 Qolgan tangalar: <b>{coins} 🪙</b>"
+        "💰 Balans: <b>{coins} so'm</b>"
     ),
 
     # ── ANTIPLAGIAT ──
@@ -3411,7 +3389,7 @@ I18N = {
         "✅ <b>Matn uniqlashtirildi!</b>\n\n"
         "🔒 Plagiat foizi sezilarli kamaydi\n"
         "💡 <i>Antiplagiat.uz yoki unicheck.com da tekshiring</i>\n"
-        "💰 Qolgan tangalar: <b>{coins} 🪙</b>\n\n"
+        "💰 Balans: <b>{coins} so'm</b>\n\n"
         "━━━━━━━━━━━━━━━━━━━━━━\n"
         "📝 <b>Uniqlashtirilgan matn:</b>"
     ),
@@ -3437,7 +3415,7 @@ I18N = {
     ),
     "gipoteza_tayor": (
         "✅ <b>Word hujjat tayyor!</b>\n"
-        "💰 Qolgan tangalar: <b>{coins} 🪙</b>"
+        "💰 Balans: <b>{coins} so'm</b>"
     ),
 
     # ── SPIKER NOTES ──
@@ -3458,7 +3436,7 @@ I18N = {
 "spiker_tayor": (
     "✅ <b>Taqdimot nutqi tayyor!</b>\n\n"
     "📄 Har bir slayd uchun ma'ruza matni Word hujjatda\n"
-    "💰 Qolgan tangalar: <b>{coins} 🪙</b>"
+    "💰 Balans: <b>{coins} so'm</b>"
 ),
 "spiker_format_err": "⚠️ Faqat <b>PDF</b> format qabul qilinadi.\n<i>PowerPoint → File → Export → PDF qiling</i>",
 "spiker_hajm_err":   "⚠️ Fayl hajmi <b>15 MB</b> dan oshmasligi kerak.",
@@ -3482,7 +3460,7 @@ I18N = {
         "xush": (
             "👋 <b>Здравствуйте!</b>\n\n"
             "🤖 Я <b>AI-бот для создания академических и научных документов</b>.\n\n"
-            "🎁 <b>Вам подарок — {bonus} монет!</b>\n\n"
+            "🎁 <b>Вам подарок — {bonus} сум!</b>\n\n"
             "📚 <b>Мои возможности:</b>\n"
             "📄 Курсовая • 📑 Реферат • 📊 Презентация (PPTX)\n"
             "📝 Статья (IMRAD) • 📋 Тезис • 🔬 Науч. Проблема\n"
@@ -3490,7 +3468,9 @@ I18N = {
             "🎤 Речь-суфлёр • 📽 Речь для презентации\n"
             "✨ Оригинализация текста • 🔄 Перефразирование\n"
             "🌍 Научный Переводчик • ✍️ Академ. Редактура • 📝 Проверка Эссе\n\n"
-            "Все академические документы <b>с помощью AI</b> — за считанные минуты!"
+            "Все академические документы <b>с помощью AI</b> — за считанные минуты!\n\n"
+            "💬 Просто напишите, что нужно — я подберу услугу. "
+            "Все услуги и цены: <b>📋 Услуги и цены</b>"
         ),
         "xush_qayta": (
             "👋 <b>С возвращением!</b>\n\n"
@@ -3501,7 +3481,8 @@ I18N = {
             "🎤 Речь-суфлёр • 📽 Речь для презентации\n"
             "✨ Оригинализация текста • 🔄 Перефразирование\n"
             "🌍 Научный Переводчик • ✍️ Академ. Редактура • 📝 Проверка Эссе\n\n"
-            "Все академические документы <b>с помощью AI</b> — за считанные минуты!"
+            "Все академические документы <b>с помощью AI</b> — за считанные минуты!\n\n"
+            "💬 Просто напишите, что нужно — я подберу услугу."
         ),
         "tur_tanlash": "📂 <b>Выберите тип документа:</b>",
         "btn_pptx": "📊 Презентация (PPTX)",
@@ -3509,7 +3490,7 @@ I18N = {
         "btn_maqola": "📝 Статья (IMRAD)",
         "btn_tezis": "📋 Тезис",
         "btn_kabinet": "👤 Кабинет",
-        "btn_topup": "💳 Пополнить монеты",
+        "btn_topup": "💳 Пополнить баланс",
         "maqola_start": (
             "📝 <b>Создаём статью в формате IMRAD!</b>\n\n"
             "✏️ Введите <b>тему</b> статьи:"
@@ -3610,34 +3591,34 @@ I18N = {
         "tuzilish":  "Структура работы:",
         "rahmat":    "СПАСИБО ЗА ВНИМАНИЕ!",
         "yetarsiz_tanga": (
-            "💰 <b>Недостаточно монет!</b>\n\n"
-            "У вас: <b>{mavjud} монет</b>\n"
-            "Нужно: <b>{kerak} монет</b>\n\n"
+            "💰 <b>Недостаточно средств!</b>\n\n"
+            "У вас: <b>{mavjud} сум</b>\n"
+            "Нужно: <b>{kerak} сум</b>\n\n"
             "💳 Для пополнения баланса:\n"
-            "• нажмите кнопку <b>«💳 Пополнить монеты»</b>\n"
+            "• нажмите кнопку <b>«💳 Пополнить баланс»</b>\n"
             "• или отправьте команду /topup"    
         ),
         "kabinet_msg": (
             "👤 <b>Личный Кабинет</b>\n\n"
             "🆔 ID: <code>{uid}</code>\n"
             "👤 Имя: {ism}\n"
-            "💰 Монеты: <b>{coins} 🪙</b>\n"
+            "💰 Баланс: <b>{coins} сум</b>\n"
             "👥 Рефералы: <b>{refs} чел.</b>\n"
             "📊 Документы: <b>{docs} шт.</b>\n\n"
             "━━━━━━━━━━━━━━━━━━━━━━\n"
             "🔗 <b>Ваша реферальная ссылка:</b>\n"
             "<code>https://t.me/{botname}?start=ref_{uid}</code>\n\n"
-            "💡 За каждого друга <b>+{ref_bonus} монет</b> бонус!\n\n"
+            "💡 За каждого друга <b>+{ref_bonus} сум</b> бонус!\n\n"
             "💬 <b>Помощь, предложения и жалобы:</b> @endlessscience"
         ),
         "referral_bonus_msg": (
             "🎉 <b>Реферальный бонус!</b>\n\n"
-            "Ваш друг присоединился по вашей ссылке — вам <b>+{bonus} монет</b>!\n"
-            "Текущий баланс: <b>{total} монет</b> 🪙"
+            "Ваш друг присоединился по вашей ссылке — вам <b>+{bonus} сум</b>!\n"
+            "Текущий баланс: <b>{total} сум</b>"
         ),
         "coins_added_msg": (
-            "💰 <b>На ваш счёт добавлено {amount} монет!</b>\n\n"
-            "Текущий баланс: <b>{total} монет</b> 🪙\n\n"
+            "💰 <b>На ваш счёт добавлено {amount} сум!</b>\n\n"
+            "Текущий баланс: <b>{total} сум</b>\n\n"
             "Спасибо за покупку!"
         ),
         # Progress xabarlari
@@ -3701,7 +3682,7 @@ I18N = {
         "original_tayor": (
             "✅ <b>Текст оригинализирован!</b>\n\n"
             "📊 Оригинал и новый вариант — в Word файле рядом\n"
-            "💰 Баланс: <b>{coins} 🪙</b>"
+            "💰 Баланс: <b>{coins} сум</b>"
         ),
         "original_qisqa":      "⚠️ Минимум <b>50 слов</b>.",
         "original_uzun":       "⚠️ Максимум <b>2000 слов</b>. Разбейте текст.",
@@ -3718,7 +3699,7 @@ I18N = {
         "qayta_tayor": (
             "✅ <b>Текст перефразирован!</b>\n\n"
             "💡 <i>Смысл сохранён, слова изменены.</i>\n"
-            "💰 Остаток монет: <b>{coins} 🪙</b>\n\n"
+            "💰 Баланс: <b>{coins} сум</b>\n\n"
             "━━━━━━━━━━━━━━━━━━━━━━\n"
             "📝 <b>Результат:</b>"
         ),
@@ -3757,7 +3738,7 @@ I18N = {
         "tarjima_tayor": (
             "✅ <b>Перевод готов!</b>\n\n"
             "📐 <i>Переведено в академическом стиле.</i>\n"
-            "💰 Остаток монет: <b>{coins} 🪙</b>\n\n"
+            "💰 Баланс: <b>{coins} сум</b>\n\n"
             "━━━━━━━━━━━━━━━━━━━━━━\n"
             "📝 <b>Результат:</b>"
         ),
@@ -3766,7 +3747,7 @@ I18N = {
             "📄 Двухколоночный (Билингвальный) Word файл:\n"
             "• Левая колонка: Оригинал\n"
             "• Правая колонка: Перевод\n\n"
-            "💰 Остаток монет: <b>{coins} 🪙</b>"
+            "💰 Баланс: <b>{coins} сум</b>"
         ),
         "tarjima_uzun": "⚠️ Текст слишком длинный (макс. 3000 слов).",
         "tarjima_fayl_xato": "❌ Принимается только <b>.docx</b> (Word) файл.",
@@ -3795,7 +3776,7 @@ I18N = {
             "🔍 <b>Результаты анализа:</b>\n"
             "❗️ Найдено ошибок: <b>{xato}</b>\n"
             "🎓 Уровень стиля: <b>Поднят до научно-академического</b>\n\n"
-            "💰 Остаток монет: <b>{coins} 🪙</b>\n\n"
+            "💰 Баланс: <b>{coins} сум</b>\n\n"
             "📄 Скачайте исправленный текст из Word файла ниже 🔽"
         ),
         "grammatika_tavsiyalar": "💡 <b>Рекомендации ИИ:</b>",
@@ -3836,7 +3817,7 @@ I18N = {
     "📊 Балл: <b>{ball}/75</b>  {emoji}\n"
     "🎯 Уровень: <b>{daraja}</b>\n\n"
     "📄 PDF-отчёт отправлен.\n"
-    "💰 Монет: <b>{coins} 🪙</b>\n\n"
+    "💰 Баланс: <b>{coins} сум</b>\n\n"
     "🧠 <b>AI Ментор</b> — задавайте вопросы!\n"
     "<i>(Осталось {mentor_qoldi} вопросов)</i>"
 ),
@@ -3844,7 +3825,7 @@ I18N = {
     "🏆 <b>Поздравляем! Уровень сертификата!</b>\n\n"
     "📜 Сертификат Academic AI отправлен!\n"
     "📊 Результат: <b>{ball}/75</b> — {daraja}\n"
-    "💰 Монет: <b>{coins} 🪙</b>"
+    "💰 Баланс: <b>{coins} сум</b>"
 ),
 "esse_bepul_xabar":     "🎁 <b>БЕСПЛАТНАЯ проверка для вас!</b>\n\n✅ 1 бесплатная проверка\n✅ 2 вопроса AI Ментору\n\nОтправляйте! 👇",
 "esse_mentor_start":    "🧠 <b>AI Ментор готов!</b>\n\nЗадайте вопрос по анализу.\n<i>(Осталось {qoldi} вопросов)</i>",
@@ -3900,7 +3881,7 @@ I18N = {
     "test_tayor": (
         "✅ <b>Тесты готовы!</b>\n\n"
         "📝 {soni} вопросов создано\n"
-        "💰 Баланс: <b>{coins} 🪙</b>"
+        "💰 Баланс: <b>{coins} сум</b>"
     ),
     "test_soni_err": "⚠️ Введите число от <b>10 до 30</b>.",
     "nutq_start": (
@@ -3967,7 +3948,7 @@ I18N = {
     "nutq_tayor": (
     "✅ <b>Речь-телесуфлёр готова!</b>\n\n"
     "🎤 Речь на {muddat} минут (~{so_z} слов)\n"
-    "💰 Монет осталось: <b>{coins} 🪙</b>\n\n"
+    "💰 Баланс: <b>{coins} сум</b>\n\n"
     "📖 <b>Как использовать:</b>\n"
     "• Откройте Word файл\n"
     "• <b>Чёрный текст</b> = произносите вслух\n"
@@ -4102,7 +4083,7 @@ I18N = {
         "💼 Профессиональное CV по стандарту Europass\n"
         "📸 Фото, все разделы и Professional Summary включены\n"
         "📄 Отправлено в формате Word (.docx)\n\n"
-        "💰 Остаток: <b>{coins} 🪙</b>"
+        "💰 Остаток: <b>{coins} сум</b>"
     ),
     "antiplagiat_start": (
         "🔒 <b>Антиплагиат — Уникализация текста</b>\n\n"
@@ -4115,7 +4096,7 @@ I18N = {
         "✅ <b>Текст уникализирован!</b>\n\n"
         "🔒 Процент плагиата заметно снизился\n"
         "💡 <i>Проверьте на antiplagiat.ru или unicheck.com</i>\n"
-        "💰 Баланс: <b>{coins} 🪙</b>\n\n"
+        "💰 Баланс: <b>{coins} сум</b>\n\n"
         "━━━━━━━━━━━━━━━━━━━━━━\n📝 <b>Уникализированный текст:</b>"
     ),
     "antiplagiat_qisqa": "⚠️ Минимум 50 слов.",
@@ -4134,7 +4115,7 @@ I18N = {
     ),
     "gipoteza_tayor": (
         "✅ <b>Word документ готов!</b>\n"
-        "💰 Баланс: <b>{coins} 🪙</b>"
+        "💰 Баланс: <b>{coins} сум</b>"
     ),
     "spiker_start": (
         "📽 <b>Речь для презентации</b>\n\n"
@@ -4153,7 +4134,7 @@ I18N = {
     "spiker_tayor": (
         "✅ <b>Речь для презентации готова!</b>\n\n"
         "📄 Текст выступления для каждого слайда — в Word\n"
-        "💰 Баланс: <b>{coins} 🪙</b>"
+        "💰 Баланс: <b>{coins} сум</b>"
     ),
     "spiker_format_err": (
         "⚠️ Принимается только формат <b>PDF</b>.\n"
@@ -4180,7 +4161,7 @@ I18N = {
         "xush": (
             "👋 <b>Hello!</b>\n\n"
             "🤖 I am an <b>AI bot for creating academic and scientific documents</b>.\n\n"
-            "🎁 <b>Welcome gift — {bonus} coins!</b>\n\n"
+            "🎁 <b>Welcome gift — {bonus} UZS!</b>\n\n"
             "📚 <b>My capabilities:</b>\n"
             "📄 Course Work • 📑 Report/Essay • 📊 Presentation (PPTX)\n"
             "📝 IMRAD Article • 📋 Thesis • 🔬 Research Problem\n"
@@ -4188,7 +4169,9 @@ I18N = {
             "🎤 Speech Generator • 📽 Presentation Speech\n"
             "✨ Originalize Text • 🔄 Paraphrase\n"
             "🌍 Academic Translator • ✍️ Academic Proofreading • 📝 Essay Check\n\n"
-            "All academic documents <b>powered by AI</b> — ready in minutes!"
+            "All academic documents <b>powered by AI</b> — ready in minutes!\n\n"
+            "💬 Just type what you need — I will find the right service. "
+            "All services and prices: <b>📋 Services and prices</b>"
         ),
         "xush_qayta": (
             "👋 <b>Welcome back!</b>\n\n"
@@ -4199,7 +4182,8 @@ I18N = {
             "🎤 Speech Generator • 📽 Presentation Speech\n"
             "✨ Originalize Text • 🔄 Paraphrase\n"
             "🌍 Academic Translator • ✍️ Academic Proofreading • 📝 Essay Check\n\n"
-            "All academic documents <b>powered by AI</b> — ready in minutes!"
+            "All academic documents <b>powered by AI</b> — ready in minutes!\n\n"
+            "💬 Just type what you need — I will find the right service."
         ),
         "tur_tanlash": "📂 <b>Choose document type:</b>",
         "btn_pptx": "📊 Presentation (PPTX)",
@@ -4207,7 +4191,7 @@ I18N = {
         "btn_maqola": "📝 Article (IMRAD)",
         "btn_tezis": "📋 Thesis",
         "btn_kabinet": "👤 Profile",
-        "btn_topup": "💳 Buy Coins",
+        "btn_topup": "💳 Top up balance",
         "maqola_start": "📝 <b>Creating an IMRAD format Article!</b>\n\n✏️ Enter the <b>topic</b> of your article:",
         "ask_muallif_maqola": "✅ Topic accepted!\n\n👤 Enter the <b>author's full name</b> and <b>workplace</b>:",
         "ask_otm_maqola": "✅ Author info saved!\n\n🏛️ Enter your <b>institution</b> name:",
@@ -4273,7 +4257,7 @@ I18N = {
         ),
         "err": (
             "❌ <b>An error occurred.</b>\n\n"
-            "💰 Your coins have been refunded.\n\n"
+            "💰 The amount has been refunded to your balance.\n\n"
             "🔄 Please try again or return to the main menu.\n\n"
             "👨‍💻 <i>For suggestions, complaints, or errors, please contact the admin:</i> @endlessscience"
         ),
@@ -4300,34 +4284,34 @@ I18N = {
         "vazifa": "Research tasks:", "metod": "Methodological basis:",
         "tuzilish": "Structure of the work:", "rahmat": "THANK YOU FOR YOUR ATTENTION!",
         "yetarsiz_tanga": (
-            "💰 <b>Insufficient coins!</b>\n\n"
-            "You have: <b>{mavjud} coins</b>\n"
-            "Required: <b>{kerak} coins</b>\n\n"
+            "💰 <b>Insufficient balance!</b>\n\n"
+            "You have: <b>{mavjud} UZS</b>\n"
+            "Required: <b>{kerak} UZS</b>\n\n"
             "💳 To top up your balance:\n"
-            "• press the <b>«💳 Buy Coins»</b> button\n"
+            "• press the <b>«💳 Top up balance»</b> button\n"
             "• or send the /topup command"
         ),
         "kabinet_msg": (
             "👤 <b>Personal Profile</b>\n\n"
             "🆔 ID: <code>{uid}</code>\n"
             "👤 Name: {ism}\n"
-            "💰 Coins: <b>{coins} 🪙</b>\n"
+            "💰 Balance: <b>{coins} UZS</b>\n"
             "👥 Referrals: <b>{refs}</b>\n"
             "📊 Documents: <b>{docs}</b>\n\n"
             "━━━━━━━━━━━━━━━━━━━━━━\n"
             "🔗 <b>Your referral link:</b>\n"
             "<code>https://t.me/{botname}?start=ref_{uid}</code>\n\n"
-            "💡 Earn <b>+{ref_bonus} coins</b> for each friend invited!\n\n"
+            "💡 Earn <b>+{ref_bonus} UZS</b> for each friend invited!\n\n"
             "💬 <b>Support, suggestions, and complaints:</b> @endlessscience"
         ),
         "referral_bonus_msg": (
             "🎉 <b>Referral Bonus!</b>\n\n"
-            "Your friend joined via your link — you earned <b>+{bonus} coins</b>!\n"
-            "Current balance: <b>{total} coins</b> 🪙"
+            "Your friend joined via your link — you earned <b>+{bonus} UZS</b>!\n"
+            "Current balance: <b>{total} UZS</b>"
         ),
         "coins_added_msg": (
-            "💰 <b>{amount} coins added to your account!</b>\n\n"
-            "Current balance: <b>{total} coins</b> 🪙\n\n"
+            "💰 <b>{amount} UZS added to your account!</b>\n\n"
+            "Current balance: <b>{total} UZS</b>\n\n"
             "Thank you for your purchase!"
         ),
         # Progress messages
@@ -4388,7 +4372,7 @@ I18N = {
         "original_tayor": (
             "✅ <b>Text originalized!</b>\n\n"
             "📊 Original and new version side-by-side in Word file\n"
-            "💰 Balance: <b>{coins} 🪙</b>"
+            "💰 Balance: <b>{coins} UZS</b>"
         ),
         "original_qisqa":      "⚠️ Minimum <b>50 words</b> required.",
         "original_uzun":       "⚠️ Maximum <b>2000 words</b>. Split your text.",
@@ -4404,7 +4388,7 @@ I18N = {
         "qayta_tayor": (
             "✅ <b>Text paraphrased!</b>\n\n"
             "💡 <i>Meaning preserved, words changed.</i>\n"
-            "💰 Remaining coins: <b>{coins} 🪙</b>\n\n"
+            "💰 Balance: <b>{coins} UZS</b>\n\n"
             "━━━━━━━━━━━━━━━━━━━━━━\n"
             "📝 <b>Result:</b>"
         ),
@@ -4443,7 +4427,7 @@ I18N = {
         "tarjima_tayor": (
             "✅ <b>Translation ready!</b>\n\n"
             "📐 <i>Translated in academic style.</i>\n"
-            "💰 Remaining coins: <b>{coins} 🪙</b>\n\n"
+            "💰 Balance: <b>{coins} UZS</b>\n\n"
             "━━━━━━━━━━━━━━━━━━━━━━\n"
             "📝 <b>Result:</b>"
         ),
@@ -4452,7 +4436,7 @@ I18N = {
             "📄 Bilingual (two-column) Word file:\n"
             "• Left column: Original\n"
             "• Right column: Translation\n\n"
-            "💰 Remaining coins: <b>{coins} 🪙</b>"
+            "💰 Balance: <b>{coins} UZS</b>"
         ),
         "tarjima_uzun": "⚠️ Text too long (max. 3000 words).",
         "tarjima_fayl_xato": "❌ Only <b>.docx</b> (Word) files are accepted.",
@@ -4481,7 +4465,7 @@ I18N = {
             "🔍 <b>Analysis results:</b>\n"
             "❗️ Errors found: <b>{xato}</b>\n"
             "🎓 Style level: <b>Raised to academic standard</b>\n\n"
-            "💰 Remaining coins: <b>{coins} 🪙</b>\n\n"
+            "💰 Balance: <b>{coins} UZS</b>\n\n"
             "📄 Download the corrected text from the Word file below 🔽"
         ),
         "grammatika_tavsiyalar": "💡 <b>AI Recommendations:</b>",
@@ -4521,7 +4505,7 @@ I18N = {
     "📊 Score: <b>{ball}/75</b>  {emoji}\n"
     "🎯 Level: <b>{daraja}</b>\n\n"
     "📄 PDF report sent.\n"
-    "💰 Coins: <b>{coins} 🪙</b>\n\n"
+    "💰 Balance: <b>{coins} UZS</b>\n\n"
     "🧠 <b>AI Mentor</b> — ask questions!\n"
     "<i>({mentor_qoldi} free questions left)</i>"
 ),
@@ -4529,7 +4513,7 @@ I18N = {
     "🏆 <b>Congratulations! Certificate level!</b>\n\n"
     "📜 Academic AI Certificate sent!\n"
     "📊 Score: <b>{ball}/75</b> — {daraja}\n"
-    "💰 Coins: <b>{coins} 🪙</b>"
+    "💰 Balance: <b>{coins} UZS</b>"
 ),
 "esse_bepul_xabar":     "🎁 <b>FREE analysis for you!</b>\n\n✅ 1 free analysis\n✅ 2 free AI Mentor questions\n\nSend essay! 👇",
 "esse_mentor_start":    "🧠 <b>AI Mentor ready!</b>\n\nAsk anything about your analysis.\n<i>({qoldi} questions left)</i>",
@@ -4578,7 +4562,7 @@ I18N = {
         "  <i>Example: «What conclusion can be drawn from this data?»</i>"
     ),
     "test_jarayon": "⚙️ <b>Generating questions...</b>\n\n📝 {soni} questions...\n\n⏱️ 1-2 minutes...",
-    "test_tayor": "✅ <b>Quiz ready!</b>\n\n📝 {soni} questions created\n💰 Balance: <b>{coins} 🪙</b>",
+    "test_tayor": "✅ <b>Quiz ready!</b>\n\n📝 {soni} questions created\n💰 Balance: <b>{coins} UZS</b>",
     "test_soni_err": "⚠️ Please enter a number from <b>10 to 30</b>.",
    "nutq_start": (
     "🎤 <b>Create My Speech — Professional Teleprompter</b>\n\n"
@@ -4643,7 +4627,7 @@ I18N = {
     "nutq_tayor": (
     "✅ <b>Teleprompter Speech Ready!</b>\n\n"
     "🎤 {muddat}-minute speech (~{so_z} words)\n"
-    "💰 Coins remaining: <b>{coins} 🪙</b>\n\n"
+    "💰 Balance: <b>{coins} UZS</b>\n\n"
     "📖 <b>How to use:</b>\n"
     "• Open the Word file\n"
     "• <b>Black text</b> = speak aloud\n"
@@ -4784,7 +4768,7 @@ I18N = {
         "💼 Professional CV in Europass international standard\n"
         "📸 Photo, all sections and Professional Summary included\n"
         "📄 Sent in Word (.docx) format\n\n"
-        "💰 Balance: <b>{coins} 🪙</b>"
+        "💰 Balance: <b>{coins} UZS</b>"
     ),
     "antiplagiat_start": (
         "🔒 <b>AI Paraphrase (Antiplagiat)</b>\n\n"
@@ -4796,7 +4780,7 @@ I18N = {
         "✅ <b>Text paraphrased!</b>\n\n"
         "🔒 Plagiarism percentage significantly reduced\n"
         "💡 <i>Check at unicheck.com or grammarly.com</i>\n"
-        "💰 Balance: <b>{coins} 🪙</b>\n\n"
+        "💰 Balance: <b>{coins} UZS</b>\n\n"
         "━━━━━━━━━━━━━━━━━━━━━━\n📝 <b>Paraphrased text:</b>"
     ),
     "antiplagiat_qisqa": "⚠️ Minimum 50 words required.",
@@ -4811,7 +4795,7 @@ I18N = {
     ),
     "gipoteza_tayor": (
         "✅ <b>Word document ready!</b>\n"
-        "💰 Balance: <b>{coins} 🪙</b>"
+        "💰 Balance: <b>{coins} UZS</b>"
     ),
     "spiker_start": (
     "📽 <b>Presentation Speech</b>\n\n"
@@ -4830,7 +4814,7 @@ I18N = {
 "spiker_tayor": (
     "✅ <b>Presentation speech is ready!</b>\n\n"
     "📄 Speech text for each slide — in Word\n"
-    "💰 Balance: <b>{coins} 🪙</b>"
+    "💰 Balance: <b>{coins} UZS</b>"
 ),
 "spiker_format_err": "⚠️ Only <b>PDF</b> format is accepted.\n<i>PowerPoint → File → Export → PDF</i>",
 "spiker_hajm_err":   "⚠️ File size must not exceed <b>15 MB</b>.",
@@ -11409,10 +11393,17 @@ def til_kb():
     )
     return m
 
+# Eski (tanga davridagi) tugma yozuvlari — telefonida eski klaviatura qolgan foydalanuvchilar uchun
+ESKI_TOPUP_BTN = ("💳 Tanga to'ldirish", "💳 Пополнить монеты", "💳 Buy Coins")
+
+
 def main_kb(cid: int, show_tahrir: bool = False):
     m = ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
     til = holat.get(cid, {}).get("til", "uz")
     yb = lambda k: KeyboardButton(xizmatlar_yangi.btn(til, k))
+    # ── Yo'l ko'rsatkich: barcha xizmatlar (tavsif + narx) va AI yordamchi ──
+    _kat, _sav = yordamchi.menyu_tugmalari(til)
+    m.add(KeyboardButton(_kat), KeyboardButton(_sav))
     # ── Eng ko'p ishlatiladigan hujjatlar ──
     m.add(KeyboardButton(tx(cid, "btn_pptx")), KeyboardButton(tx(cid, "btn_docx")))
     m.add(yb("bmi"), yb("himoya"))
@@ -11847,9 +11838,9 @@ def h_promo(msg):
     
     XABARLAR = {
         True: {
-            "uz": f"🎉 <b>Promokod qabul qilindi!</b>\n\n🎁 <b>+{natija} tanga</b> hisobingizga qo'shildi!\n\nJoriy balans: <b>{get_coins(cid)} 🪙</b>",
-            "ru": f"🎉 <b>Промокод принят!</b>\n\n🎁 <b>+{natija} монет</b> добавлено на счёт!\n\nТекущий баланс: <b>{get_coins(cid)} 🪙</b>",
-            "en": f"🎉 <b>Promo code accepted!</b>\n\n🎁 <b>+{natija} coins</b> added to your balance!\n\nCurrent balance: <b>{get_coins(cid)} 🪙</b>",
+            "uz": f"🎉 <b>Promokod qabul qilindi!</b>\n\n🎁 <b>+{natija} so'm</b> hisobingizga qo'shildi!\n\nJoriy balans: <b>{get_coins(cid)} so'm</b>",
+            "ru": f"🎉 <b>Промокод принят!</b>\n\n🎁 <b>+{natija} сум</b> добавлено на счёт!\n\nТекущий баланс: <b>{get_coins(cid)} сум</b>",
+            "en": f"🎉 <b>Promo code accepted!</b>\n\n🎁 <b>+{natija} UZS</b> added to your balance!\n\nCurrent balance: <b>{get_coins(cid)} UZS</b>",
         },
         False: {
             "not_found": {
@@ -11883,9 +11874,9 @@ def h_promo(msg):
                 "en": "ℹ️ <b>This promo code is for new users only.</b>",
             },
             "need_purchase": {
-                "uz": "💳 <b>Bu promokod uchun oldin tanga sotib olishingiz kerak.</b>",
-                "ru": "💳 <b>Для этого промокода нужно сначала купить монеты.</b>",
-                "en": "💳 <b>You need to purchase coins first to use this promo code.</b>",
+                "uz": "💳 <b>Bu promokod uchun avval hisobingizni to'ldirgan bo'lishingiz kerak.</b>",
+                "ru": "💳 <b>Для этого промокода нужно сначала пополнить баланс.</b>",
+                "en": "💳 <b>You need to top up your balance first to use this promo code.</b>",
             },
             "need_tasks": {
                 "uz": "📄 <b>Bu promokod uchun shu haftada kamida 3 ta hujjat yaratishingiz kerak.</b>",
@@ -11909,7 +11900,7 @@ def h_promo(msg):
         log_action(
             uid=cid, full_name=fn, username=un, til=til,
             action_type="🎟️ Promokod ishlatildi",
-            content=f"kod={kod} | bonus={natija} tanga",
+            content=f"kod={kod} | bonus={natija} so'm",
         )
 # ═══════════════════════════════════════════════
 # BOT — ADMIN HANDLERLARI
@@ -11991,7 +11982,7 @@ def h_loaddb_file(msg):
             cid,
             "✅ <b>Baza yuklandi!</b>\n\n"
             f"👥 Foydalanuvchilar: {old_n} → <b>{len(users_db.get('all_users', []))}</b>\n"
-            f"🪙 Jami tangalar: <b>{sum(users_db.get('coins', {}).values())}</b>\n"
+            f" Jami balanslar: <b>{_som_fmt(sum(users_db.get('coins', {}).values()))} so'm</b>\n"
             f"🎟 Promokodlar: <b>{len(users_db.get('promokodlar', {}))}</b>\n"
             + ("\n☁️ Telegram'ga ham saqlandi — bot qayta ishga tushsa ham baza tiklanadi."
                if CLOUD_DB is not None else ""),
@@ -12032,12 +12023,13 @@ def h_admin_panel(msg):
         "<code>/userinfo &lt;uid&gt;</code> — Foydalanuvchi ma'lumoti\n\n"
 
         "━━━━━━━━━━━━━━━━━━━━━━\n"
-        "💰 <b>Tanga boshqaruvi:</b>\n"
-        "<code>/addcoin &lt;uid&gt; &lt;mi&gt;</code> — Tanga qo'shish\n"
-        "<code>/removecoins &lt;uid&gt; &lt;mi&gt;</code> — Tanga ayirish\n"
-        "<code>/setcoins &lt;uid&gt; &lt;mi&gt;</code> — Aniq qiymat\n"
+        "💰 <b>Balans boshqaruvi (so'mda):</b>\n"
+        "<code>/addcoin &lt;uid&gt; &lt;so'm&gt;</code> — Hisobga qo'shish\n"
+        "<code>/removecoins &lt;uid&gt; &lt;so'm&gt;</code> — Hisobdan ayirish\n"
+        "<code>/setcoins &lt;uid&gt; &lt;so'm&gt;</code> — Aniq qiymat\n"
         "<code>/coins &lt;uid&gt;</code> — Balansni ko'rish\n"
-        "<code>/topupconfirm &lt;uid&gt; &lt;ta&gt;</code> — To'lov tasdiqlash\n\n"
+        "<code>/topupconfirm &lt;uid&gt; &lt;so'm&gt;</code> — To'lovni qo'lda tasdiqlash\n"
+        "💡 Skrinshotli to'lovlar sizga tugmalar bilan keladi — «✅ Tasdiqlash» kifoya.\n\n"
 
         "━━━━━━━━━━━━━━━━━━━━━━\n"
         "💎 <b>Obuna boshqaruvi:</b>\n"
@@ -12072,21 +12064,21 @@ def h_admin_newpromo(msg):
     /newpromo <KOD> <bonus_tanga> <max_ishlatish> <amal_kuni> [shart:qiymat ...]
     
     Misol (oddiy):
-      /newpromo YANGI2025 10 100 7
+      /newpromo YANGI2025 9000 100 7
       
     Misol (shartli — faqat obunachillar):
-      /newpromo VIP2025 20 50 3 only_sub:1
+      /newpromo VIP2025 18000 50 3 only_sub:1
       
     Misol (hafta 3+ hujjat yarataganlar):
-      /newpromo AKTIV25 15 200 5 min_vazifa_hafta:3
+      /newpromo AKTIV25 13500 200 5 min_vazifa_hafta:3
       
-    Misol (kamida 35 tanga sotib olganlar):
-      /newpromo LOYAL25 25 30 7 min_xarid:35
+    Misol (kamida 30 000 so'm to'lov qilganlar):
+      /newpromo LOYAL25 20000 30 7 min_xarid:30000
       
     Shartlar (bir nechta bo'lishi mumkin):
       only_sub:1         — faqat obunachillar
       only_new:1         — faqat yangi foydalanuvchilar (0 hujjat)
-      min_xarid:35       — kamida 35 tanga sotib olgan
+      min_xarid:30000    — kamida 30 000 so'm to'lov qilgan (BONUS ham so'mda)
       min_vazifa_hafta:3 — shu hafta 3+ hujjat yaratgan
     """
     parts = msg.text.strip().split()
@@ -12097,9 +12089,9 @@ def h_admin_newpromo(msg):
             "❌ <b>Format:</b>\n"
             "<code>/newpromo KOD BONUS MAX KUN [shart:qiymat]</code>\n\n"
             "<b>Misollar:</b>\n"
-            "<code>/newpromo YANGI2025 10 100 7</code>\n"
-            "<code>/newpromo VIP2025 20 50 3 only_sub:1</code>\n"
-            "<code>/newpromo AKTIV25 15 200 5 min_vazifa_hafta:3</code>",
+            "<code>/newpromo YANGI2025 9000 100 7</code>\n"
+            "<code>/newpromo VIP2025 18000 50 3 only_sub:1</code>\n"
+            "<code>/newpromo AKTIV25 13500 200 5 min_vazifa_hafta:3</code>",
             parse_mode="HTML"
         )
         return
@@ -12111,6 +12103,9 @@ def h_admin_newpromo(msg):
         kun = int(parts[4])
     except (ValueError, IndexError):
         bot.reply_to(msg, "❌ Raqamlar noto'g'ri kiritildi!")
+        return
+    if bonus < 500:
+        bot.reply_to(msg, "❌ BONUS endi <b>so'mda</b> kiritiladi (masalan, 4500 — bitta taqdimot narxi).", parse_mode="HTML")
         return
     
     # Shartlarni parse qilish
@@ -12137,7 +12132,7 @@ def h_admin_newpromo(msg):
             shart_map = {
                 "only_sub": "Faqat obunachillar",
                 "only_new": "Faqat yangi foydalanuvchilar",
-                "min_xarid": lambda v: f"Kamida {v} tanga xarid qilgan",
+                "min_xarid": lambda v: f"Kamida {v} so'm xarid qilgan",
                 "min_vazifa_hafta": lambda v: f"Shu hafta {v}+ hujjat yaratgan",
             }
             for k, v in shartlar.items():
@@ -12151,12 +12146,12 @@ def h_admin_newpromo(msg):
             msg,
             f"✅ <b>Promokod yaratildi!</b>\n\n"
             f"🎟️ Kod: <code>{kod}</code>\n"
-            f"🎁 Bonus: <b>{bonus} tanga</b>\n"
+            f"🎁 Bonus: <b>{bonus} so'm</b>\n"
             f"🔢 Maksimal: <b>{max_ish} marta</b>\n"
             f"⏰ Tugash: <b>{tugash}</b>\n"
             f"{shart_matn}\n"
             f"📢 Foydalanuvchilarga e'lon:\n"
-            f"<code>/promo {kod}</code> — {bonus} tanga bonus!",
+            f"<code>/promo {kod}</code> — {bonus} so'm bonus!",
             parse_mode="HTML"
         )
     else:
@@ -12225,27 +12220,27 @@ def h_admin_promoguide(msg):
     text = (
         "📚 <b>PROMOKOD TURLARI VA STRATEGIYASI</b>\n\n"
         "Botimizda promokodlarni shartli (conditional) yaratish mumkin. "
-        "Kodni kiritish formati: <code>/newpromo KOD BONUS MAX KUN [shart:qiymat]</code>\n\n"
+        "Kodni kiritish formati: <code>/newpromo KOD BONUS MAX KUN [shart:qiymat]</code> — BONUS so'mda\n\n"
         
         "<b>1. Ommaviy (Standart) Promokodlar:</b>\n"
         "<i>Qachon beriladi?</i> Bayramlarda, kanalga yangi obunachilar kelganda hammaga tarqatish uchun.\n"
-        "<i>Kodi:</i> <code>/newpromo NAVROZ 10 100 3</code> (Hech qanday shartsiz, 100 kishiga)\n\n"
+        "<i>Kodi:</i> <code>/newpromo NAVROZ 9000 100 3</code> (Hech qanday shartsiz, 100 kishiga)\n\n"
         
         "<b>2. Faqat Yangi Foydalanuvchilar Uchun (Welcome):</b>\n"
         "<i>Qachon beriladi?</i> Boshqa kanallarda reklama berganingizda, faqat botga yangi kirganlar ishlata olishi uchun (eski xaridorlar ishlata olmaydi).\n"
-        "<i>Kodi:</i> <code>/newpromo START2026 15 500 7 only_new:1</code>\n\n"
+        "<i>Kodi:</i> <code>/newpromo START2026 13500 500 7 only_new:1</code>\n\n"
         
         "<b>3. Faqat Obunachilar Uchun (VIP/Loyalty):</b>\n"
         "<i>Qachon beriladi?</i> Lite yoki Standart obunasi bor mijozlarni xursand qilish, obunani qadrini oshirish uchun.\n"
-        "<i>Kodi:</i> <code>/newpromo VIPSOVGA 20 50 3 only_sub:1</code>\n\n"
+        "<i>Kodi:</i> <code>/newpromo VIPSOVGA 18000 50 3 only_sub:1</code>\n\n"
         
         "<b>4. Faol Foydalanuvchilarni Rag'batlantirish:</b>\n"
         "<i>Qachon beriladi?</i> Shu hafta botdan ko'p foydalanganlarni (masalan, 3+ hujjat yaratganlarni) taqdirlash uchun.\n"
-        "<i>Kodi:</i> <code>/newpromo AKTIVTALABA 15 50 5 min_vazifa_hafta:3</code>\n\n"
+        "<i>Kodi:</i> <code>/newpromo AKTIVTALABA 13500 50 5 min_vazifa_hafta:3</code>\n\n"
         
         "<b>5. Xarid Qilganlarni Qaytarish (Cashback/Upsell):</b>\n"
-        "<i>Qachon beriladi?</i> Botga avval pul kiritgan (masalan, kamida 35 tanga xarid qilgan) haqiqiy mijozlarga eksklyuziv sovg'a sifatida.\n"
-        "<i>Kodi:</i> <code>/newpromo KATTAZIYOFAT 30 20 7 min_xarid:35</code>\n\n"
+        "<i>Qachon beriladi?</i> Botga avval pul kiritgan (masalan, kamida 30 000 so'm to'lov qilgan) haqiqiy mijozlarga eksklyuziv sovg'a sifatida.\n"
+        "<i>Kodi:</i> <code>/newpromo KATTAZIYOFAT 27000 20 7 min_xarid:30000</code>\n\n"
         
         "💡 <i>Maslahat:</i> Har safar yangi kod yaratgach, <code>/broadcast</code> orqali odamlarga xabar berishni unutmang!"
     )
@@ -12278,7 +12273,7 @@ def h_admin_promolist(msg):
         
         text += (
             f"{faol_holat} <code>{kod}</code>\n"
-            f"  🎁 {p['bonus']} tanga | "
+            f"  🎁 {p['bonus']} so'm | "
             f"📊 {p['ishlatilgan']}/{p['max']} | "
             f"⏰ {qoldi} kun\n"
             f"  📋 Shartlar: {shart_str}\n\n"
@@ -12340,10 +12335,10 @@ def h_admin_promostat(msg):
     
     text = (
         f"📊 <b>PROMO STATISTIKA: <code>{kod}</code></b>\n\n"
-        f"🎁 Bonus: <b>{p['bonus']} tanga</b>\n"
+        f"🎁 Bonus: <b>{p['bonus']} so'm</b>\n"
         f"🔢 Limit: <b>{p['ishlatilgan']}/{p['max']}</b>\n"
         f"👥 Ishlatgan foydalanuvchilar: <b>{ishlatganlar_soni}</b>\n"
-        f"💰 Jami berilgan tanga: <b>{jami_berilgan_tanga}</b>\n"
+        f"💰 Jami berilgan: <b>{_som_fmt(jami_berilgan_tanga)} so'm</b>\n"
         f"⏰ Qolgan kun: <b>{max(0, qoldi)}</b>\n"
         f"📅 Yaratilgan: <b>{yaratilgan}</b>\n"
         f"✅ Holat: <b>{'Faol' if p.get('faol') and qoldi >= 0 else 'Faolsiz'}</b>\n\n"
@@ -12436,7 +12431,7 @@ def h_admin_resetuser(msg):
             msg.chat.id,
             "⚠️ Format: <code>/resetuser &lt;uid&gt;</code>\n"
             "Misol: <code>/resetuser 123456789</code>\n\n"
-            "ℹ️ Sessiya tozalanadi — tangalar, til, last_doc saqlanadi.",
+            "ℹ️ Sessiya tozalanadi — balans, til, last_doc saqlanadi.",
             parse_mode="HTML"
         )
         return
@@ -12597,20 +12592,20 @@ def h_admin_obuna_qosh(msg):
             "uz": (
                 f"🎉 <b>Obunangiz faollashtirildi!</b>\n\n"
                 f"📦 Tur: <b>{paket['nomi_uz']}</b>\n"
-                f"🎁 Tanga: <b>+{paket['tanga']} tanga</b> (hozir qo'shildi)\n"
+                f"🎁 Hisobga: <b>+{_som_fmt(paket['tanga'])} so'm</b> (hozir qo'shildi)\n"
                 f"⏰ Muddat: <b>{tugash} gacha</b>\n\n"
                 f"Xizmatlarimizdan bahramand bo'ling! 🎓"
             ),
             "ru": (
                 f"🎉 <b>Подписка активирована!</b>\n\n"
                 f"📦 Тип: <b>{paket['nomi_ru']}</b>\n"
-                f"🎁 Монеты: <b>+{paket['tanga']}</b> (добавлено сейчас)\n"
+                f"🎁 На счёт: <b>+{_som_fmt(paket['tanga'])} сум</b> (добавлено сейчас)\n"
                 f"⏰ Срок: <b>до {tugash}</b>"
             ),
             "en": (
                 f"🎉 <b>Subscription activated!</b>\n\n"
                 f"📦 Type: <b>{paket['nomi_en']}</b>\n"
-                f"🎁 Coins: <b>+{paket['tanga']}</b> (added now)\n"
+                f"🎁 Balance: <b>+{_som_fmt(paket['tanga'])} UZS</b> (added now)\n"
                 f"⏰ Valid until: <b>{tugash}</b>"
             ),
         }
@@ -12625,7 +12620,7 @@ def h_admin_obuna_qosh(msg):
             f"✅ <b>Obuna qo'shildi!</b>\n\n"
             f"👤 UID: <code>{uid}</code>\n"
             f"📦 Tur: {tur}\n"
-            f"🎁 +{paket['tanga']} tanga berildi\n"
+            f"🎁 +{_som_fmt(paket['tanga'])} so'm berildi\n"
             f"⏰ Tugash: {tugash}",
             parse_mode="HTML"
         )
@@ -12639,7 +12634,7 @@ def h_admin_obuna_qosh(msg):
             content=(
                 f"Admin: obuna faollashtirdi\n"
                 f"Tur: {tur} ({paket['nomi_uz']})\n"
-                f"Tanga berildi: +{paket['tanga']} 🪙\n"
+                f"Hisobga qo'shildi: +{_som_fmt(paket['tanga'])} so'm\n"
                 f"Muddat: {tugash_dt.strftime('%d.%m.%Y')} gacha"
             ),
         )
@@ -12721,7 +12716,7 @@ def h_stat(msg):
         f"📊 <b>Bot Statistikasi</b>\n\n"
         f"👥 Jami foydalanuvchilar: <b>{jami_foydalanuvchilar}</b>\n"
         f"📄 Jami hujjatlar: <b>{jami_hujjatlar}</b>\n"
-        f"🪙 Jami tangalar (bazada): <b>{jami_tangalar}</b>\n"
+        f" Jami balanslar (bazada): <b>{_som_fmt(jami_tangalar)} so'm</b>\n"
         f"🔗 Jami referrallar: <b>{jami_referrallar}</b>\n"
         f"🟢 RAM dagi sessiyalar: <b>{faol_ram}</b>\n\n"
         f"🗄️ Baza hajmi: <b>{os.path.getsize('users.json') / 1024:.1f} KB</b>",
@@ -12762,7 +12757,7 @@ def h_admin_topstat(msg):
         medal = "🥇" if i == 1 else "🥈" if i == 2 else "🥉" if i == 3 else f"{i}."
         text += (
             f"{medal} <code>{uid_str}</code> — <b>{cnt} ta hujjat</b>\n"
-            f"   👤 {_html_escape(ism)} | @{_html_escape(username)} | 🪙 {coins}\n"
+            f"   👤 {_html_escape(ism)} | @{_html_escape(username)} | {_som_fmt(coins)} so'm\n"
         )
 
     text += f"\n📊 Jami saralangan: <b>{len(docs_count)}</b> foydalanuvchi"
@@ -12917,7 +12912,7 @@ def h_admin_fullstat(msg):
         f"  TOP-3:\n{top3_text}"
         f"{'─'*30}\n"
         f"💰 <b>MOLIYAVIY</b>\n"
-        f"  Jami tangalar (bazada): <b>{jami_tangalar:.0f}</b>\n"
+        f"  Jami balanslar (bazada): <b>{_som_fmt(jami_tangalar)} so'm</b>\n"
         f"  Taxminiy oylik daromad: <b>{taxminiy_daromad:,.0f} so'm</b>\n"
         f"{'─'*30}\n"
         f"💎 <b>OBUNALAR</b>\n"
@@ -12942,7 +12937,7 @@ def h_admin_users_csv(msg):
         return
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["ID", "Ism", "Username", "Tangalar", "Referallar", "Hujjatlar", "Sana"])
+    writer.writerow(["ID", "Ism", "Username", "Balans (so'm)", "Referallar", "Hujjatlar", "Sana"])
     for uid_str, info in users_db["users_info"].items():
         coins    = users_db["coins"].get(uid_str, 0)
         refs     = len(users_db.get("referrals", {}).get(uid_str, []))
@@ -12979,7 +12974,7 @@ def h_admin_users_text(msg):
         ism      = info.get("ism", "Noma'lum")
         username = info.get("username", "—")
         user_info = (
-            f"🆔 <code>{uid_str}</code> | 💰 {coins}🪙 | 📄 {docs} hujjat\n"
+            f"🆔 <code>{uid_str}</code> | 💰 {_som_fmt(coins)} so'm | 📄 {docs} hujjat\n"
             f"👤 {ism} | @{username} | 👥 {refs} referal\n"
             "─────────────────\n"
         )
@@ -13188,7 +13183,7 @@ def h_admin_userinfo(msg):
         f"🔗 Username: {_html_escape(username)}\n"
         f"📅 Ro'yxat sanasi: {reg_date}\n"
         f"{'─' * 30}\n"
-        f"💰 Tangalar: <b>{coins} 🪙</b>\n"
+        f"💰 Balans: <b>{coins} so'm</b>\n"
         f"📄 Hujjatlar: <b>{docs} ta</b>\n"
         f"👥 Referallar: <b>{refs} ta</b>\n"
         f"🎁 Welcome bonus: {'✅ Olindi' if is_welcomed else '❌ Olinmadi'}\n"
@@ -13205,7 +13200,7 @@ def h_admin_userinfo(msg):
     if not is_banned_flag:
         kb.row(
             InlineKeyboardButton("🚫 Banlash", callback_data=f"admin_ban_{target_uid}"),
-            InlineKeyboardButton("➕ +10 tanga", callback_data=f"ui_add10_{target_uid}"),
+            InlineKeyboardButton(f"➕ +{narxlar.NARX['pptx']} so'm", callback_data=f"ui_add10_{target_uid}"),
         )
     else:
         kb.add(
@@ -13221,7 +13216,7 @@ def h_admin_userinfo(msg):
 
 @bot.callback_query_handler(func=lambda c: c.data.startswith("ui_add10_"))
 def h_callback_ui_add10(call):
-    """userinfo tugmasidan +10 tanga."""
+    """userinfo tugmasidan +1 taqdimot narxi (so'm)."""
     if call.from_user.id != ADMIN_ID:
         bot.answer_callback_query(call.id, "❌ Faqat admin uchun!")
         return
@@ -13230,9 +13225,9 @@ def h_callback_ui_add10(call):
     except ValueError:
         bot.answer_callback_query(call.id, "❌ ID xato!")
         return
-    add_coins(target_uid, 10)
+    add_coins(target_uid, narxlar.NARX["pptx"])
     yangi = get_coins(target_uid)
-    bot.answer_callback_query(call.id, f"✅ +10 tanga. Balans: {yangi} 🪙")
+    bot.answer_callback_query(call.id, f"✅ +{narxlar.NARX['pptx']} so'm. Balans: {yangi} so'm")
     log.info(f"[ADMIN] ui_add10: uid={target_uid}, yangi={yangi}")
 
 
@@ -13327,22 +13322,22 @@ def h_callback_log_ok(call):
 @admin_only
 def h_addcoin(msg):
     """
-    /addcoin <uid> <miqdor>
-    Foydalanuvchiga tanga qo'shadi.
+    /addcoin <uid> <so'm>
+    Foydalanuvchi hisobiga summa (so'mda) qo'shadi.
     """
     qismlar = msg.text.strip().split()
     if len(qismlar) != 3:
         bot.send_message(
             msg.chat.id,
-            "⚠️ Format: <code>/addcoin &lt;uid&gt; &lt;miqdor&gt;</code>\n"
-            "Misol: <code>/addcoin 123456789 50</code>",
+            "⚠️ Format: <code>/addcoin &lt;uid&gt; &lt;so'm&gt;</code>\n"
+            "Misol: <code>/addcoin 123456789 10000</code>",
             parse_mode="HTML"
         )
         return
 
     try:
         target_uid = int(qismlar[1])
-        miqdor     = int(qismlar[2])
+        miqdor     = Som(int(qismlar[2]))
     except ValueError:
         bot.send_message(
             msg.chat.id,
@@ -13351,10 +13346,11 @@ def h_addcoin(msg):
         )
         return
 
-    if miqdor <= 0 or miqdor > 10000:
+    miqdor = Som(miqdor)
+    if miqdor <= 0 or miqdor > 5_000_000:
         bot.send_message(
             msg.chat.id,
-            "⚠️ Miqdor 1 dan 10000 gacha bo'lishi kerak!",
+            "⚠️ Miqdor (so'mda) 1 dan 5 000 000 gacha bo'lishi kerak!",
             parse_mode="HTML"
         )
         return
@@ -13365,10 +13361,10 @@ def h_addcoin(msg):
     # Adminni xabardor qilish
     bot.send_message(
         msg.chat.id,
-        f"✅ <b>Tanga qo'shildi!</b>\n\n"
+        f"✅ <b>Hisobga qo'shildi!</b>\n\n"
         f"👤 UID: <code>{target_uid}</code>\n"
-        f"➕ Qo'shildi: <b>{miqdor} 🪙</b>\n"
-        f"💰 Yangi balans: <b>{yangi_balans} 🪙</b>",
+        f"➕ Qo'shildi: <b>{miqdor} so'm</b>\n"
+        f"💰 Yangi balans: <b>{yangi_balans} so'm</b>",
         parse_mode="HTML"
     )
 
@@ -13396,17 +13392,18 @@ def h_addcoin(msg):
 @admin_only
 def h_admin_topupconfirm(msg):
     """
-    /topupconfirm <uid> <tanga> [izoh]
-    To'lovni tasdiqlaydi: tangani qo'shib, foydalanuvchiga rasmiy xabar yuboradi.
+    /topupconfirm <uid> <so'm> [izoh]
+    To'lovni qo'lda tasdiqlaydi: summani (+bonus) hisobga qo'shib, foydalanuvchiga rasmiy xabar yuboradi.
+    (Skrinshotli to'lovlar tolov.py orqali tugmalar bilan tasdiqlanadi.)
 
-    Misol: /topupconfirm 123456789 50 20000 so'm to'lov tasdiqlandi
+    Misol: /topupconfirm 123456789 20000 Click orqali to'lov
     """
     qismlar = msg.text.strip().split(maxsplit=3)
     if len(qismlar) < 3:
         bot.send_message(
             msg.chat.id,
-            "⚠️ Format: <code>/topupconfirm &lt;uid&gt; &lt;tanga&gt; [izoh]</code>\n\n"
-            "Misol: <code>/topupconfirm 123456789 50 20000 so'm to'lov qabul qilindi</code>",
+            "⚠️ Format: <code>/topupconfirm &lt;uid&gt; &lt;so'm&gt; [izoh]</code>\n\n"
+            "Misol: <code>/topupconfirm 123456789 20000 to'lov qabul qilindi</code>",
             parse_mode="HTML"
         )
         return
@@ -13418,8 +13415,9 @@ def h_admin_topupconfirm(msg):
         bot.send_message(msg.chat.id, "⚠️ UID va miqdor son bo'lishi kerak!", parse_mode="HTML")
         return
 
-    if tanga_miq <= 0 or tanga_miq > 10_000:
-        bot.send_message(msg.chat.id, "⚠️ Miqdor 1 dan 10 000 gacha bo'lishi kerak!", parse_mode="HTML")
+    tanga_miq = Som(tanga_miq)
+    if tanga_miq <= 0 or tanga_miq > 5_000_000:
+        bot.send_message(msg.chat.id, "⚠️ Miqdor (so'mda) 1 dan 5 000 000 gacha bo'lishi kerak!", parse_mode="HTML")
         return
 
     izoh = qismlar[3] if len(qismlar) > 3 else "To'lov qabul qilindi"
@@ -13427,7 +13425,7 @@ def h_admin_topupconfirm(msg):
     # Birinchi to'lovga bonus (marketing): faqat avval hech qachon to'lov qilmaganlarga
     with USERS_DB_LOCK:
         birinchi = users_db.get("xaridlar_jami", {}).get(str(target_uid), 0) == 0
-    bonus_t = math.ceil(tanga_miq * BIRINCHI_TOLOV_BONUS / 100) if (birinchi and BIRINCHI_TOLOV_BONUS) else 0
+    bonus_t = narxlar.bonus_summa(tanga_miq, birinchi)
 
     add_coins(target_uid, tanga_miq + bonus_t)
     yangi_balans = get_coins(target_uid)
@@ -13438,15 +13436,15 @@ def h_admin_topupconfirm(msg):
         xj[uid_str_t] = xj.get(uid_str_t, 0) + tanga_miq
     _mark_dirty()
     if bonus_t:
-        izoh = f"{izoh} • 🎁 Birinchi to'lov bonusi: +{bonus_t} 🪙"
+        izoh = f"{izoh} • 🎁 Bonus: +{bonus_t} so'm"
 
     # Adminga tasdiqlash
     bot.send_message(
         msg.chat.id,
         f"✅ <b>To'lov tasdiqlandi!</b>\n\n"
         f"👤 UID: <code>{target_uid}</code>\n"
-        f"➕ Qo'shildi: <b>{tanga_miq} 🪙</b>" + (f" + bonus <b>{bonus_t} 🪙</b>" if bonus_t else "") + "\n"
-        f"💰 Yangi balans: <b>{yangi_balans} 🪙</b>\n"
+        f"➕ Qo'shildi: <b>{tanga_miq} so'm</b>" + (f" + bonus <b>{bonus_t} so'm</b>" if bonus_t else "") + "\n"
+        f"💰 Yangi balans: <b>{yangi_balans} so'm</b>\n"
         f"📝 Izoh: {_html_escape(izoh)}",
         parse_mode="HTML"
     )
@@ -13456,22 +13454,22 @@ def h_admin_topupconfirm(msg):
     topup_tasdiq = {
         "uz": (
             f"✅ <b>To'lovingiz tasdiqlandi!</b>\n\n"
-            f"➕ Hisobingizga <b>{tanga_miq + bonus_t} tanga</b> qo'shildi.\n"
-            f"💰 Joriy balans: <b>{yangi_balans} 🪙</b>\n\n"
+            f"➕ Hisobingizga <b>{Som(tanga_miq + bonus_t)} so'm</b> qo'shildi.\n"
+            f"💰 Joriy balans: <b>{yangi_balans} so'm</b>\n\n"
             f"📝 <i>{_html_escape(izoh)}</i>\n\n"
             f"Xarid uchun rahmat! 🎓"
         ),
         "ru": (
             f"✅ <b>Ваш платёж подтверждён!</b>\n\n"
-            f"➕ На счёт добавлено <b>{tanga_miq + bonus_t} монет</b>.\n"
-            f"💰 Текущий баланс: <b>{yangi_balans} 🪙</b>\n\n"
+            f"➕ На счёт добавлено <b>{Som(tanga_miq + bonus_t)} сум</b>.\n"
+            f"💰 Текущий баланс: <b>{yangi_balans} сум</b>\n\n"
             f"📝 <i>{_html_escape(izoh)}</i>\n\n"
             f"Спасибо за покупку! 🎓"
         ),
         "en": (
             f"✅ <b>Your payment has been confirmed!</b>\n\n"
-            f"➕ <b>{tanga_miq + bonus_t} coins</b> added to your account.\n"
-            f"💰 Current balance: <b>{yangi_balans} 🪙</b>\n\n"
+            f"➕ <b>{Som(tanga_miq + bonus_t)} UZS</b> added to your account.\n"
+            f"💰 Current balance: <b>{yangi_balans} UZS</b>\n\n"
             f"📝 <i>{_html_escape(izoh)}</i>\n\n"
             f"Thank you for your purchase! 🎓"
         ),
@@ -13502,8 +13500,8 @@ def h_admin_topupconfirm(msg):
         action_type="💳 TO'LOV TASDIQLANDI (Admin)",
         content=(
             f"Admin: to'lov tasdiqladi\n"
-            f"Tanga qo'shildi: +{tanga_miq} 🪙\n"
-            f"Yangi balans: {yangi_balans} 🪙\n"
+            f"Hisobga qo'shildi: +{tanga_miq} so'm\n"
+            f"Yangi balans: {yangi_balans} so'm\n"
             f"Izoh: {izoh}"
         ),
     )
@@ -13512,7 +13510,7 @@ def h_admin_topupconfirm(msg):
 def h_removecoins(msg):
     """
     /removecoins <uid> <miqdor>
-    Foydalanuvchidan tanga ayiradi.
+    Foydalanuvchi hisobidan summa (so'mda) ayiradi.
     """
     qismlar = msg.text.strip().split()
     if len(qismlar) != 3:
@@ -13526,7 +13524,7 @@ def h_removecoins(msg):
 
     try:
         target_uid = int(qismlar[1])
-        miqdor     = int(qismlar[2])
+        miqdor     = Som(int(qismlar[2]))
     except ValueError:
         bot.send_message(msg.chat.id, "⚠️ UID va miqdor son bo'lishi kerak!")
         return
@@ -13542,19 +13540,19 @@ def h_removecoins(msg):
         yangi_balans = get_coins(target_uid)
         bot.send_message(
             msg.chat.id,
-            f"✅ <b>Tanga ayirildi!</b>\n\n"
+            f"✅ <b>Hisobdan ayirildi!</b>\n\n"
             f"👤 UID: <code>{target_uid}</code>\n"
-            f"➖ Ayirildi: <b>{miqdor} 🪙</b>\n"
-            f"💰 Yangi balans: <b>{yangi_balans} 🪙</b>",
+            f"➖ Ayirildi: <b>{miqdor} so'm</b>\n"
+            f"💰 Yangi balans: <b>{yangi_balans} so'm</b>",
             parse_mode="HTML"
         )
     else:
         bot.send_message(
             msg.chat.id,
-            f"❌ <b>Tanga yetarli emas!</b>\n\n"
+            f"❌ <b>Hisobda mablag' yetarli emas!</b>\n\n"
             f"👤 UID: <code>{target_uid}</code>\n"
-            f"💰 Mavjud: <b>{mavjud} 🪙</b>\n"
-            f"➖ So'ralgan: <b>{miqdor} 🪙</b>",
+            f"💰 Mavjud: <b>{mavjud} so'm</b>\n"
+            f"➖ So'ralgan: <b>{miqdor} so'm</b>",
             parse_mode="HTML"
         )
 
@@ -13580,7 +13578,7 @@ def h_setcoins(msg):
 
     try:
         target_uid = int(qismlar[1])
-        yangi_miq  = int(qismlar[2])
+        yangi_miq  = Som(int(qismlar[2]))
     except ValueError:
         bot.send_message(msg.chat.id, "⚠️ UID va miqdor son bo'lishi kerak!", parse_mode="HTML")
         return
@@ -13603,8 +13601,8 @@ def h_setcoins(msg):
         msg.chat.id,
         f"✅ <b>Balans o'rnatildi!</b>\n\n"
         f"👤 UID: <code>{target_uid}</code>\n"
-        f"📊 Eski: <b>{eski_miq} 🪙</b>\n"
-        f"📊 Yangi: <b>{yangi_miq} 🪙</b>",
+        f"📊 Eski: <b>{eski_miq} so'm</b>\n"
+        f"📊 Yangi: <b>{yangi_miq} so'm</b>",
         parse_mode="HTML"
     )
 
@@ -13615,7 +13613,7 @@ def h_setcoins(msg):
         bot.send_message(
             target_uid,
             f"💰 <b>Balansingiz yangilandi!</b>\n\n"
-            f"Hozirgi balans: <b>{yangi_miq} 🪙</b> ({farq_matn})",
+            f"Hozirgi balans: <b>{yangi_miq} so'm</b> ({farq_matn})",
             parse_mode="HTML"
         )
     except Exception as e:
@@ -13631,7 +13629,7 @@ def h_admin_coins(msg):
         bal = get_coins(uid)
         bot.send_message(
             ADMIN_ID,
-            f"💰 <code>{uid}</code> balansi: <b>{bal} tanga</b>",
+            f"💰 <code>{uid}</code> balansi: <b>{bal} so'm</b>",
             parse_mode="HTML"
         )
     except (IndexError, ValueError):
@@ -13869,7 +13867,7 @@ def h_start(msg):
         try:
             ref_uid = int(start_param[4:])
             if process_referral(cid, ref_uid):
-                log.info(f"Referral: {cid} → {ref_uid} (+{REFERRAL_BONUS} tanga)")
+                log.info(f"Referral: {cid} → {ref_uid} (+{REFERRAL_BONUS} so'm)")
                 try:
                     ref_bal = get_coins(ref_uid)
                     bot.send_message(ref_uid,
@@ -13885,7 +13883,7 @@ def h_start(msg):
     if cid != ADMIN_ID:
         bonus_berildi = give_welcome_bonus(cid)
         if bonus_berildi and is_new:
-            log.info(f"🎁 Welcome bonus: {cid} ga {XUSH_BONUS} tanga")
+            log.info(f"🎁 Welcome bonus: {cid} ga {XUSH_BONUS} so'm")
 
     # Holat reset — til tanlashga qaytish
     # Holat reset — til tanlashga qaytish
@@ -13968,24 +13966,19 @@ def h_til(call):
 
     if is_first_time and coins > 0 and cid != ADMIN_ID:
         _bonus_line = {
-            "uz": f"🎁 <b>Sizga {XUSH_BONUS} tanga sovg'a berildi!</b> Hisobingizda: <b>{coins} 🪙</b>",
-            "ru": f"🎁 <b>Вам начислено {XUSH_BONUS} монет в подарок!</b> Баланс: <b>{coins} 🪙</b>",
-            "en": f"🎁 <b>You received {XUSH_BONUS} coins as a gift!</b> Balance: <b>{coins} 🪙</b>",
+            "uz": f"🎁 <b>Sizga {XUSH_BONUS} so'm sovg'a berildi!</b> Hisobingizda: <b>{coins} so'm</b>",
+            "ru": f"🎁 <b>Вам начислено {XUSH_BONUS} сум в подарок!</b> Баланс: <b>{coins} сум</b>",
+            "en": f"🎁 <b>You received {XUSH_BONUS} UZS as a gift!</b> Balance: <b>{coins} UZS</b>",
         }
         til = holat.get(cid, {}).get("til", "uz")
-        _old_line = {
-            "uz": "🎁 <b>Sizga 10 tanga sovg'a!</b> Birinchi kurs ishingizni BEPUL oling!",
-            "ru": "🎁 <b>Вам подарок — 10 монет!</b> Получите первую курсовую БЕСПЛАТНО!",
-            "en": "🎁 <b>Welcome gift — 10 coins!</b> Get your first course work FREE!",
-        }
         bot.send_message(cid,
             tx(cid, "xush").format(bonus=XUSH_BONUS),
             reply_markup=main_kb(cid), parse_mode="HTML")
     else:
         _balans_line = {
-            "uz": f"💰 Balansingiz: <b>{coins} tanga 🪙</b>",
-            "ru": f"💰 Ваш баланс: <b>{coins} монет 🪙</b>",
-            "en": f"💰 Your balance: <b>{coins} coins 🪙</b>",
+            "uz": f"💰 Balansingiz: <b>{coins} so'm</b>",
+            "ru": f"💰 Ваш баланс: <b>{coins} сум</b>",
+            "en": f"💰 Your balance: <b>{coins} UZS</b>",
         }
         til = holat.get(cid, {}).get("til", "uz")
         bot.send_message(cid,
@@ -14100,212 +14093,40 @@ def _som(n) -> str:
     return f"{int(n):,}".replace(",", " ")
 
 
-_LITE, _STD = OBUNA_PAKETLARI["lite"], OBUNA_PAKETLARI["standart"]
+# v17.0: oylik obunalar endi sotilmaydi (narxlar oddiy so'mda). Faol obunalar muddati tugaguncha amal qiladi.
 OBUNA_MATN = {
-    "uz": (
-        "\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━\n💎 <b>OYLIK OBUNA</b> — eng arzon yo'l\n━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        f"📗 <b>Lite</b> — {_som(_LITE['narx'])} so'm/oy → <b>{_LITE['tanga']} tanga</b> + navbatsiz ishlash\n"
-        f"   (1 tanga ≈ {_som(_LITE['narx'] / _LITE['tanga'])} so'm)\n\n"
-        f"📘 <b>Standart</b> — {_som(_STD['narx'])} so'm/oy → <b>{_STD['tanga']} tanga</b>\n"
-        f"   (1 tanga ≈ {_som(_STD['narx'] / _STD['tanga'])} so'm — paketlardan 40% gacha arzon)\n\n"
-        "📩 Obuna uchun: @endlessscience"
-    ),
-    "ru": (
-        "\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━\n💎 <b>ЕЖЕМЕСЯЧНАЯ ПОДПИСКА</b> — самый выгодный способ\n━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        f"📗 <b>Lite</b> — {_som(_LITE['narx'])} сум/мес → <b>{_LITE['tanga']} монет</b> + приоритет\n"
-        f"   (1 монета ≈ {_som(_LITE['narx'] / _LITE['tanga'])} сум)\n\n"
-        f"📘 <b>Стандарт</b> — {_som(_STD['narx'])} сум/мес → <b>{_STD['tanga']} монет</b>\n"
-        f"   (1 монета ≈ {_som(_STD['narx'] / _STD['tanga'])} сум — до 40% дешевле пакетов)\n\n"
-        "📩 Для подписки: @endlessscience"
-    ),
-    "en": (
-        "\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━\n💎 <b>MONTHLY SUBSCRIPTION</b> — the cheapest way\n━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        f"📗 <b>Lite</b> — {_som(_LITE['narx'])} UZS/mo → <b>{_LITE['tanga']} coins</b> + priority\n"
-        f"   (1 coin ≈ {_som(_LITE['narx'] / _LITE['tanga'])} UZS)\n\n"
-        f"📘 <b>Standard</b> — {_som(_STD['narx'])} UZS/mo → <b>{_STD['tanga']} coins</b>\n"
-        f"   (1 coin ≈ {_som(_STD['narx'] / _STD['tanga'])} UZS — up to 40% cheaper than packs)\n\n"
-        "📩 For subscription: @endlessscience"
-    ),
+    "uz": "\n💳 Narxlar endi oddiy so'mda — obuna shart emas. Hisobni to'ldirish: /topup",
+    "ru": "\n💳 Цены теперь в обычных сумах — подписка не нужна. Пополнение: /topup",
+    "en": "\n💳 Prices are now in plain UZS — no subscription needed. Top up: /topup",
 }
 
 
-def topup_kb(cid: int):
-    """Tanga to'ldirish bo'limi ostidagi tugmalar"""
-    til = holat.get(cid, {}).get("til", "uz")
-    m = InlineKeyboardMarkup(row_width=1)
-    
-    btn_obuna = {
-        "uz": "💎 Oylik Obuna (Tejamkor)", 
-        "ru": "💎 Ежемесячная подписка", 
-        "en": "💎 Monthly Subscription"
-    }
-    btn_promo = {
-        "uz": "🎟 Promokod kiritish", 
-        "ru": "🎟 Ввести промокод", 
-        "en": "🎟 Enter Promo Code"
-    }
-    
-    m.add(
-        InlineKeyboardButton(btn_obuna.get(til, btn_obuna["uz"]), callback_data="topup_obuna"),
-        InlineKeyboardButton(btn_promo.get(til, btn_promo["uz"]), callback_data="topup_promo")
-    )
-    return m
-
-
 def tanga_kalkulyator(cid: int) -> str:
-    """'Tangangiz nechtaga yetadi' va tanga yig'ish yo'llari (to'ldirish va kabinetda ko'rsatiladi)."""
+    """Balans nechta xizmatga yetadi va bepul mablag' yig'ish yo'llari (kabinetda ko'rsatiladi)."""
     til = holat.get(cid, {}).get("til", "uz")
     c = get_coins(cid)
     L = {
-        "uz": ("🧮 <b>Sizning {c} tangangiz yetadi:</b>", ("taqdimot", "test", "konspekt", "masala yechimi", "audio"),
-               "🎁 <b>Tekin tanga yig'ish:</b>\n• 👥 Do'stingizni taklif qiling — har biri uchun <b>+{ref}</b> tanga (Kabinetdagi havola)\n"
-               "• 📅 Har dushanba balans <b>{hb}</b> tangagacha to'ldiriladi — haftasiga 1 taqdimot tekin\n• 🎟 Promokodlar — /promo"),
-        "ru": ("🧮 <b>Ваших {c} монет хватит на:</b>", ("презентаций", "тестов", "конспектов", "решений задач", "аудио"),
-               "🎁 <b>Бесплатные монеты:</b>\n• 👥 Пригласите друга — <b>+{ref}</b> монет за каждого (ссылка в Кабинете)\n"
-               "• 📅 Каждый понедельник баланс пополняется до <b>{hb}</b> монет — 1 презентация в неделю бесплатно\n• 🎟 Промокоды — /promo"),
-        "en": ("🧮 <b>Your {c} coins are enough for:</b>", ("presentations", "quizzes", "summaries", "problem solutions", "audios"),
-               "🎁 <b>Free coins:</b>\n• 👥 Invite a friend — <b>+{ref}</b> coins each (link in Profile)\n"
-               "• 📅 Every Monday your balance is topped up to <b>{hb}</b> coins — 1 free presentation a week\n• 🎟 Promo codes — /promo"),
-    }.get(til)
-    head, names, earn = L
+        "uz": ("🧮 <b>Balansingiz ({c} so'm) yetadi:</b>", ("taqdimot", "test", "konspekt", "masala yechimi", "audio"),
+               "🎁 <b>Bepul mablag' olish:</b>\n• 👥 Do'stingizni taklif qiling — har biri uchun <b>+{ref} so'm</b> (Kabinetdagi havola)\n"
+               "• 📅 Har dushanba balans <b>{hb} so'm</b>gacha to'ldiriladi — haftasiga 1 taqdimot tekin\n• 🎟 Promokodlar — /promo"),
+        "ru": ("🧮 <b>Вашего баланса ({c} сум) хватит на:</b>", ("презентаций", "тестов", "конспектов", "решений задач", "аудио"),
+               "🎁 <b>Бесплатные средства:</b>\n• 👥 Пригласите друга — <b>+{ref} сум</b> за каждого (ссылка в Кабинете)\n"
+               "• 📅 Каждый понедельник баланс пополняется до <b>{hb} сум</b> — 1 презентация в неделю бесплатно\n• 🎟 Промокоды — /promo"),
+        "en": ("🧮 <b>Your balance ({c} UZS) is enough for:</b>", ("presentations", "quizzes", "summaries", "problem solutions", "audios"),
+               "🎁 <b>Free credit:</b>\n• 👥 Invite a friend — <b>+{ref} UZS</b> each (link in Profile)\n"
+               "• 📅 Every Monday your balance is topped up to <b>{hb} UZS</b> — 1 free presentation a week\n• 🎟 Promo codes — /promo"),
+    }.get(til) or {}
+    head, names, earn = L if L else (None, None, None)
+    if not head:
+        return ""
     turlar = ("pptx", "test", "konspekt", "masala", "tts")
     qator = " • ".join(f"<b>{c // DOC_NARX[t]}</b> {n}" for t, n in zip(turlar, names))
     return f"{head.format(c=c)}\n{qator}\n\n{earn.format(ref=REFERRAL_BONUS, hb=HAFTALIK_BONUS)}"
 
 
-_XIZMAT_GURUHLARI = [
-    ({"uz": "📚 <b>Asosiy hujjatlar</b>", "ru": "📚 <b>Основные работы</b>", "en": "📚 <b>Main papers</b>"}, [
-        ("docx", "📄 Kurs ishi (25-30 bet)", "📄 Курсовая (25-30 стр.)", "📄 Course work (25-30 p.)"),
-        ("docx_katta", "📚 Kurs ishi (65-70 bet)", "📚 Курсовая (65-70 стр.)", "📚 Course work (65-70 p.)"),
-        ("bmi", "🎓 BMI — bitiruv ishi (65-75 bet)", "🎓 ВКР / дипломная (65-75 стр.)", "🎓 Graduation thesis (65-75 p.)"),
-        ("himoya", "🛡 Himoyaga tayyorlov (taqdimot + nutq + savollar)", "🛡 Подготовка к защите (слайды + речь + вопросы)",
-         "🛡 Defense prep (slides + speech + questions)"),
-        ("amaliyot", "📋 Amaliyot hisoboti (kundalik + tavsifnoma)", "📋 Отчёт по практике (дневник + характеристика)",
-         "📋 Internship report (diary + reference)"),
-        ("pptx", "📊 Taqdimot", "📊 Презентация", "📊 Presentation"),
-        ("referat", "📑 Referat", "📑 Реферат", "📑 Essay paper"),
-        ("mustaqil", "🗂 Mustaqil ish", "🗂 Самостоятельная работа", "🗂 Independent work"),
-        ("maqola", "📝 Maqola (IMRAD)", "📝 Статья (IMRAD)", "📝 Article (IMRAD)"),
-        ("tezis", "📋 Tezis", "📋 Тезисы", "📋 Thesis abstract"),
-    ]),
-    ({"uz": "🎓 <b>O'qish va imtihon</b>", "ru": "🎓 <b>Учёба и экзамены</b>", "en": "🎓 <b>Study and exams</b>"}, [
-        ("konspekt", "📚 Konspekt", "📚 Конспект", "📚 Summary"),
-        ("imtihon", "🎯 Imtihonga tayyorlov", "🎯 Подготовка к экзамену", "🎯 Exam prep"),
-        ("masala", "🧮 Masala yechish", "🧮 Решение задач", "🧮 Problem solving"),
-        ("ftest", "🧠 Materialdan test", "🧠 Тест по материалу", "🧠 Test from material"),
-        ("quiz", "✅ Testni quizga aylantirish", "✅ Тест → квиз", "✅ Test → quiz"),
-        ("test", "❓ Test savollari (30 tagacha)", "❓ Тестовые вопросы (до 30)", "❓ Test questions (up to 30)"),
-        ("test_katta", "❓ Test savollari (40-50 ta)", "❓ Тестовые вопросы (40-50)", "❓ Test questions (40-50)"),
-        ("tts", "🎧 Ovozli matn (MP3)", "🎧 Озвучка текста (MP3)", "🎧 Text to voice (MP3)"),
-    ]),
-    ({"uz": "✍️ <b>Matn bilan ishlash</b>", "ru": "✍️ <b>Работа с текстом</b>", "en": "✍️ <b>Text tools</b>"}, [
-        ("tarjima", "🌍 Ilmiy tarjima", "🌍 Научный перевод", "🌍 Academic translation"),
-        ("grammatika", "✍️ Akademik tahrir", "✍️ Академическая правка", "✍️ Academic editing"),
-        ("qayta", "🔄 Qayta yozish", "🔄 Рерайт", "🔄 Rewrite"),
-        ("original", "✨ Originallashtirish", "✨ Уникализация", "✨ Originality boost"),
-        ("antiplagiat", "🛡 Antiplagiat", "🛡 Антиплагиат", "🛡 Anti-plagiarism"),
-        ("esse", "📝 Esse tekshirish", "📝 Проверка эссе", "📝 Essay check"),
-    ]),
-    ({"uz": "👨‍🔬 <b>Ilmiy izlanuvchi</b> <i>(OAK jurnallari va qo'llanmalar — bepul)</i>",
-      "ru": "👨‍🔬 <b>Научному соискателю</b> <i>(журналы ВАК и руководства — бесплатно)</i>",
-      "en": "👨‍🔬 <b>Researchers</b> <i>(HAC journals and guides — free)</i>"}, [
-        ("iz_mos", "🧭 Mos jurnal topish", "🧭 Подбор журнала", "🧭 Journal finder"),
-        ("iz_adab", "📚 Mavzu bo'yicha adabiyotlar", "📚 Литература по теме", "📚 Literature search"),
-        ("iz_moslik", "🎯 Mavzu va ixtisoslik mosligi", "🎯 Тема и специальность", "🎯 Topic vs specialty"),
-        ("iz_mavzu", "💡 Mavzu tanlash (7 variant)", "💡 Выбор темы (7 вариантов)", "💡 Topic ideas (7 options)"),
-        ("iz_reja_phd", "📑 Individual reja (PhD)", "📑 Индивидуальный план (PhD)", "📑 Individual plan (PhD)"),
-        ("iz_reja_dsc", "📑 Individual reja (DSc)", "📑 Индивидуальный план (DSc)", "📑 Individual plan (DSc)"),
-        ("iz_bib", "📝 Bibliografiya (GOST/APA)", "📝 Библиография (ГОСТ/APA)", "📝 Bibliography (GOST/APA)"),
-        ("iz_savol", "🧑‍🏫 Ilmiy maslahatchi (1 savol)", "🧑‍🏫 Научный консультант (1 вопрос)", "🧑‍🏫 Research advisor (1 question)"),
-    ]),
-    ({"uz": "🎤 <b>Boshqa</b>", "ru": "🎤 <b>Другое</b>", "en": "🎤 <b>Other</b>"}, [
-        ("nutq", "🎤 Nutq", "🎤 Речь", "🎤 Speech"),
-        ("spiker", "📽 Taqdimot nutqi", "📽 Текст к презентации", "📽 Presentation speech"),
-        ("cv", "💼 Resume / CV", "💼 Резюме / CV", "💼 Resume / CV"),
-        ("gipoteza", "🔬 Ilmiy muammo va gipoteza", "🔬 Научная проблема", "🔬 Research problem"),
-        ("sardor", "🧑‍🏫 Sinf sardori hujjatlari", "🧑‍🏫 Документы старосты", "🧑‍🏫 Class leader docs"),
-    ]),
-    ({"uz": "🏅 <b>Rag'batlantirish</b> <i>(o'qituvchi va murabbiylar uchun)</i>",
-      "ru": "🏅 <b>Поощрение</b> <i>(для учителей и наставников)</i>",
-      "en": "🏅 <b>Awards</b> <i>(for teachers and mentors)</i>"}, [
-        ("rg_bitta", "🏅 Tashakkurnoma / yorliq (1 kishi)", "🏅 Грамота / благодарность (1 чел.)", "🏅 Certificate (1 person)"),
-        ("rg_guruh", "👥 Guruhga yorliqlar (2-60 kishi)", "👥 Грамоты для группы (2-60)", "👥 Group certificates (2-60)"),
-        ("rg_shablon", "🖨 Bo'sh shablon", "🖨 Пустой бланк", "🖨 Blank template"),
-        ("rg_dars", "🎓 Dars to'plami (tarqatma + savollar)", "🎓 Пакет к уроку (раздатка + вопросы)", "🎓 Lesson pack (handout + questions)"),
-        ("rg_natija", "🏆 Natijalar bo'yicha taqdirlash", "🏆 Награждение по результатам", "🏆 Awards by results"),
-        ("rg_kart", "🎴 Savol kartochkalari (24 tagacha)", "🎴 Карточки с вопросами (до 24)", "🎴 Question cards (up to 24)"),
-        ("rg_kart_k", "🎴 Savol kartochkalari (25–72 ta)", "🎴 Карточки с вопросами (25–72)", "🎴 Question cards (25–72)"),
-        ("rg_jadval", "👥 Mavzularni taqsimlash", "👥 Распределение тем", "👥 Topic assignment"),
-    ]),
-]
-
-_TOPUP_T = {
-    "uz": dict(sarlavha="💳 <b>Tanga to'ldirish</b> — narxlar 2 baravar arzonlashdi! 🎉",
-               paket="💰 <b>Tanga paketlari:</b>", tanga="tanga", som="so'm", har="1 tanga ≈ {x} so'm",
-               ommabop="⭐ ommabop", foydali="🔥 eng foydali", bonus="🎁 <b>Birinchi to'lovga +{b}% bonus tanga!</b>",
-               xizmat="📦 <b>Xizmat narxlari</b> <i>(so'mda — 25 talik paket bo'yicha)</i>:",
-               karta="💳 <b>Karta:</b> <code>{card}</code>\n👤 <b>Egasi:</b> {owner}",
-               keyin="📸 To'lovdan so'ng paket nomi va chek skrinshotini @endlessscience ga yuboring — tangalar tez qo'shiladi."),
-    "ru": dict(sarlavha="💳 <b>Пополнение монет</b> — цены снижены в 2 раза! 🎉",
-               paket="💰 <b>Пакеты монет:</b>", tanga="монет", som="сум", har="1 монета ≈ {x} сум",
-               ommabop="⭐ популярный", foydali="🔥 самый выгодный", bonus="🎁 <b>+{b}% бонусных монет к первой оплате!</b>",
-               xizmat="📦 <b>Цены услуг</b> <i>(в сумах — по пакету 25 монет)</i>:",
-               karta="💳 <b>Карта:</b> <code>{card}</code>\n👤 <b>Владелец:</b> {owner}",
-               keyin="📸 После оплаты отправьте название пакета и скриншот чека @endlessscience — монеты зачислят быстро."),
-    "en": dict(sarlavha="💳 <b>Top up coins</b> — prices cut in half! 🎉",
-               paket="💰 <b>Coin packs:</b>", tanga="coins", som="UZS", har="1 coin ≈ {x} UZS",
-               ommabop="⭐ popular", foydali="🔥 best value", bonus="🎁 <b>+{b}% bonus coins on your first payment!</b>",
-               xizmat="📦 <b>Service prices</b> <i>(UZS — based on the 25-coin pack)</i>:",
-               karta="💳 <b>Card:</b> <code>{card}</code>\n👤 <b>Owner:</b> {owner}",
-               keyin="📸 After paying, send the pack name and a receipt screenshot to @endlessscience — coins are added quickly."),
-}
-
-
-def topup_matni(cid: int) -> str:
-    """To'ldirish oynasi — narxlar TANGA_NARXLARI va DOC_NARX dan avtomatik olinadi (bitta joyda o'zgartiriladi)."""
-    til = holat.get(cid, {}).get("til", "uz")
-    T = _TOPUP_T.get(til, _TOPUP_T["uz"])
-    li = {"uz": 1, "ru": 2, "en": 3}.get(til, 1)
-    paketlar = sorted(TANGA_NARXLARI.items())
-    base = paketlar[0][1] / paketlar[0][0]
-    rows = []
-    for idx, (n, narx) in enumerate(paketlar):
-        per = narx / n
-        chegirma = round((1 - per / base) * 100)
-        teg = ""
-        if n == 25:
-            teg = " " + T["ommabop"]
-        elif idx == len(paketlar) - 1:
-            teg = " " + T["foydali"]
-        ch = f" <i>(−{chegirma}%)</i>" if chegirma >= 5 else ""
-        rows.append(f"• <b>{n} {T['tanga']}</b> — {_som(narx)} {T['som']}{ch}{teg}")
-    ref_narx = TANGA_NARXLARI.get(25, paketlar[0][1]) / (25 if 25 in TANGA_NARXLARI else paketlar[0][0])
-    xiz = []
-    for sarl, items in _XIZMAT_GURUHLARI:
-        xiz.append(sarl.get(til, sarl["uz"]))
-        for it in items:
-            k = it[0]
-            if k not in DOC_NARX:
-                continue
-            c = DOC_NARX[k]
-            xiz.append(f"• {it[li]} — <b>{c} 🪙</b> <i>(~{_som(round(c * ref_narx, -2))} {T['som']})</i>")
-        xiz.append("")
-    bonus = T["bonus"].format(b=BIRINCHI_TOLOV_BONUS) + "\n\n" if BIRINCHI_TOLOV_BONUS else ""
-    return (f"{T['sarlavha']}\n\n{T['paket']}\n" + "\n".join(rows) + "\n\n" + bonus +
-            "━━━━━━━━━━━━━━━━━━━━━━\n" + T["xizmat"] + "\n" + "\n".join(xiz).rstrip() +
-            "\n\n━━━━━━━━━━━━━━━━━━━━━━\n" + T["karta"].format(card=CARD_NUMBER, owner=CARD_OWNER) +
-            "\n\n" + T["keyin"])
-
-
-def _show_topup(cid: int):
-    """To'lov oynasini ko'rsatish (yangi tugmalar bilan)"""
-    bot.send_message(
-        cid,
-        topup_matni(cid)
-        + "\n\n━━━━━━━━━━━━━━━━━━━━━━\n" + tanga_kalkulyator(cid),
-        reply_markup=topup_kb(cid),
-        parse_mode="HTML"
-    )
+def _show_topup(cid: int, yetmaydi: int = 0):
+    """Hisobni to'ldirish oynasi — summa tanlash, karta, chek (tolov.py)."""
+    tolov.toldirish_menyu(cid, yetmaydi=yetmaydi)
 
 
 @bot.message_handler(commands=["topup"])
@@ -14317,8 +14138,8 @@ def h_topup_cmd(msg):
     fn, un, til = _user_info_from_msg(msg)
     log_action(
         uid=cid, full_name=fn, username=un, til=til,
-        action_type="💳 /topup — Tanga to'ldirish",
-        content=f"/topup | Hozirgi balans: {get_coins(cid)} 🪙",
+        action_type="💳 /topup — Hisobni to'ldirish",
+        content=f"/topup | Hozirgi balans: {get_coins(cid)} so'm",
     )
     _show_topup(cid)
 
@@ -14379,9 +14200,9 @@ def h_promo_qabul(msg):
     
     XABARLAR = {
         True: {
-            "uz": f"🎉 <b>Promokod qabul qilindi!</b>\n\n🎁 <b>+{natija} tanga</b> hisobingizga qo'shildi!\n\nJoriy balans: <b>{get_coins(cid)} 🪙</b>",
-            "ru": f"🎉 <b>Промокод принят!</b>\n\n🎁 <b>+{natija} монет</b> добавлено на счёт!\n\nТекущий баланс: <b>{get_coins(cid)} 🪙</b>",
-            "en": f"🎉 <b>Promo code accepted!</b>\n\n🎁 <b>+{natija} coins</b> added to your balance!\n\nCurrent balance: <b>{get_coins(cid)} 🪙</b>",
+            "uz": f"🎉 <b>Promokod qabul qilindi!</b>\n\n🎁 <b>+{natija} so'm</b> hisobingizga qo'shildi!\n\nJoriy balans: <b>{get_coins(cid)} so'm</b>",
+            "ru": f"🎉 <b>Промокод принят!</b>\n\n🎁 <b>+{natija} сум</b> добавлено на счёт!\n\nТекущий баланс: <b>{get_coins(cid)} сум</b>",
+            "en": f"🎉 <b>Promo code accepted!</b>\n\n🎁 <b>+{natija} UZS</b> added to your balance!\n\nCurrent balance: <b>{get_coins(cid)} UZS</b>",
         },
         False: {
             "not_found": {"uz": "❌ Promokod topilmadi yoki xato kiritildi.", "ru": "❌ Промокод не найден.", "en": "❌ Promo code not found."},
@@ -14390,7 +14211,7 @@ def h_promo_qabul(msg):
             "already_used": {"uz": "ℹ️ Siz bu kodni allaqachon ishlatgansiz.", "ru": "ℹ️ Вы уже использовали этот код.", "en": "ℹ️ You have already used this code."},
             "need_sub": {"uz": "💎 Bu promokod faqat obunachilar uchun.", "ru": "💎 Только для подписчиков.", "en": "💎 Subscribers only."},
             "not_new": {"uz": "ℹ️ Bu promokod faqat yangi foydalanuvchilar uchun.", "ru": "ℹ️ Только для новых пользователей.", "en": "ℹ️ New users only."},
-            "need_purchase": {"uz": "💳 Bu promokod uchun avval tanga sotib olgan bo'lishingiz kerak.", "ru": "💳 Нужно сначала купить монеты.", "en": "💳 Need to purchase coins first."},
+            "need_purchase": {"uz": "💳 Bu promokod uchun avval hisobingizni to'ldirgan bo'lishingiz kerak.", "ru": "💳 Нужно сначала пополнить баланс.", "en": "💳 Need to purchase coins first."},
             "need_tasks": {"uz": "📄 Bu kod uchun haftada 3+ hujjat yaratgan bo'lishingiz kerak.", "ru": "📄 Нужно создать 3+ документа.", "en": "📄 Need 3+ documents created."},
         }
     }
@@ -14402,7 +14223,7 @@ def h_promo_qabul(msg):
         log_action(
             uid=cid, full_name=fn, username=un, til=til,
             action_type="🎟️ Promokod ishlatildi",
-            content=f"kod={kod} | bonus={natija} tanga",
+            content=f"kod={kod} | bonus={natija} so'm",
         )
     else:
         xato_blok = XABARLAR[False].get(natija, XABARLAR[False]["not_found"])
@@ -14420,9 +14241,9 @@ def h_promo_qabul(msg):
 # (Avval bu funksiyalar umuman yo'q edi → NameError)
 # ═══════════════════════════════════════════════
 _RETRY_RESTART_TXT = {
-    "uz": "🔄 Ma'lumotlarni qaytadan kiritamiz — tangalaringiz qaytarilgan.",
-    "ru": "🔄 Давайте введём данные заново — монеты возвращены.",
-    "en": "🔄 Let's enter the details again — your coins were refunded.",
+    "uz": "🔄 Ma'lumotlarni qaytadan kiritamiz — mablag'ingiz hisobingizga qaytarilgan.",
+    "ru": "🔄 Давайте введём данные заново — средства возвращены на счёт.",
+    "en": "🔄 Let's enter the details again — the amount was refunded to your balance.",
 }
 
 def _retry_restart(msg, starter):
@@ -14736,10 +14557,10 @@ def h_tahrir_so_rov(msg):
             }.get(til, "✏️ O'zgartirilgan qism:")
 
             _tangalar_lbl = {
-                "uz": f"💰 Tangalar: <b>{get_coins(cid)} 🪙</b>",
-                "ru": f"💰 Монеты: <b>{get_coins(cid)} 🪙</b>",
-                "en": f"💰 Coins: <b>{get_coins(cid)} 🪙</b>",
-            }.get(til, f"💰 Tangalar: <b>{get_coins(cid)} 🪙</b>")
+                "uz": f"💰 Balans: <b>{get_coins(cid)} so'm</b>",
+                "ru": f"💰 Баланс: <b>{get_coins(cid)} сум</b>",
+                "en": f"💰 Balance: <b>{get_coins(cid)} UZS</b>",
+            }.get(til, f"💰 Balans: <b>{get_coins(cid)} so'm</b>")
 
             caption = (
                 f"{TAHRIR_TAYOR.get(til, TAHRIR_TAYOR['uz'])}\n\n"
@@ -14819,7 +14640,7 @@ def _h_tur_filter(m) -> bool:
         i18n_til.get("btn_spiker", ""),
         i18n_til.get("btn_original", ""),
         TAHRIR_BTN.get(til, "✏️ Hujjatni tahrirlash"),
-    ] + xizmatlar_yangi.menu_texts(til)
+    ] + list(ESKI_TOPUP_BTN) + list(yordamchi.tugma_matnlari()) + xizmatlar_yangi.menu_texts(til)
     return m.text in tugmalar
 
 
@@ -14843,10 +14664,13 @@ def h_tur(msg):
     i18n_til = I18N[til]
 
     
+    # 📋 Katalog / 💬 Savol berish
+    if yordamchi.tugma_bosildi(msg):
+        return
     # Kabinet va Topup
     if msg.text == i18n_til.get("btn_kabinet"):
         _show_kabinet(cid); return
-    if msg.text == i18n_til.get("btn_topup"):
+    if msg.text == i18n_til.get("btn_topup") or msg.text in ESKI_TOPUP_BTN:
         _show_topup(cid); return
 
     # Qo'shimcha funksiyalar
@@ -15771,7 +15595,7 @@ def _yaratish_referat(msg):
                 sent_msg = bot.send_document(
                     cid, f,
                     caption=tx(cid, "referat_tayor").format(ism=ism) +
-                            f"\n\n💰 Qolgan tangalar: <b>{coins} 🪙</b>",
+                            f"\n\n💰 Balans: <b>{coins} so'm</b>",
                     parse_mode="HTML",
                     visible_file_name=vfname,
                 )
@@ -17882,31 +17706,31 @@ def h_doc_ism(msg):
 # ═══════════════════════════════════════════════
 _KURS_HAJM_TXT = {
     "uz": ("📄 <b>Kurs ishi</b>\n\nHajmni tanlang:\n\n"
-           "📘 <b>Standart — 25-30 bet</b> · {n1} 🪙\n"
+           "📘 <b>Standart — 25-30 bet</b> · {n1} so'm\n"
            "Kirish, 2 bob (6 paragraf), xulosa, 30-36 ta adabiyot\n\n"
-           "📚 <b>Kengaytirilgan — 65-70 bet</b> · {n2} 🪙\n"
+           "📚 <b>Kengaytirilgan — 65-70 bet</b> · {n2} so'm\n"
            "Kirish, 3 bob (9 paragraf), ko'proq jadval va grafiklar, 36-45 ta adabiyot\n\n"
            "Ikkalasida ham: OTM talablari bo'yicha titul, avtomatik mundarija, sahifa raqamlari, "
-           "bet ko'rsatilgan Word snoskalari, kamida 25 ta o'zbekcha manba, «1-jadval», «1-rasm» raqamlari.\n\n💰 Balans: <b>{c} 🪙</b>"),
+           "bet ko'rsatilgan Word snoskalari, kamida 25 ta o'zbekcha manba, «1-jadval», «1-rasm» raqamlari.\n\n💰 Balans: <b>{c} so'm</b>"),
     "ru": ("📄 <b>Курсовая работа</b>\n\nВыберите объём:\n\n"
-           "📘 <b>Стандарт — 25-30 стр.</b> · {n1} 🪙\n"
+           "📘 <b>Стандарт — 25-30 стр.</b> · {n1} сум\n"
            "Введение, 2 главы (6 параграфов), заключение, 30-36 источников\n\n"
-           "📚 <b>Расширенная — 65-70 стр.</b> · {n2} 🪙\n"
+           "📚 <b>Расширенная — 65-70 стр.</b> · {n2} сум\n"
            "Введение, 3 главы (9 параграфов), больше таблиц и графиков, 36-45 источников\n\n"
            "В обоих: титульный лист по требованиям вуза, автоматическое содержание, нумерация страниц, "
-           "сноски Word, «Таблица 1», «Рис. 1» и источники.\n\n💰 Баланс: <b>{c} 🪙</b>"),
+           "сноски Word, «Таблица 1», «Рис. 1» и источники.\n\n💰 Баланс: <b>{c} сум</b>"),
     "en": ("📄 <b>Course work</b>\n\nChoose the size:\n\n"
-           "📘 <b>Standard — 25-30 pages</b> · {n1} 🪙\n"
+           "📘 <b>Standard — 25-30 pages</b> · {n1} UZS\n"
            "Introduction, 2 chapters (6 sections), conclusion, 30-36 references\n\n"
-           "📚 <b>Extended — 65-70 pages</b> · {n2} 🪙\n"
+           "📚 <b>Extended — 65-70 pages</b> · {n2} UZS\n"
            "Introduction, 3 chapters (9 sections), more tables and charts, 36-45 references\n\n"
            "Both include: university-style title page, automatic table of contents, page numbers, "
-           "Word footnotes, numbered tables/figures with sources.\n\n💰 Balance: <b>{c} 🪙</b>"),
+           "Word footnotes, numbered tables/figures with sources.\n\n💰 Balance: <b>{c} UZS</b>"),
 }
 _KURS_HAJM_BTN = {
-    "uz": ("📘 Standart · 25-30 bet · {n} 🪙", "📚 Kengaytirilgan · 65-70 bet · {n} 🪙"),
-    "ru": ("📘 Стандарт · 25-30 стр. · {n} 🪙", "📚 Расширенная · 65-70 стр. · {n} 🪙"),
-    "en": ("📘 Standard · 25-30 pages · {n} 🪙", "📚 Extended · 65-70 pages · {n} 🪙"),
+    "uz": ("📘 Standart · 25-30 bet · {n} so'm", "📚 Kengaytirilgan · 65-70 bet · {n} so'm"),
+    "ru": ("📘 Стандарт · 25-30 стр. · {n} сум", "📚 Расширенная · 65-70 стр. · {n} сум"),
+    "en": ("📘 Standard · 25-30 pages · {n} UZS", "📚 Extended · 65-70 pages · {n} UZS"),
 }
 _KURS_TANLANDI = {"uz": "✅ Tanlandi: <b>{t}</b>", "ru": "✅ Выбрано: <b>{t}</b>", "en": "✅ Selected: <b>{t}</b>"}
 _KURS_GURUH_TXT = {
@@ -17948,7 +17772,7 @@ def _titul_norm(cid: int, matn: str, tur: str, strip: bool = True) -> str:
 
 _BMI_TX = {
     "uz": {
-        "start": ("🎓 <b>Bitiruv malakaviy ishi (BMI)</b> · {n} 🪙\n\n"
+        "start": ("🎓 <b>Bitiruv malakaviy ishi (BMI)</b> · {n} so'm\n\n"
                   "OTMlar nizomi (VM 2024-yil 13-dekabrdagi 836-son qarori) va BMI uslubiy ko'rsatmalariga mos:\n"
                   "• 📄 <b>65-75 bet</b>, A4, Times New Roman 14, 1,5 interval\n"
                   "• 🏛 BMI titul varag'i: yo'nalish, ilmiy rahbar, taqrizchi, «Himoyaga ruxsat etildi»\n"
@@ -17974,7 +17798,7 @@ _BMI_TX = {
                     "🛡 Endi «Himoyaga tayyorlov» bilan taqdimot, 7-10 daqiqalik nutq va komissiya savollarini tayyorlab oling.",
     },
     "ru": {
-        "start": ("🎓 <b>Выпускная квалификационная работа (ВКР)</b> · {n} 🪙\n\n"
+        "start": ("🎓 <b>Выпускная квалификационная работа (ВКР)</b> · {n} сум\n\n"
                   "По Положению (Постановление КМ №836 от 13.12.2024) и методическим требованиям вузов:\n"
                   "• 📄 <b>65-75 страниц</b>, A4, Times New Roman 14, интервал 1,5\n"
                   "• 🏛 Титул ВКР: направление, научный руководитель, рецензент, «Допускается к защите»\n"
@@ -17999,7 +17823,7 @@ _BMI_TX = {
                     "🛡 Теперь в «Подготовка к защите» — презентация, речь на 7-10 минут и вопросы комиссии.",
     },
     "en": {
-        "start": ("🎓 <b>Graduation qualification paper (BMI)</b> · {n} 🪙\n\n"
+        "start": ("🎓 <b>Graduation qualification paper (BMI)</b> · {n} UZS\n\n"
                   "Following the Regulation (Cabinet Resolution No. 836 of 13.12.2024) and university guidelines:\n"
                   "• 📄 <b>65-75 pages</b>, A4, Times New Roman 14, 1.5 spacing\n"
                   "• 🏛 Thesis title page: field of study, supervisor, reviewer, “Admitted to defense”\n"
@@ -18363,12 +18187,12 @@ def h_tezis_kalit(msg):
 # TANGA OGOHLANTIRISHLAR
 # ═══════════════════════════════════════════════
 
-PAST_TANGA_CHEGARA = 5  # 5 tanga qolganda ogohlantirish
+PAST_TANGA_CHEGARA = narxlar.NARX["pptx"]  # balans bitta taqdimot narxidan kam qolganda ogohlantirish (so'm)
 
 def _deduct_and_notify(cid: int, tur: str) -> bool:
     """
-    Foydalanuvchidan tanga ayiradi.
-    Yaxshilash: tanga kam qolsa ogohlantiradi.
+    Foydalanuvchi hisobidan summa (so'mda) ayiradi.
+    Balans kam qolsa ogohlantiradi.
     """
     kerak = DOC_NARX[tur]
     if cid != ADMIN_ID:
@@ -18387,16 +18211,16 @@ def _deduct_and_notify(cid: int, tur: str) -> bool:
             til = holat.get(cid, {}).get("til", "uz")
             ogohlantirish = {
                 "uz": (
-                    f"⚠️ <b>Diqqat!</b> Sizda faqat <b>{qolgan} tanga</b> qoldi.\n"
-                    f"💳 To'ldirish uchun <b>💳 Tanga to'ldirish</b> tugmasini bosing."
+                    f"⚠️ <b>Diqqat!</b> Sizda faqat <b>{qolgan} so'm</b> qoldi.\n"
+                    f"💳 To'ldirish uchun <b>💳 Hisobni to'ldirish</b> tugmasini bosing."
                 ),
                 "ru": (
-                    f"⚠️ <b>Внимание!</b> У вас осталось только <b>{qolgan} монет</b>.\n"
-                    f"💳 Нажмите <b>💳 Пополнить монеты</b> для пополнения."
+                    f"⚠️ <b>Внимание!</b> У вас осталось только <b>{qolgan} сум</b>.\n"
+                    f"💳 Нажмите <b>💳 Пополнить баланс</b> для пополнения."
                 ),
                 "en": (
-                    f"⚠️ <b>Warning!</b> You only have <b>{qolgan} coins</b> left.\n"
-                    f"💳 Press <b>💳 Top up coins</b> to add more."
+                    f"⚠️ <b>Warning!</b> You only have <b>{qolgan} UZS</b> left.\n"
+                    f"💳 Press <b>💳 Top up balance</b> to add more."
                 ),
             }.get(til, "")
             try:
@@ -18486,7 +18310,7 @@ def _yaratish_maqola(msg):
                     cid, f,
                     caption=(
                         tx(cid, "done_maqola").format(ism=ism) +
-                        f"\n\n💰 Qolgan tangalar: <b>{get_coins(cid)} 🪙</b>"
+                        f"\n\n💰 Balans: <b>{get_coins(cid)} so'm</b>"
                     ),
                     parse_mode="HTML",
                     visible_file_name=vfname,
@@ -18617,7 +18441,7 @@ def _yaratish_tezis(msg):
                     cid, f,
                     caption=(
                         tx(cid, "done_tezis").format(ism=ism) +
-                        f"\n\n💰 Qolgan tangalar: <b>{get_coins(cid)} 🪙</b>"
+                        f"\n\n💰 Balans: <b>{get_coins(cid)} so'm</b>"
                     ),
                     parse_mode="HTML",
                     visible_file_name=vfname,
@@ -18877,7 +18701,7 @@ def _yaratish(msg, is_docx: bool):
                         cid, f,
                         caption=(
                             tx(cid, "done_ppt").format(ism=ism) +
-                            f"\n\n💰 Qolgan tangalar: <b>{get_coins(cid)} 🪙</b>"
+                            f"\n\n💰 Balans: <b>{get_coins(cid)} so'm</b>"
                         ),
                         parse_mode="HTML",
                         visible_file_name=vfname,
@@ -18933,7 +18757,7 @@ def _yaratish(msg, is_docx: bool):
                         caption=(
                             _ktx(cid, "done_doc").format(ism=ism) +
                             _kurs_caption_info(cid, gen_data) +
-                            f"\n\n💰 Qolgan tangalar: <b>{get_coins(cid)} 🪙</b>"
+                            f"\n\n💰 Balans: <b>{get_coins(cid)} so'm</b>"
                         ),
                         parse_mode="HTML",
                         visible_file_name=vfname,
@@ -19530,7 +19354,7 @@ def _esse_hisobot_pdf(cid: int, esse_matn: str,
             "✓": "[+]", "✗": "[-]", "✔": "[+]", "✘": "[-]",
             "⚠": "[!]", "⚠️": "[!]", "❌": "[X]", "✅": "[OK]",
             "📄": "", "📊": "", "🔍": "", "🧠": "", "📝": "",
-            "🎓": "", "💰": "", "🪙": "", "🏆": "", "🎁": "",
+            "🎓": "", "💰": "", "": "", "🏆": "", "🎁": "",
             "■": "-", "●": "*", "→": "->", "←": "<-",
             "\u2019": "'",   # ' apostrof
             "\u2018": "'",   # ' apostrof
@@ -20703,10 +20527,10 @@ def h_esse_boshlash(msg):
     # ✅ Tanga tekshiruvi (bepul haqqi yo'q bo'lsa)
     if not esse_bepul_bormi(uid):
         coins = get_coins(uid)
-        if cid != ADMIN_ID and coins < DOC_NARX.get("esse", 5):
+        if cid != ADMIN_ID and coins < DOC_NARX["esse"]:
             bot.send_message(
                 cid,
-                tx(cid, "yetarsiz_tanga").format(mavjud=coins, kerak=DOC_NARX.get("esse", 5)),
+                tx(cid, "yetarsiz_tanga").format(mavjud=coins, kerak=DOC_NARX["esse"]),
                 parse_mode="HTML"
             )
             return
@@ -20976,7 +20800,7 @@ def _esse_tekshir_va_yuborish(msg_or_call, esse_matn: str):
         with _BLOCK_MSG_LOCK:
             _BLOCK_MSG[cid] = _bm.message_id
         if not bepul:
-            add_coins(uid, DOC_NARX.get("esse", 5))
+            add_coins(uid, DOC_NARX["esse"])
         return
     kuting = bot.send_message(cid, tx(cid, "esse_jarayon"), parse_mode="HTML")
 
@@ -21098,7 +20922,7 @@ def _esse_tekshir_va_yuborish(msg_or_call, esse_matn: str):
         except Exception as e:
             log.error(f"[ESSE] {e}", exc_info=True)
             if not bepul and cid != ADMIN_ID:
-                add_coins(uid, DOC_NARX.get("esse", 5))
+                add_coins(uid, DOC_NARX["esse"])
             try:
                 bot.delete_message(cid, kuting.message_id)
             except Exception:
@@ -21271,6 +21095,9 @@ def _mk_open_service(call, key: str):
     if key == "rg_kart":
         ragbat_kartochka.kart_boshlash(cid)
         return
+    if key == "katalog":
+        yordamchi.katalog_menyu(cid)
+        return
     label = xizmatlar_yangi.BTN.get(til, {}).get(key) or I18N.get(til, I18N["uz"]).get(f"btn_{key}")
     if not label:
         bot.send_message(cid, tx(cid, "yangi"), reply_markup=main_kb(cid), parse_mode="HTML")
@@ -21281,6 +21108,21 @@ def _mk_open_service(call, key: str):
     m.content_type = "text"
     h_tur(m)
 
+
+# 💳 To'lov (so'mda): summa → karta → chek → admin tasdiqlashi;  🤖 AI yordamchi, katalog, adminga murojaat
+_V17_API = dict(
+    get_db=lambda: users_db, db_lock=USERS_DB_LOCK, mark_dirty=_mark_dirty, til_of=_mk_til,
+    holat=holat, update_holat=update_holat, get_coins=get_coins, add_coins=add_coins,
+    main_kb=main_kb, back_kb=back_kb, is_back=_is_back, is_banned=lambda c: is_banned(c),
+    admin_id=ADMIN_ID, log_channel=LOG_CHANNEL_ID, log_action=log_action, log_bot_javob=_log_bot_javob,
+    q=xizmatlar_yangi._q, card_number=CARD_NUMBER, card_owner=CARD_OWNER,
+    call_ai=lambda p, **kw: call_ai(p, **kw), parse_ai_json=parse_ai_json, open_service=_mk_open_service,
+    wrap=getattr(security, "wrap_user_block", None),
+)
+tolov.setup(**_V17_API)
+tolov.register(bot)
+yordamchi.setup(**_V17_API)
+yordamchi.register(bot)
 
 # Rus/ingliz tilidagi foydalanuvchilar uchun eski o'zbekcha qattiq yozilgan xabarlar tarjimasi
 tarjima_shim.install(bot, _mk_til)
@@ -21337,8 +21179,14 @@ def h_unknown(msg):
     if not til_mavjud:
         h_start(msg)
     else:
-        bot.send_message(cid, tx(cid, "tur_tanlash"),
-                         reply_markup=main_kb(cid), parse_mode="HTML")
+        # 🤖 Menyuda bo'lmagan matn — AI yordamchi javob beradi va mos xizmatga yo'naltiradi (fon oqimida)
+        def _yd():
+            try:
+                yordamchi.javob(msg)
+            except Exception as e:
+                log.error(f"[YORDAMCHI] [{cid}] {e}", exc_info=True)
+                bot.send_message(cid, tx(cid, "tur_tanlash"), reply_markup=main_kb(cid), parse_mode="HTML")
+        threading.Thread(target=_yd, daemon=True).start()
 
 def test_sanitize_user_input():
     """
@@ -21476,8 +21324,9 @@ def setup_bot_commands():
     commands = [
     BotCommand("start",   "Botni ishga tushirish / Asosiy menyu"),
     BotCommand("kabinet", "Shaxsiy kabinet va statistika"),
-    BotCommand("topup",   "Tanga (balans) to'ldirish"),
-    BotCommand("obuna",   "Oylik obuna haqida ma'lumot"),
+    BotCommand("topup",   "Hisobni to'ldirish"),
+    BotCommand("xizmatlar", "Barcha xizmatlar va narxlar (so'mda)"),
+    BotCommand("murojaat", "Adminga yozish"),
     BotCommand("promo",   "Promokod kiritish"),    
     BotCommand("lang",    "Tilni o'zgartirish"),
     BotCommand("xabarlar", "Foydali xabarlarni yoqish / o'chirish"),
@@ -21495,7 +21344,9 @@ def setup_bot_commands():
             BotCommand("fullstat",     "To'liq statistika"),
             BotCommand("activestat",   "Bugungi/haftalik faollar"),
             BotCommand("userinfo",     "Foydalanuvchi ma'lumoti: /userinfo <id>"),
-            BotCommand("addcoin",      "Tanga qo'shish: /addcoin <id> <soni>"),
+            BotCommand("tolovlar",     "Kutilayotgan to'lov cheklari"),
+            BotCommand("karta",        "To'lov kartasi: /karta 8600 ... | Ism"),
+            BotCommand("addcoin",      "Hisobga qo'shish: /addcoin <id> <so'm>"),
             BotCommand("topupconfirm", "To'lovni tasdiqlash: /topupconfirm <id> <soni>"),
             BotCommand("promolist",    "Faol promokodlar"),
             BotCommand("broadcast",    "Hammaga xabar yuborish"),
@@ -21522,10 +21373,10 @@ if __name__ == "__main__":
     log.info("✅ Modul 3: IMRAD Maqola (6-10 sahifa)")
     log.info("✅ Modul 4: Tezis (2-3 sahifa)")
     log.info("✅ DeepSeek: max_tokens=8000, timeout=180s, expo-retry")
-    log.info(f"✅ Freemium: {XUSH_BONUS} tanga welcome bonus")
-    log.info(f"✅ Referral: +{REFERRAL_BONUS} tanga/do'st")
+    log.info(f"✅ Freemium: {XUSH_BONUS} so'm welcome bonus")
+    log.info(f"✅ Referral: +{REFERRAL_BONUS} so'm/do'st")
     log.info("✅ Kabinet: /kabinet yoki 👤 Kabinet tugmasi")
-    log.info("✅ To'lov: /topup yoki 💳 Tanga to'ldirish")
+    log.info("✅ To'lov: /topup yoki 💳 Hisobni to'ldirish")
     log.info("✅ Admin: /addcoin /removecoins /stat /send")
     log.info("✅ Queue: Semaphore(3) — bir vaqtda 3 ta so'rov")
     log.info("═" * 65)

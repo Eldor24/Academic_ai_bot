@@ -46,8 +46,9 @@ esc = lambda t: html.escape(str(t), quote=False)
 # ═══════════════════════════════════════════════════════════════════
 # NARXLAR VA TUGMALAR
 # ═══════════════════════════════════════════════════════════════════
-NARX = {"iz_mos": 3, "iz_adab": 3, "iz_moslik": 3, "iz_mavzu": 4, "iz_bib": 2, "iz_savol": 1,
-        "iz_reja_phd": 12, "iz_reja_dsc": 18}
+import narxlar as _N
+NARX = {k: _N.NARX[k] for k in ("iz_mos", "iz_adab", "iz_moslik", "iz_mavzu", "iz_bib", "iz_savol",
+                                  "iz_reja_phd", "iz_reja_dsc")}   # so'mda (narxlar.py)
 X.NARX.update(NARX)
 
 _BTN = {
@@ -79,10 +80,10 @@ _TX = {
                   "🌍 <b>Xalqaro bazalar</b> — OAK tan oladigan Scopus, WoS va boshqalar\n"
                   "📘 <b>Qo'llanmalar</b> — ilmiy daraja tartibi (2027), maqola yuborish, shubhali jurnallar\n\n"
                   "<b>Arzon xizmatlar:</b>\n"
-                  "🧭 Mos jurnal topish — {iz_mos} 🪙\n📚 Adabiyot va tadqiqotlar — {iz_adab} 🪙\n"
-                  "🎯 Mavzu va ixtisoslik mosligi — {iz_moslik} 🪙\n💡 Mavzu tanlash — {iz_mavzu} 🪙\n"
-                  "📑 Individual reja — PhD {iz_reja_phd} 🪙 / DSc {iz_reja_dsc} 🪙\n"
-                  "📝 Bibliografiya — {iz_bib} 🪙\n🧑‍🏫 Ilmiy maslahatchi — {iz_savol} 🪙 / savol\n\n"
+                  "🧭 Mos jurnal topish — {iz_mos} so'm\n📚 Adabiyot va tadqiqotlar — {iz_adab} so'm\n"
+                  "🎯 Mavzu va ixtisoslik mosligi — {iz_moslik} so'm\n💡 Mavzu tanlash — {iz_mavzu} so'm\n"
+                  "📑 Individual reja — PhD {iz_reja_phd} so'm / DSc {iz_reja_dsc} so'm\n"
+                  "📝 Bibliografiya — {iz_bib} so'm\n🧑‍🏫 Ilmiy maslahatchi — {iz_savol} so'm / savol\n\n"
                   "👇 Kerakli bo'limni tanlang"),
         "oak_bosh": ("📰 <b>OAK: dissertatsiyalar asosiy ilmiy natijalarini chop etish tavsiya etilgan ilmiy nashrlar ro'yxati</b>\n\n"
                      "🇺🇿 Milliy: <b>{milliy}</b> · 🌐 MDH: <b>{mdh}</b> · 🌍 Xorijiy: <b>{xorijiy}</b> (faol)\n"
@@ -119,37 +120,37 @@ _TX = {
                      "Batafsil: «👨‍🔬 Ilmiy izlanuvchi» → «📰 OAK jurnallari»"),
         "qoll_sar": "📘 <b>Qo'llanmalar</b> — mavzuni tanlang:",
         # pullik xizmatlar
-        "mos_start": ("🧭 <b>Mos jurnal topish</b> — {narx} 🪙\n\n"
+        "mos_start": ("🧭 <b>Mos jurnal topish</b> — {narx} so'm\n\n"
                       "Maqolangizning <b>sarlavhasi va annotatsiyasini</b> yuboring (yoki Word/PDF fayl).\n\n"
                       "Natija:\n• OAK ro'yxatidan sizning fan tarmog'ingiz bo'yicha <b>faol</b> mos jurnallar\n"
                       "• Mavzuingizga o'xshash haqiqiy maqolalar chop etilgan xalqaro jurnallar (OpenAlex) — "
                       "Scopus/WoS'da tekshirish havolalari bilan"),
-        "adab_start": ("📚 <b>Adabiyot va yaqin tadqiqotlar</b> — {narx} 🪙\n\n"
+        "adab_start": ("📚 <b>Adabiyot va yaqin tadqiqotlar</b> — {narx} so'm\n\n"
                        "Dissertatsiya yoki maqola <b>mavzusini</b> yozing (kerak bo'lsa kalit so'zlar bilan).\n"
                        "<i>Masalan: Boshlang'ich sinf o'quvchilarida funksional savodxonlikni rivojlantirish</i>\n\n"
                        "Natija: <b>2019-yildan keyingi haqiqiy</b> maqolalar va dissertatsiyalar (OpenAlex — 250 mln+ ilmiy ish "
                        "bazasi): bir necha tilda yuzlab ish ko'rib chiqiladi va mavzuga mosligi bo'yicha saralanadi; "
                        "eng mos, eng ko'p iqtibos qilingan, rus va o'zbek tilidagi ishlar, dissertatsiyalar; DOI va ochiq PDF; "
                        "GOST va APA bo'yicha tayyor yozuvlar (Word)."),
-        "moslik_start": ("🎯 <b>Mavzu va ixtisoslik mosligi</b> — {narx} 🪙\n\n"
+        "moslik_start": ("🎯 <b>Mavzu va ixtisoslik mosligi</b> — {narx} so'm\n\n"
                          "2 qatorda yozing: <b>ixtisoslik shifri va nomi</b>, keyin <b>mavzu</b>:\n"
                          "<code>13.00.02 – Ta'lim va tarbiya nazariyasi va metodikasi (ona tili)\n"
                          "Boshlang'ich sinflarda o'qish savodxonligini rivojlantirish metodikasi</code>"),
-        "mavzu_start": ("💡 <b>Mavzu tanlash</b> — {narx} 🪙\n\n"
+        "mavzu_start": ("💡 <b>Mavzu tanlash</b> — {narx} so'm\n\n"
                         "Ixtisoslik (shifri bilan) va qiziqishlaringizni yozing. Mavjud mavzuingiz bo'lsa — uni ham.\n"
                         "<i>Masalan: 08.00.13 – Menejment. Qiziqish: kichik biznesda raqamli marketing, "
                         "Samarqand viloyati misolida</i>\n\nNatija: 7 ta mavzu varianti (PhD darajasiga mos) — "
                         "dolzarblik, kutilayotgan ilmiy yangilik, metodlar, ma'lumot manbalari va xavflar."),
-        "bib_start": ("📝 <b>Bibliografiyani rasmiylashtirish</b> — {narx} 🪙\n\nQaysi uslubda?"),
+        "bib_start": ("📝 <b>Bibliografiyani rasmiylashtirish</b> — {narx} so'm\n\nQaysi uslubda?"),
         "bib_send": ("📋 Adabiyotlar ro'yxatini yuboring (matn yoki Word fayl, 80 tagacha manba).\n"
                      "Bot mavjud ma'lumotni o'zgartirmaydi va yangi manba qo'shmaydi — faqat rasmiylashtiradi va "
                      "yetishmayotgan elementlarni (yil, nashriyot, betlar) ko'rsatadi."),
-        "savol_start": ("🧑‍🏫 <b>Ilmiy maslahatchi</b> — {narx} 🪙 / savol\n\n"
+        "savol_start": ("🧑‍🏫 <b>Ilmiy maslahatchi</b> — {narx} so'm / savol\n\n"
                         "Doktorantura, dissertatsiya, OAK talablari, jurnallar, maqola yozish bo'yicha savolingizni yozing.\n"
                         "Aniq javob uchun kerak bo'lsa, men qo'shimcha savollar beraman (bepul). Javob rasmiy manbalar "
                         "(Farmon, OAK qarorlari va oak.uz yangiliklari) bilan beriladi, suhbat «📜 Mening tarixim»da saqlanadi.\n"
                         "<i>Masalan: Mustaqil izlanuvchi bo'lib PhD himoya qilish uchun nechta maqola kerak?</i>"),
-        "yana_savol": "❓ Yana savol berish ({narx} 🪙)",
+        "yana_savol": "❓ Yana savol berish ({narx} so'm)",
         "reja_daraja": "📑 <b>Individual (yakka tartibdagi) ish rejasi</b>\n\nQaysi daraja uchun?",
         "reja_shakl": "🎓 Ta'lim shakli:",
         "shakl_td": "Tayanch doktorantura", "shakl_d": "Doktorantura", "shakl_mi": "Mustaqil izlanuvchi",
@@ -177,8 +178,8 @@ _TX = {
         "adab_cap": ("✅ <b>{n} ta haqiqiy ilmiy ish</b> ({y1}–{y2}) — {k} ta topilgan ish ichidan mavzuingizga yaqinligi "
                      "va manba ishonchliligi bo'yicha saralangan.\n⭐ Bevosita mos: {m3} · 🏛 OAK ro'yxati / PubMed: {r}\n"
                      "🔗 DOI bilan: {d} · 📖 ochiq PDF: {oa}\n\nIlovada GOST 7.1-2003 va APA 7 bo'yicha tayyor ro'yxat."),
-        "aniq_izoh": "Javobingizni yozing — aniqlashtiruvchi savollar uchun qo'shimcha tanga olinmaydi.",
-        "davom_savol": "❓ Shu mavzuda davom etish ({narx} 🪙)", "yangi_savol": "🆕 Yangi savol ({narx} 🪙)",
+        "aniq_izoh": "Javobingizni yozing — aniqlashtiruvchi savollar uchun qo'shimcha to'lov olinmaydi.",
+        "davom_savol": "❓ Shu mavzuda davom etish ({narx} so'm)", "yangi_savol": "🆕 Yangi savol ({narx} so'm)",
         "b_tarix": "📜 Mening tarixim", "manba": "Rasmiy manbalar",
         "tarix_bosh": "📜 Tarixingiz hozircha bo'sh. Ilmiy maslahatchi va boshqa xizmatlardan foydalanganingizda savol-javoblar shu yerda saqlanadi.",
         "tarix_sar": "📜 <b>Mening tarixim</b> — {n} ta yozuv (oxirgi 30 tasi saqlanadi). Ochish uchun tanlang:",
@@ -192,10 +193,10 @@ _TX = {
                   "<b>Бесплатно:</b>\n📰 <b>Журналы ВАК</b> — официальный перечень ({n} журналов, автообновление с oak.uz)\n"
                   "🌍 <b>Международные базы</b> — какие базы признаёт ВАК\n"
                   "📘 <b>Руководства</b> — порядок присуждения степеней (2027), подача статей, хищнические журналы\n\n"
-                  "<b>Недорогие услуги:</b>\n🧭 Подбор журнала — {iz_mos} 🪙\n📚 Литература — {iz_adab} 🪙\n"
-                  "🎯 Тема и специальность — {iz_moslik} 🪙\n💡 Выбор темы — {iz_mavzu} 🪙\n"
-                  "📑 Индивидуальный план — PhD {iz_reja_phd} 🪙 / DSc {iz_reja_dsc} 🪙\n"
-                  "📝 Библиография — {iz_bib} 🪙\n🧑‍🏫 Научный консультант — {iz_savol} 🪙 / вопрос\n\n👇 Выберите раздел"),
+                  "<b>Недорогие услуги:</b>\n🧭 Подбор журнала — {iz_mos} сум\n📚 Литература — {iz_adab} сум\n"
+                  "🎯 Тема и специальность — {iz_moslik} сум\n💡 Выбор темы — {iz_mavzu} сум\n"
+                  "📑 Индивидуальный план — PhD {iz_reja_phd} сум / DSc {iz_reja_dsc} сум\n"
+                  "📝 Библиография — {iz_bib} сум\n🧑‍🏫 Научный консультант — {iz_savol} сум / вопрос\n\n👇 Выберите раздел"),
         "oak_bosh": ("📰 <b>ВАК: перечень научных изданий для публикации основных результатов диссертаций</b>\n\n"
                      "🇺🇿 Национальные: <b>{milliy}</b> · 🌐 СНГ: <b>{mdh}</b> · 🌍 Зарубежные: <b>{xorijiy}</b> (активные)\n"
                      "❌ Исключено: {chiq}\n\n🔄 Источник: oak.uz. Проверено ботом: {sana}\n\nЧто сделать?"),
@@ -221,19 +222,19 @@ _TX = {
         "word_cap": "📥 Активные журналы ВАК: <b>{fan}</b> ({kod}) — {n}\n🔄 {sana}",
         "ozgarish": "📰 <b>Перечень журналов ВАК обновлён!</b>\n\n{matn}\n\nПодробнее: «👨‍🔬 Научному соискателю» → «📰 Журналы ВАК»",
         "qoll_sar": "📘 <b>Руководства</b> — выберите тему:",
-        "mos_start": ("🧭 <b>Подбор журнала</b> — {narx} 🪙\n\nОтправьте <b>название и аннотацию</b> статьи (или файл Word/PDF).\n\n"
+        "mos_start": ("🧭 <b>Подбор журнала</b> — {narx} сум\n\nОтправьте <b>название и аннотацию</b> статьи (или файл Word/PDF).\n\n"
                       "Результат: активные журналы ВАК по вашей отрасли + зарубежные журналы, где публикуются похожие "
                       "статьи (OpenAlex), со ссылками для проверки в Scopus/WoS."),
-        "adab_start": ("📚 <b>Литература и близкие исследования</b> — {narx} 🪙\n\nНапишите <b>тему</b> диссертации или статьи.\n\n"
+        "adab_start": ("📚 <b>Литература и близкие исследования</b> — {narx} сум\n\nНапишите <b>тему</b> диссертации или статьи.\n\n"
                        "Результат: <b>реальные</b> работы с 2019 г. (OpenAlex), отобранные по соответствию теме; DOI и открытые PDF, ГОСТ и APA (Word)."),
-        "moslik_start": ("🎯 <b>Тема и специальность</b> — {narx} 🪙\n\nВ 2 строки: <b>шифр и название специальности</b>, затем <b>тема</b>:\n"
+        "moslik_start": ("🎯 <b>Тема и специальность</b> — {narx} сум\n\nВ 2 строки: <b>шифр и название специальности</b>, затем <b>тема</b>:\n"
                          "<code>13.00.02 – Теория и методика обучения и воспитания\nТема...</code>"),
-        "mavzu_start": ("💡 <b>Выбор темы</b> — {narx} 🪙\n\nНапишите специальность (с шифром) и интересы, при наличии — текущую тему.\n\n"
+        "mavzu_start": ("💡 <b>Выбор темы</b> — {narx} сум\n\nНапишите специальность (с шифром) и интересы, при наличии — текущую тему.\n\n"
                         "Результат: 7 вариантов темы — актуальность, новизна, методы, источники данных, риски."),
-        "bib_start": "📝 <b>Оформление библиографии</b> — {narx} 🪙\n\nВ каком стиле?",
+        "bib_start": "📝 <b>Оформление библиографии</b> — {narx} сум\n\nВ каком стиле?",
         "bib_send": "📋 Отправьте список литературы (текст или Word, до 80 источников). Бот только оформляет и отмечает недостающие элементы, ничего не добавляя.",
-        "savol_start": "🧑‍🏫 <b>Научный консультант</b> — {narx} 🪙 / вопрос\n\nЗадайте вопрос о докторантуре, диссертации, требованиях ВАК, журналах. При необходимости я задам уточняющие вопросы (бесплатно); ответ — со ссылками на официальные источники, история сохраняется в «📜 Моя история».",
-        "yana_savol": "❓ Ещё вопрос ({narx} 🪙)",
+        "savol_start": "🧑‍🏫 <b>Научный консультант</b> — {narx} сум / вопрос\n\nЗадайте вопрос о докторантуре, диссертации, требованиях ВАК, журналах. При необходимости я задам уточняющие вопросы (бесплатно); ответ — со ссылками на официальные источники, история сохраняется в «📜 Моя история».",
+        "yana_savol": "❓ Ещё вопрос ({narx} сум)",
         "reja_daraja": "📑 <b>Индивидуальный план</b>\n\nДля какой степени?", "reja_shakl": "🎓 Форма обучения:",
         "shakl_td": "Базовая докторантура", "shakl_d": "Докторантура", "shakl_mi": "Самостоятельный соискатель",
         "reja_muassasa": "🏛 Название <b>организации</b> (вуз или НИИ):",
@@ -255,8 +256,8 @@ _TX = {
         "adab_cap": ("✅ <b>{n} реальных научных работ</b> ({y1}–{y2}) — отобраны из {k} найденных по близости к теме и "
                      "надёжности источника.\n⭐ Прямо по теме: {m3} · 🏛 перечень ВАК / PubMed: {r}\n🔗 С DOI: {d} · 📖 открытый PDF: {oa}\n\n"
                      "В приложении — готовый список по ГОСТ 7.1-2003 и APA 7."),
-        "aniq_izoh": "Напишите ответ — за уточняющие вопросы монеты не списываются.",
-        "davom_savol": "❓ Продолжить по теме ({narx} 🪙)", "yangi_savol": "🆕 Новый вопрос ({narx} 🪙)",
+        "aniq_izoh": "Напишите ответ — за уточняющие вопросы оплата не списывается.",
+        "davom_savol": "❓ Продолжить по теме ({narx} сум)", "yangi_savol": "🆕 Новый вопрос ({narx} сум)",
         "b_tarix": "📜 Моя история", "manba": "Официальные источники",
         "tarix_bosh": "📜 История пока пуста. Здесь сохраняются вопросы и ответы консультанта и результаты других услуг.",
         "tarix_sar": "📜 <b>Моя история</b> — {n} записей (хранятся последние 30). Выберите:",
@@ -269,10 +270,10 @@ _TX = {
                   "<b>Free:</b>\n📰 <b>HAC journals</b> — the official list ({n} journals, auto-updated from oak.uz)\n"
                   "🌍 <b>Intl. databases</b> — which databases the HAC recognises\n"
                   "📘 <b>Guides</b> — degree rules (2027), submitting papers, predatory journals\n\n"
-                  "<b>Low-cost services:</b>\n🧭 Journal finder — {iz_mos} 🪙\n📚 Literature search — {iz_adab} 🪙\n"
-                  "🎯 Topic vs specialty — {iz_moslik} 🪙\n💡 Topic ideas — {iz_mavzu} 🪙\n"
-                  "📑 Individual plan — PhD {iz_reja_phd} 🪙 / DSc {iz_reja_dsc} 🪙\n"
-                  "📝 Bibliography — {iz_bib} 🪙\n🧑‍🏫 Research advisor — {iz_savol} 🪙 / question\n\n👇 Choose a section"),
+                  "<b>Low-cost services:</b>\n🧭 Journal finder — {iz_mos} UZS\n📚 Literature search — {iz_adab} UZS\n"
+                  "🎯 Topic vs specialty — {iz_moslik} UZS\n💡 Topic ideas — {iz_mavzu} UZS\n"
+                  "📑 Individual plan — PhD {iz_reja_phd} UZS / DSc {iz_reja_dsc} UZS\n"
+                  "📝 Bibliography — {iz_bib} UZS\n🧑‍🏫 Research advisor — {iz_savol} UZS / question\n\n👇 Choose a section"),
         "oak_bosh": ("📰 <b>HAC (OAK) list of journals recommended for publishing the main results of dissertations</b>\n\n"
                      "🇺🇿 National: <b>{milliy}</b> · 🌐 CIS: <b>{mdh}</b> · 🌍 Foreign: <b>{xorijiy}</b> (active)\n"
                      "❌ Removed: {chiq}\n\n🔄 Source: oak.uz. Checked by the bot: {sana}\n\nWhat would you like to do?"),
@@ -297,19 +298,19 @@ _TX = {
         "word_cap": "📥 Active HAC journals: <b>{fan}</b> ({kod}) — {n}\n🔄 {sana}",
         "ozgarish": "📰 <b>The HAC journal list has been updated!</b>\n\n{matn}\n\nDetails: «👨‍🔬 Researchers» → «📰 HAC journals»",
         "qoll_sar": "📘 <b>Guides</b> — choose a topic:",
-        "mos_start": ("🧭 <b>Journal finder</b> — {narx} 🪙\n\nSend your paper's <b>title and abstract</b> (or a Word/PDF file).\n\n"
+        "mos_start": ("🧭 <b>Journal finder</b> — {narx} UZS\n\nSend your paper's <b>title and abstract</b> (or a Word/PDF file).\n\n"
                       "Result: active HAC journals for your field + international journals that publish similar papers "
                       "(OpenAlex), with Scopus/WoS verification links."),
-        "adab_start": ("📚 <b>Literature search</b> — {narx} 🪙\n\nType your dissertation or paper <b>topic</b>.\n\n"
+        "adab_start": ("📚 <b>Literature search</b> — {narx} UZS\n\nType your dissertation or paper <b>topic</b>.\n\n"
                        "Result: <b>real</b> works published since 2019 (OpenAlex), screened for relevance; DOIs, open PDFs, GOST and APA (Word)."),
-        "moslik_start": ("🎯 <b>Topic vs specialty</b> — {narx} 🪙\n\nTwo lines: the <b>specialty code and name</b>, then the <b>topic</b>:\n"
+        "moslik_start": ("🎯 <b>Topic vs specialty</b> — {narx} UZS\n\nTwo lines: the <b>specialty code and name</b>, then the <b>topic</b>:\n"
                          "<code>13.00.02 – Theory and methods of teaching and upbringing\nTopic...</code>"),
-        "mavzu_start": ("💡 <b>Topic ideas</b> — {narx} 🪙\n\nWrite your specialty (with code) and interests, plus your current topic if you have one.\n\n"
+        "mavzu_start": ("💡 <b>Topic ideas</b> — {narx} UZS\n\nWrite your specialty (with code) and interests, plus your current topic if you have one.\n\n"
                         "Result: 7 topic options — relevance, novelty, methods, data sources, risks."),
-        "bib_start": "📝 <b>Bibliography formatting</b> — {narx} 🪙\n\nWhich style?",
+        "bib_start": "📝 <b>Bibliography formatting</b> — {narx} UZS\n\nWhich style?",
         "bib_send": "📋 Send your reference list (text or Word, up to 80 items). The bot only formats and flags missing elements — it adds nothing.",
-        "savol_start": "🧑‍🏫 <b>Research advisor</b> — {narx} 🪙 / question\n\nAsk about doctoral studies, dissertations, HAC rules, journals. I may ask clarifying questions (free); answers cite official sources, and the conversation is saved in «📜 My history».",
-        "yana_savol": "❓ Ask another ({narx} 🪙)",
+        "savol_start": "🧑‍🏫 <b>Research advisor</b> — {narx} UZS / question\n\nAsk about doctoral studies, dissertations, HAC rules, journals. I may ask clarifying questions (free); answers cite official sources, and the conversation is saved in «📜 My history».",
+        "yana_savol": "❓ Ask another ({narx} UZS)",
         "reja_daraja": "📑 <b>Individual plan</b>\n\nFor which degree?", "reja_shakl": "🎓 Form of study:",
         "shakl_td": "Basic doctorate", "shakl_d": "Doctorate", "shakl_mi": "Independent researcher",
         "reja_muassasa": "🏛 <b>Institution</b> name (university or research institute):",
@@ -332,7 +333,7 @@ _TX = {
                      "source reliability.\n⭐ Directly relevant: {m3} · 🏛 HAC list / PubMed: {r}\n🔗 With DOI: {d} · 📖 open PDF: {oa}\n\n"
                      "The appendix has ready GOST 7.1-2003 and APA 7 lists."),
         "aniq_izoh": "Type your answer — clarifying questions are free.",
-        "davom_savol": "❓ Follow up on this ({narx} 🪙)", "yangi_savol": "🆕 New question ({narx} 🪙)",
+        "davom_savol": "❓ Follow up on this ({narx} UZS)", "yangi_savol": "🆕 New question ({narx} UZS)",
         "b_tarix": "📜 My history", "manba": "Official sources",
         "tarix_bosh": "📜 Your history is empty. Advisor Q&A and results of other services are saved here.",
         "tarix_sar": "📜 <b>My history</b> — {n} entries (last 30 kept). Choose one:",
@@ -1912,7 +1913,7 @@ def reja_boshlash(msg):
     cid = msg.chat.id
     X._new_session(cid, "iz_reja", "iz_reja_daraja")
     _send(cid, _tt(cid, "reja_daraja"),
-          reply_markup=_ikb([(f"PhD — {NARX['iz_reja_phd']} 🪙", "izr_phd"), (f"DSc — {NARX['iz_reja_dsc']} 🪙", "izr_dsc")]))
+          reply_markup=_ikb([(f"PhD — {NARX['iz_reja_phd']} so'm", "izr_phd"), (f"DSc — {NARX['iz_reja_dsc']} so'm", "izr_dsc")]))
 
 
 def _reja_cb(call):

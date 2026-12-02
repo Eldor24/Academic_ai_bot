@@ -47,7 +47,8 @@ import xizmatlar_yangi as X
 log = logging.getLogger(__name__)
 esc = lambda t: html.escape(str(t), quote=False)
 
-NARX = {"rg_kart": 3, "rg_kart_k": 5, "rg_jadval": 2}
+import narxlar as _N
+NARX = {k: _N.NARX[k] for k in ("rg_kart", "rg_kart_k", "rg_jadval")}   # so'mda
 X.NARX.update(NARX)
 KATTA_CHEGARA = 24          # shundan ko'p savol — «rg_kart_k» narxi
 MAX_SAVOL = 72
@@ -80,7 +81,7 @@ _TX = {
                     "2️⃣ Shu taqdimot mazmunidan <b>savol-javob kartochkalari</b>: varaqda 4–12 ta, shakli va rangi — "
                     "tanlovingiz. Masalan, 6 ta × 4 varaq = <b>24 ta savol</b>.\n"
                     "3️⃣ Javob kartaning o'zida turadi — guruhdoshlaringizga savol berib, mavzuni mustahkamlaysiz.\n\n"
-                    "Narx: taqdimot — odatdagi narx; kartochkalar — {rg_kart} 🪙 (24 tagacha), {rg_kart_k} 🪙 (25–72 ta).\n\n"
+                    "Narx: taqdimot — odatdagi narx; kartochkalar — {rg_kart} so'm (24 tagacha), {rg_kart_k} so'm (25–72 ta).\n\n"
                     "Qaysi taqdimotdan?"),
         "k_oxirgi": "📊 Oxirgi taqdimotim: «{m}»", "k_yangi": "➕ Yangi taqdimot yaratish",
         "k_fayl": "📎 O'z .pptx faylimni yuboraman", "b_menu": "⬅️ Rag'batlantirish menyusi",
@@ -106,7 +107,7 @@ _TX = {
         "j_past": "kartada (pastda, buklanadi)", "j_orqa": "orqa tomonda (2 tomonlama chop)", "j_kalit": "faqat o'qituvchi kalitida",
         "jb_past": "⬇️ Kartada", "jb_orqa": "🔁 Orqada", "jb_kalit": "🔑 Kalitda",
         "q_oson": "oson", "q_aralash": "aralash", "q_qiyin": "qiyin",
-        "b_tayyor": "✅ Tayyorlash — {jami} ta savol · {narx} 🪙", "b_chiz": "🎨 Chizish (bepul)",
+        "b_tayyor": "✅ Tayyorlash — {jami} ta savol · {narx} so'm", "b_chiz": "🎨 Chizish (bepul)",
         "wait": "🎴 Taqdimot mazmuni tahlil qilinmoqda va savollar tuzilmoqda…\n⏳ 1–3 daqiqa",
         "prog_tek": "🔎 Har bir savol-javob slaydlar bilan solishtirib tekshirilmoqda…",
         "prog_chiz": "🎨 Kartochkalar chizilmoqda…",
@@ -122,7 +123,7 @@ _TX = {
         "p_intro": ("👥 <b>Mavzularni taqsimlash — o'quvchilar dars o'tadi</b>\n\n"
                     "O'quvchilarni guruhlarga (1–4 kishi) bo'lib, har guruhga mavzu va sana belgilanadi; guruh ichida "
                     "rollar (ma'ruzachi, moderator — savol kartochkalari bilan, amaliyotchi, vaqt va xulosa), "
-                    "talaba darsi tuzilmasi, o'qituvchi rubrikasi va o'zaro baholash varag'i — Word, {rg_jadval} 🪙.\n\n"
+                    "talaba darsi tuzilmasi, o'qituvchi rubrikasi va o'zaro baholash varag'i — Word, {rg_jadval} so'm.\n\n"
                     "1/2. <b>O'quvchilar ro'yxatini yuboring</b> — har qatorda bitta ism (2–{m} ta)."),
         "p_mavzu": "2/2. <b>Mavzular ro'yxatini yuboring</b> — har qatorda bitta mavzu (1–{m} ta).",
         "p_kam": "⚠️ Kamida 2 ta ism kerak (eng ko'pi {m}). Har qatorda bitta ism.",
@@ -136,7 +137,7 @@ _TX = {
         "i_1": "har dars kuni", "i_2": "kun ora", "i_7": "haftada 1", "i_0": "sanasiz",
         "b_sana": "📅 Boshlanish sanasini o'zgartirish", "p_sana": "📅 Boshlanish sanasini yozing: <b>KK.OO.YYYY</b> (masalan 02.12.2026)",
         "p_sana_xato": "⚠️ Sana formati: KK.OO.YYYY (masalan 02.12.2026).", "sanasiz": "—",
-        "b_ptayyor": "✅ Tayyorlash · {narx} 🪙", "p_wait": "👥 Jadval, rollar va baholash varaqlari tayyorlanmoqda…",
+        "b_ptayyor": "✅ Tayyorlash · {narx} so'm", "p_wait": "👥 Jadval, rollar va baholash varaqlari tayyorlanmoqda…",
         "p_done": "👥 <b>Taqsimot tayyor!</b>\n{G} ta guruh • {L} ta chiqish • {t} ta mavzu\n\nWord faylda: jadval, rollar, talaba darsi tuzilmasi, rubrika va o'zaro baholash varag'i.",
     },
     "ru": {
@@ -146,7 +147,7 @@ _TX = {
                     "2️⃣ По содержанию презентации — <b>карточки «вопрос–ответ»</b>: 4–12 на листе, форма и цвет — "
                     "на ваш выбор. Например, 6 × 4 листа = <b>24 вопроса</b>.\n"
                     "3️⃣ Ответ — на самой карточке: задавайте вопросы одногруппникам и закрепляйте тему.\n\n"
-                    "Цена: презентация — обычная цена; карточки — {rg_kart} 🪙 (до 24), {rg_kart_k} 🪙 (25–72).\n\n"
+                    "Цена: презентация — обычная цена; карточки — {rg_kart} сум (до 24), {rg_kart_k} сум (25–72).\n\n"
                     "По какой презентации?"),
         "k_oxirgi": "📊 Моя последняя: «{m}»", "k_yangi": "➕ Создать новую презентацию",
         "k_fayl": "📎 Отправлю свой файл .pptx", "b_menu": "⬅️ Меню «Поощрение»",
@@ -171,7 +172,7 @@ _TX = {
         "j_past": "на карточке (внизу, загибается)", "j_orqa": "на обороте (двусторонняя печать)", "j_kalit": "только в ключе учителя",
         "jb_past": "⬇️ На карточке", "jb_orqa": "🔁 На обороте", "jb_kalit": "🔑 В ключе",
         "q_oson": "лёгкая", "q_aralash": "смешанная", "q_qiyin": "сложная",
-        "b_tayyor": "✅ Создать — {jami} вопросов · {narx} 🪙", "b_chiz": "🎨 Нарисовать (бесплатно)",
+        "b_tayyor": "✅ Создать — {jami} вопросов · {narx} сум", "b_chiz": "🎨 Нарисовать (бесплатно)",
         "wait": "🎴 Анализируется содержание презентации, составляются вопросы…\n⏳ 1–3 минуты",
         "prog_tek": "🔎 Каждый вопрос и ответ сверяется со слайдами…",
         "prog_chiz": "🎨 Рисуются карточки…",
@@ -187,7 +188,7 @@ _TX = {
         "p_intro": ("👥 <b>Распределение тем — ученики ведут урок</b>\n\n"
                     "Ученики делятся на группы (1–4 человека), каждой группе — тема и дата; роли в группе "
                     "(докладчик, модератор — с карточками вопросов, практик, время и вывод), структура урока, "
-                    "рубрика учителя и лист взаимооценки — Word, {rg_jadval} 🪙.\n\n"
+                    "рубрика учителя и лист взаимооценки — Word, {rg_jadval} сум.\n\n"
                     "1/2. <b>Отправьте список учеников</b> — по одному имени в строке (2–{m})."),
         "p_mavzu": "2/2. <b>Отправьте список тем</b> — по одной теме в строке (1–{m}).",
         "p_kam": "⚠️ Нужно минимум 2 имени (максимум {m}). По одному в строке.",
@@ -201,7 +202,7 @@ _TX = {
         "i_1": "каждый учебный день", "i_2": "через день", "i_7": "раз в неделю", "i_0": "без дат",
         "b_sana": "📅 Изменить дату начала", "p_sana": "📅 Напишите дату начала: <b>ДД.ММ.ГГГГ</b> (например 02.12.2026)",
         "p_sana_xato": "⚠️ Формат даты: ДД.ММ.ГГГГ (например 02.12.2026).", "sanasiz": "—",
-        "b_ptayyor": "✅ Создать · {narx} 🪙", "p_wait": "👥 Готовятся расписание, роли и листы оценки…",
+        "b_ptayyor": "✅ Создать · {narx} сум", "p_wait": "👥 Готовятся расписание, роли и листы оценки…",
         "p_done": "👥 <b>Распределение готово!</b>\nГрупп: {G} • выступлений: {L} • тем: {t}\n\nВ файле Word: расписание, роли, структура урока, рубрика и лист взаимооценки.",
     },
     "en": {
@@ -211,7 +212,7 @@ _TX = {
                     "2️⃣ From its content — <b>question-and-answer cards</b>: 4–12 per sheet, shape and colour of your "
                     "choice. E.g. 6 × 4 sheets = <b>24 questions</b>.\n"
                     "3️⃣ The answer is on the card — quiz your classmates and consolidate the topic.\n\n"
-                    "Price: presentation — usual price; cards — {rg_kart} 🪙 (up to 24), {rg_kart_k} 🪙 (25–72).\n\n"
+                    "Price: presentation — usual price; cards — {rg_kart} UZS (up to 24), {rg_kart_k} UZS (25–72).\n\n"
                     "Which presentation?"),
         "k_oxirgi": "📊 My latest: «{m}»", "k_yangi": "➕ Create a new presentation",
         "k_fayl": "📎 I'll send my own .pptx", "b_menu": "⬅️ Awards menu",
@@ -236,7 +237,7 @@ _TX = {
         "j_past": "on the card (bottom, fold back)", "j_orqa": "on the back (double-sided print)", "j_kalit": "teacher key only",
         "jb_past": "⬇️ On card", "jb_orqa": "🔁 On back", "jb_kalit": "🔑 In key",
         "q_oson": "easy", "q_aralash": "mixed", "q_qiyin": "hard",
-        "b_tayyor": "✅ Create — {jami} questions · {narx} 🪙", "b_chiz": "🎨 Draw (free)",
+        "b_tayyor": "✅ Create — {jami} questions · {narx} UZS", "b_chiz": "🎨 Draw (free)",
         "wait": "🎴 Analysing the presentation and writing questions…\n⏳ 1–3 minutes",
         "prog_tek": "🔎 Checking every question and answer against the slides…",
         "prog_chiz": "🎨 Drawing the cards…",
@@ -252,7 +253,7 @@ _TX = {
         "p_intro": ("👥 <b>Assign topics — students teach</b>\n\n"
                     "Students are split into groups (1–4 people); each group gets a topic and a date; roles inside "
                     "the group (presenter, moderator — with question cards, practice lead, time & summary), lesson "
-                    "structure, teacher rubric and a peer-assessment sheet — Word, {rg_jadval} 🪙.\n\n"
+                    "structure, teacher rubric and a peer-assessment sheet — Word, {rg_jadval} UZS.\n\n"
                     "1/2. <b>Send the list of students</b> — one name per line (2–{m})."),
         "p_mavzu": "2/2. <b>Send the list of topics</b> — one topic per line (1–{m}).",
         "p_kam": "⚠️ At least 2 names are needed (max {m}). One per line.",
@@ -266,7 +267,7 @@ _TX = {
         "i_1": "every school day", "i_2": "every other day", "i_7": "once a week", "i_0": "no dates",
         "b_sana": "📅 Change the start date", "p_sana": "📅 Write the start date: <b>DD.MM.YYYY</b> (e.g. 02.12.2026)",
         "p_sana_xato": "⚠️ Date format: DD.MM.YYYY (e.g. 02.12.2026).", "sanasiz": "—",
-        "b_ptayyor": "✅ Create · {narx} 🪙", "p_wait": "👥 Preparing the schedule, roles and assessment sheets…",
+        "b_ptayyor": "✅ Create · {narx} UZS", "p_wait": "👥 Preparing the schedule, roles and assessment sheets…",
         "p_done": "👥 <b>Assignment ready!</b>\n{G} groups • {L} talks • {t} topics\n\nThe Word file has the schedule, roles, lesson structure, rubric and peer-assessment sheet.",
     },
 }

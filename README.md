@@ -1,11 +1,13 @@
 # 🎓 Academic AI Bot
 
-Talabalar uchun Telegram bot: taqdimot, kurs ishi, maqola, mustaqil ish, konspekt, imtihonga tayyorlov va boshqa
-o'quv hujjatlarini sun'iy intellekt yordamida bir necha daqiqada tayyorlab beradi.
+Talabalar, o'qituvchilar va tadqiqotchilar uchun Telegram bot: taqdimot, kurs ishi, BMI, maqola, test, konspekt,
+faxriy yorliq va boshqa o'quv hujjatlarini sun'iy intellekt yordamida bir necha daqiqada tayyorlab beradi.
 
+- **Bot:** [@TheAcademicAIBot](https://t.me/TheAcademicAIBot) · **Kanal:** [@TheAcademicAi](https://t.me/TheAcademicAi)
 - **Tillar:** o'zbekcha, ruscha, inglizcha
 - **AI:** DeepSeek (matn yaratish) va Google Gemini (rasm, PDF o'qish, masala yechish)
-- **Natija:** tahrirlanadigan Word (.docx) va PowerPoint (.pptx) fayllar
+- **Natija:** tahrirlanadigan Word (.docx), PowerPoint (.pptx) va chop etishga tayyor PDF fayllar
+- **To'lov:** oddiy **o'zbek so'mida**, karta orqali (chek skrinshoti → admin tasdiqlaydi)
 
 ![Taqdimot shablonlari](assets/themes/_hammasi.jpg)
 
@@ -13,102 +15,196 @@ o'quv hujjatlarini sun'iy intellekt yordamida bir necha daqiqada tayyorlab berad
 
 ## 📋 Mundarija
 
-- [Xizmatlar](#-xizmatlar)
+- [Foydalanuvchi uchun qanday ishlaydi](#-foydalanuvchi-uchun-qanday-ishlaydi)
+- [Xizmatlar va narxlar](#-xizmatlar-va-narxlar)
+- [AI yordamchi](#-ai-yordamchi)
+- [To'lov tizimi (so'mda)](#-tolov-tizimi-somda)
 - [Taqdimot shablonlari](#-taqdimot-shablonlari)
+- [Kurs ishi: snoskalar va adabiyotlar](#-kurs-ishi-snoskalar-va-adabiyotlar)
 - [Loyiha tuzilishi](#-loyiha-tuzilishi)
 - [O'rnatish va ishga tushirish](#-ornatish-va-ishga-tushirish)
 - [Sozlamalar (.env)](#%EF%B8%8F-sozlamalar-env)
-- [Tanga tizimi](#-tanga-tizimi)
 - [Admin buyruqlari](#-admin-buyruqlari)
+- [Faoliyat kanali](#-faoliyat-kanali)
 - [Xavfsizlik](#-xavfsizlik)
-- [Serverga joylash](#-serverga-joylash)
+- [Serverga joylash va yangilash](#-serverga-joylash-va-yangilash)
 
 ---
 
-## ✨ Xizmatlar
+## 👋 Foydalanuvchi uchun qanday ishlaydi
 
-Narxlar tangada (🪙). Admin uchun barcha xizmatlar bepul.
+1. `/start` → tilni tanlash → yangi foydalanuvchiga **4 500 so'm** sovg'a (bitta taqdimotga yetadi).
+2. Asosiy menyuning birinchi qatorida:
+   - **📋 Xizmatlar va narxlar** — 5 bo'lim, har bir xizmat nima berishi, kim uchunligi va narxi; «▶️» tugmasi bilan ochiladi;
+   - **💬 Savol berish** — nima kerakligini oddiy so'z bilan yozish mumkin, AI yordamchi mos xizmatni topib beradi.
+3. Xizmat tanlanadi → bot savollar beradi → tayyor fayl keladi. Narx ish boshlanganda balansdan yechiladi,
+   texnik xato bo'lsa avtomatik qaytariladi.
+4. Pul yetmasa, bot yetmayotgan summani aytadi va **«💳 N so'm to'ldirish»** tugmasini chiqaradi.
+5. Tayyor hujjatning biror qismini **«✏️ Hujjatni tahrirlash»** tugmasi bilan o'zgartirish mumkin.
+6. Boshqa savol bo'lsa — **«👨‍💼 Adminga yozish»** (yoki `/murojaat`): xabar adminga boradi, javobi shu chatga keladi.
 
-### Hujjatlar
+---
 
-| Xizmat | Narx | Natija |
+## ✨ Xizmatlar va narxlar
+
+Narxlar **so'mda**, yagona manba — [`narxlar.py`](narxlar.py) (narxni faqat shu faylda o'zgartiring).
+Admin uchun barcha xizmatlar bepul.
+
+### 📚 Asosiy hujjatlar
+
+| Xizmat | Narx (so'm) | Natija |
 |---|---|---|
-| 📊 Taqdimot | 5 | 15 ta shablondan biri bilan PowerPoint taqdimot: diagrammalar, jadvallar, bosqichlar |
-| 📄 Kurs ishi (standart) | 12 | 25–30 bet: kirish, 2 bob (6 paragraf), xulosa va takliflar, 15–20 adabiyot |
-| 📚 Kurs ishi (kengaytirilgan) | 25 | 65–70 bet: kirish, 3 bob (9 paragraf), ko'proq jadval va grafiklar, 25–35 adabiyot |
-| 🎓 BMI (bitiruv malakaviy ishi) | 35 | 65–75 bet: BMI tituli, annotatsiya 3 tilda, ilmiy yangilik, 3 bob, xulosa va tavsiyalar, 45–55 adabiyot, ilovalar |
-| 🛡 Himoyaga tayyorlov | 8 | Himoya taqdimoti (9–10 slayd) + 7–9 daqiqalik nutq + 15 ta komissiya savoli va javoblari |
-| 📋 Amaliyot hisoboti | 8 | Titul, amaliyot kundaligi (har ish kuni), hisobot, tavsifnoma loyihasi |
-| 👨‍🔬 Ilmiy izlanuvchi bo'limi | 0–18 | OAK jurnallari ro'yxati (bepul, avtomatik yangilanadi), xalqaro bazalar, qo'llanmalar; mos jurnal, haqiqiy adabiyotlar (OpenAlex), mavzu tahlili, individual reja, bibliografiya, ilmiy maslahatchi |
-| 🗂 Mustaqil ish | 6 | Titul, reja, 3 bob, xulosa va **GOST / APA / MLA** formatidagi adabiyotlar ro'yxati |
-| 📑 Referat | 5 | 8–12 betlik referat |
-| 📰 Maqola | 8 | IMRAD formatidagi ilmiy maqola |
-| 📋 Tezis | 5 | Konferensiya tezisi |
+| 📊 Taqdimot | 4 500 | 15 ta dizayn shablonidan biri: diagramma, jadval, sxema, sikl, piramida, ilmiy-akademik matn; o'z shabloningizni ham yuklash mumkin |
+| 📄 Kurs ishi (standart) | 10 500 | 25–30 bet: titul, mundarija, kirish, 2 bob, xulosa; bet va yil ko'rsatilgan snoskalar, GOST adabiyotlar |
+| 📚 Kurs ishi (kengaytirilgan) | 22 000 | 65–70 bet: 3 bob, ko'proq jadval va grafiklar |
+| 🎓 BMI (bitiruv malakaviy ishi) | 31 000 | 65–75 bet: BMI tituli, 3 tilda annotatsiya, ilmiy yangilik, 3 bob, 45–55 adabiyot, ilovalar |
+| 🛡 Himoyaga tayyorlov | 7 000 | Himoya taqdimoti (9–10 slayd) + 7–9 daqiqalik nutq + komissiyaning 15 ta savoli va javoblari |
+| 📋 Amaliyot hisoboti | 7 000 | Titul, amaliyot kundaligi (har ish kuni), hisobot, tavsifnoma loyihasi |
+| 🗂 Mustaqil ish | 5 500 | Titul, reja, 3 bob, xulosa, GOST / APA / MLA adabiyotlar |
+| 📑 Referat | 4 500 | 8–12 betlik referat |
+| 📰 Maqola (IMRAD) | 7 000 | Annotatsiya, kalit so'zlar, kirish, metodlar, natijalar, muhokama, xulosa |
+| 📋 Tezis | 4 500 | Konferensiya tezisi |
+| 🔬 Ilmiy muammo va gipoteza | 4 500 | Dolzarblik, obyekt va predmet, gipoteza, maqsad va vazifalar |
 
-### O'qish va imtihon
+### 🎓 O'qish va imtihon
 
-| Xizmat | Narx | Natija |
+| Xizmat | Narx (so'm) | Natija |
 |---|---|---|
-| 📚 Konspekt | 4 | Matn, Word, PDF yoki rasmdan konspekt: qisqa mazmun, asosiy g'oyalar, atamalar lug'ati, savollar |
-| 🎯 Imtihonga tayyorlov | 5 | Flash-kartalar, 10 ta test (Telegram ichida interaktiv quiz), ehtimoliy savollar, kunlik reja |
-| 🧮 Masala yechish | 3 | Rasm yoki matndagi masalani bosqichma-bosqich yechish: matematika, fizika, **kimyoviy reaksiyalar**, **biologik sxemalar** (qo'lda yozilgan yoki skaner) |
-| 🧪 Test savollari | 4 | Mavzu bo'yicha test savollari |
-| 🧠 Test markazi: materialdan test | 4 | PDF darslik, Word, rasm yoki matndan test: kerakli **betlar yoki bob** bo'yicha, 10/20/30 savol, daraja tanlash. **Namuna test** yuborilsa, savollar aynan o'sha formatda tuziladi (namuna Word bo'lsa — uning sahifa sozlamalari va kolontitullari bilan). Oq toza Word + Telegram ichida interaktiv test |
-| 🎯 Test markazi: tayyor test → quiz | 2 | Tayyor testni (Word, PDF, rasm, matn) Telegram quizga aylantiradi; guruhga forward qilsa talabalar ham yechadi |
-| 🎧 Ovozli matn | 2 | Matn, fayl yoki rasmni MP3 audioga aylantirish (o'zbek, rus, ingliz, qozoq, turk ovozlari). Konspekt va mustaqil ish ostida "Ovozli tinglash" tugmasi bor |
+| 📝 Test generatori | 3 500 / 5 500 | Kimga mo'ljallangani tanlanadi (1–4, 5–9, 10–11 sinf, abituriyent, talaba, mutaxassis), 10–50 savol, javoblar alohida tekshiriladi, 1/2/4 variant, o'quvchi varag'i + o'qituvchi kaliti (30 tagacha / 40–50 savol) |
+| 🧠 Materialdan test | 3 500 | PDF, Word, rasm yoki matndan test; Telegram quiz + Word + javoblar kaliti |
+| ✅ Tayyor test → quiz | 2 000 | Tayyor testni Telegram quizga aylantiradi |
+| 📚 Konspekt | 3 500 | Qisqa mazmun, asosiy g'oyalar, atamalar lug'ati, savollar |
+| 🎯 Imtihonga tayyorlov | 4 500 | Flash-kartalar, 10 ta test, ehtimoliy savollar, kunlik reja |
+| 🧮 Masala yechish | 2 500 | Rasmdagi masalani bosqichma-bosqich yechish (matematika, fizika, kimyo, biologiya) |
+| 🎧 Ovozli matn (MP3) | 2 000 | Matn, fayl yoki rasmni audioga aylantirish |
 
-### Matn bilan ishlash
+### ✍️ Matn bilan ishlash
 
-| Xizmat | Narx | Natija |
+| Xizmat | Narx (so'm) | Natija |
 |---|---|---|
-| 🌐 Tarjima | 3 | Matn yoki rasmdagi matnni tarjima qilish |
-| ✍️ Grammatika | 2 | Imlo va grammatik xatolarni tuzatish |
-| 🔄 Originallashtirish | 6 | Matnni qayta ifodalash |
-| 📝 Esse tekshirish | 5 | Esse bo'yicha baho va tavsiyalar (PDF hisobot) |
+| 🌍 Ilmiy tarjima | 2 500 | Matn, rasm yoki Word — atamalar saqlangan holda |
+| ✍️ Akademik tahrir | 2 000 | Imlo, grammatika va uslub xatolarini tuzatish |
+| 🔄 Uslubni o'zgartirish | 2 500 | Akademik, rasmiy yoki neytral uslubda qayta yozish |
+| ✨ Qayta ifodalash | 5 500 | Ma'noni saqlab qayta ifodalash; asl va yangi matn yonma-yon |
+| 📝 Esse tekshirish | 4 500 | Milliy sertifikat mezonlari (75 ball), PDF hisobot, AI Mentor — **birinchisi bepul** |
+| 🎤 Nutq matni | 3 500 | Seminar, himoya, tadbir uchun |
+| 📽 Taqdimot uchun nutq | 3 500 | PPTX fayldan har slayd uchun matn |
+| 💼 Resume / CV | 5 500 | Tayyor Word fayl |
 
-### Boshqa
+### 👨‍🔬 Ilmiy izlanuvchi
 
-| Xizmat | Narx | Natija |
+| Xizmat | Narx (so'm) |
+|---|---|
+| 📰 OAK jurnallari ro'yxati, xalqaro bazalar, qo'llanmalar | **bepul** |
+| 🧭 Maqolaga mos jurnal | 2 500 |
+| 📚 Mavzu bo'yicha haqiqiy adabiyotlar (OpenAlex, DOI) | 2 500 |
+| 🎯 Mavzu va ixtisoslik mosligi | 2 500 |
+| 💡 Dissertatsiya mavzusi (7 variant) | 3 500 |
+| 📑 Individual reja PhD / DSc | 10 500 / 16 000 |
+| 📝 Bibliografiya (GOST / APA) | 2 000 |
+| 🧑‍🏫 Ilmiy maslahatchi (1 savol) | 1 000 |
+
+### 🏅 O'qituvchi va sardorlar (Rag'batlantirish bo'limi)
+
+| Xizmat | Narx (so'm) | Natija |
 |---|---|---|
-| 🎤 Nutq | 4 | Ma'ruza/chiqish uchun nutq matni |
-| 🗣 Spiker nutqi | 4 | Taqdimot faylidan spiker matni |
-| 💼 CV | 6 | Rezyume (Word) |
-| 🔬 Gipoteza | 5 | Ilmiy muammo va gipoteza shakllantirish |
-| 🧑‍🏫 Sinf sardori | 4 | Yig'ilish bayonnomasi, tadbir ssenariysi, tarbiyaviy soat rejasi, e'lon/taklifnoma, faoliyat hisoboti |
+| 🏅 Faxriy yorliq, tashakkurnoma, maqtov yorlig'i, sertifikat, diplom | 2 000 (1 kishi) / 3 500 (2–60 kishi) / 1 000 (bo'sh shablon) | 8 xil dizayn, chop etishga tayyor PDF + rasm, AI yozgan matn, sana — tayyorlangan kun |
+| 🎓 Dars to'plami | 5 500 | Tarqatma, savollar, javob kaliti, baholash mezoni, dars rejasi |
+| 🏆 Natijalar bo'yicha taqdirlash | 4 500 | Ballarga mos yorliqlar, har biriga shaxsiy maqtov matni, qaydnoma |
+| 🎴 Taqdimot + savol kartochkalari | 2 500 (24 tagacha) / 4 500 (25–72) | Taqdimot mazmunidan chop etiladigan savol-javob kartalari: varaqda 4–12 ta, 5 xil shakl, 9 rang yoki kamalak, javob kartada / orqada / kalitda |
+| 👥 Mavzularni taqsimlash | 2 000 | O'quvchilar dars o'tadi: guruhlar, sanalar, rollar, rubrika, o'zaro baholash (Word) |
+| 🧑‍🏫 Sinf sardori hujjatlari | 3 500 | Bayonnoma, ssenariy, tarbiyaviy soat rejasi, e'lon, hisobot |
 
-Tayyor hujjatni bot ichida **tahrirlash** ham mumkin ("✏️ Hujjatni tahrirlash" tugmasi).
+### 🎁 Bonuslar
+
+- Yangi foydalanuvchiga — **4 500 so'm**.
+- Har bir taklif qilingan do'st uchun — **9 000 so'm** (Kabinetdagi «📤 Do'stlarga ulashish»).
+- Har dushanba balansi 4 500 so'mdan kam bo'lganlarga shu miqdorgacha to'ldiriladi.
+- Promokodlar: `/promo KOD`.
+
+---
+
+## 🤖 AI yordamchi
+
+Foydalanuvchi menyudan tashqari biror narsa yozsa (masalan, «ertaga seminarim bor, slayd kerak», «5-sinf uchun test»,
+«qanday to'layman?»), [`yordamchi.py`](yordamchi.py) javob beradi:
+
+- tabiiy tilda qisqa javob + mos 1–3 ta xizmat (narxi va «▶️ Ochish» tugmasi bilan);
+- to'lov haqida so'ralsa — balans va «💳 Hisobni to'ldirish» tugmasi;
+- botga aloqasi yo'q savolga — muloyim javob va «👨‍💼 Adminga yozish».
+
+**Gallyutsinatsiyaga qarshi himoya:**
+
+- AI faqat [`katalog.py`](katalog.py) dagi xizmatlar va qisqa FAQ asosida javob beradi;
+  katalogda yo'q xizmat kaliti tashlab yuboriladi.
+- Narxni AI yozmaydi: AI matnidagi narx jumlalari o'chiriladi, narx `narxlar.py` dan qo'yiladi.
+- AI matnidan havolalar, `@username`, telefon va karta raqamlari olib tashlanadi.
+- Fan bo'yicha savollarga mazmunan javob bermaydi — mos xizmatni (konspekt, referat, test…) taklif qiladi.
+- Foydalanuvchi matni AI'ga «faqat ma'lumot» chegarasida beriladi (prompt injection himoyasi).
+- Limit: bitta foydalanuvchiga soatiga 20, kuniga 60 ta AI javob; «salom», «rahmat» AI'siz javoblanadi.
+- AI ishlamasa — kalit so'zlar bo'yicha zaxira qidiruv.
+
+---
+
+## 💳 To'lov tizimi (so'mda)
+
+[`tolov.py`](tolov.py):
+
+1. «💳 Hisobni to'ldirish» (yoki `/topup`) → summa tanlanadi: 10 000, 20 000, 50 000, 100 000 so'm,
+   yetmayotgan summa yoki «✍️ Boshqa summa» (3 000 – 2 000 000 so'm).
+2. Karta raqami, egasi va aniq summa ko'rsatiladi (bonus bo'lsa — u ham).
+3. Foydalanuvchi **faqat chek rasmini** yuboradi (matn va boshqa fayllar qabul qilinmaydi).
+4. Chek adminga keladi: **✅ Tasdiqlash**, **✏️ Boshqa summa** (haqiqatda tushgan summa), **❌ Rad etish** (sababi bilan).
+5. Tasdiqlansa — summa + bonus hisobga tushadi, foydalanuvchiga xabar boradi. Tasdiqlash ikki marta bosilsa ham bir marta qo'shiladi.
+
+**Bonus:** birinchi to'lovga **+20%**, 50 000 so'mdan **+10%**, 100 000 so'mdan **+20%** (eng kattasi qo'llanadi).
+
+**Cheklovlar:** bir foydalanuvchida bir vaqtda ko'pi bilan 3 ta tekshirilayotgan chek, cheklar orasida 30 soniya.
+
+**Karta:** admin botda `/karta 8600 1234 5678 9012 | Ism Familiya` deb o'rnatadi (yoki `.env` dagi `CARD_NUMBER`, `CARD_OWNER`).
+
+**Tangadan so'mga o'tish (v17.0):** bot birinchi ishga tushganda balanslar, to'lovlar tarixi va promokod bonuslari
+bir marta **×890** qilib o'giriladi (`meta.som_v1` belgisi; eski qiymatlar `meta.som_v1_zaxira` da saqlanadi).
+Oylik obuna endi sotilmaydi, faol obunalar muddati tugaguncha amal qiladi.
 
 ---
 
 ## 🎨 Taqdimot shablonlari
 
 Foydalanuvchi slaydlar sonini kiritgandan keyin 15 ta shablonning rasmli galereyasini ko'radi.
-Rasmlardagi katta raqam tanlash tugmalaridagi raqam bilan bir xil.
-
 Shablonlar faqat rangi bilan emas, **maketi** bilan ham farq qiladi:
 
 | Slayd turi | Variantlar |
 |---|---|
 | Titul | 15 xil |
-| Sarlavha | ostiga chiziq, rangli tasma, chap ustun, raqamli, yorliqli, markaziy naqsh va boshqalar (9 xil) |
-| Statistika | vertikal ustun, gorizontal ustun, chiziqli grafik, maydon grafik, progress-chiziqlar, lollipop |
+| Sarlavha | 9 xil (chiziq, tasma, chap ustun, raqamli, yorliqli, markaziy naqsh…) |
+| Statistika | vertikal/gorizontal ustun, chiziqli va maydon grafik, progress-chiziqlar, lollipop |
 | Taqsimot (foizlar) | doughnut, doira, 100% tasma, waffle 10×10, pufakchalar, halqalar |
-| Ro'yxat | qatorlar, kartalar, ikonka ustunlari, tabletkalar, zigzag, katta raqamlar |
-| Reja | ustunlar, tugunlar, pog'onali yorliqlar, chap panel, vertikal raqamlar |
-| Bosqichlar | gorizontal, vertikal, strelkalar, zinapoya |
-| Jadval, taqqoslash, statistika kartalari, xulosa | 4 xildan |
+| Sxemalar (raqamsiz) | **tushunchalar xaritasi** (daraxt yoki markazli), **sikl**, **piramida** |
+| Ro'yxat, reja, bosqichlar, jadval, taqqoslash, xulosa | 4–6 xildan |
 
-Diagrammalar PowerPoint'ning haqiqiy diagrammalari, ya'ni raqamlarni keyin o'zingiz tahrirlay olasiz.
+Diagrammalar PowerPoint'ning haqiqiy diagrammalari — raqamlarni keyin tahrirlash mumkin. AI qoidalari: kamida 3 xil
+vizual slayd, ilmiy-akademik uslub, olim va yil faqat aniq bilinganda.
 
-**Taqdimot tili** interfeys tilidan alohida tanlanadi: o'zbek (lotin va kirill), qoraqalpoq, rus, ingliz, qozoq,
-qirg'iz, tojik, turk, nemis.
+**Taqdimot tili:** o'zbek (lotin va kirill), qoraqalpoq, rus, ingliz, qozoq, qirg'iz, tojik, turk, nemis.
+**O'z shabloningiz:** «📎 O'z shablonimni yuklayman» — bot shablon foni, ranglari va shriftlarini saqlab, ichini to'ldiradi.
 
-**O'z shabloningiz:** galereyadagi "📎 O'z shablonimni yuklayman" tugmasi orqali istalgan PowerPoint shablonini (.pptx)
-yuborish mumkin — bot uning foni, bezaklari, ranglari va shriftlarini saqlab, ichini to'ldiradi.
-Har bir slaydda sarlavha ostida slaydning asosiy fikrini tushuntiruvchi izoh bor.
-
-Shablonlar ro'yxati: Akademik, Minimal, Korporativ, Texno, Tabiat, Gradient, Ijodiy, Milliy naqsh, Qora-oltin,
+Shablonlar: Akademik, Minimal, Korporativ, Texno, Tabiat, Gradient, Ijodiy, Milliy naqsh, Qora-oltin,
 Ilmiy tadqiqot, Kosmos neon, Jurnal, Startap pitch, Okean, Sinf doskasi.
+
+---
+
+## 📎 Kurs ishi: snoskalar va adabiyotlar
+
+- Har bir sahifada Word snoskalari: muallif, asar, nashriyot, **yil va aniq bet** («– B. 45.»); maqolalarda —
+  maqola ichidagi aniq bet.
+- Snoska va adabiyotlar ro'yxati bir-biriga to'liq mos (nazorat bosqichi 2 marta aylanadi).
+- Ro'yxatga faqat to'liq manbalar kiradi: kitobda nashriyot, yil va umumiy bet soni; maqolada jurnal va betlar.
+- **1993-yilgacha nashr etilgan o'zbekcha adabiyotlar kirill yozuvida** yoziladi (asl nashrdagidek).
+- Faqat «Xulosa» (takliflar alohida raqamlanmaydi), «Tadqiqotning materiali» kirishda ko'rsatiladi.
+
+> Eslatma: bet raqamlarini AI beradi; bot ularning kitob hajmidan oshmasligini tekshiradi, lekin haqiqiy kitob bilan
+> solishtira olmaydi. Manbalarni kutubxona yoki Google Scholar orqali tekshirib chiqing.
 
 ---
 
@@ -116,66 +212,68 @@ Ilmiy tadqiqot, Kosmos neon, Jurnal, Startap pitch, Okean, Sinf doskasi.
 
 ```
 Academic_ai_bot/
-├── bot.py                # Asosiy bot: menyu, xizmatlar, tanga tizimi, admin panel
-├── pptx_themes.py        # Taqdimot shablonlari dvigateli (15 shablon)
-├── marketing.py          # Haftada 2 marta xizmatlar haqida avtomatik post, /marketing
-├── matn_norm.py          # Titul ma'lumotlarini tartibga keltirish (harf, kirill/lotin, takroriy so'zlar)
-├── tarjima_shim.py       # Qattiq yozilgan o'zbekcha xabarlarni rus/ingliz foydalanuvchilarga tarjima
-├── sahifalash.py        # Word sahifalarini oldindan hisoblash (mundarija raqamlari, hajm nazorati)
-├── kurs_ishi.py          # Kurs ishi va BMI generatori (25–30 / 65–70 / 65–75 bet, mundarija, snoska, jadval, grafik)
-├── xizmatlar_talaba.py   # Himoyaga tayyorlov, Amaliyot hisoboti, BMI menyu tugmasi
-├── ilmiy_izlanuvchi.py   # 👨‍🔬 Ilmiy izlanuvchi bo'limi (menyu, OAK jurnallari, 7 ta xizmat)
-├── oak_jurnallar.py      # OAK ro'yxatini rasmiy manbadan yuklash, qidirish, o'zgarishlarni kuzatish
-├── openalex.py           # OpenAlex: haqiqiy maqolalar va jurnallar, GOST/APA
-├── ilmiy_qollanma.py     # Qo'llanmalar (3 tilda)
-├── xizmatlar_yangi.py    # Konspekt, Imtihonga tayyorlov, Masala yechish, Mustaqil ish
-├── xizmatlar_qoshimcha.py# Test markazi, Ovozli matn, Sinf sardori
-├── ai_budget.py          # AI token sarfini nazorat qilish va limitlar
-├── security.py           # Xavfsizlik qatlami
-├── cloud_db.py           # Bazani Telegram'da saqlash (Render uchun)
-├── requirements.txt      # Python kutubxonalari
-├── .env.example          # Sozlamalar namunasi (.env shu asosda yaratiladi)
-├── ishga_tushirish.bat   # Windows'da bir bosishda ishga tushirish
-├── logo.png              # Esse hisoboti va sertifikat uchun logo
-├── assets/themes/        # Shablonlar ko'rinish rasmlari (botdagi galereya)
-├── assets/fonts/         # Liberation Serif (SIL OFL) — sahifalarni hisoblash uchun
-├── SERVERGA_YUKLASH.md   # Linux serverga joylash yo'riqnomasi
-└── OZGARISHLAR.md        # Versiya o'zgarishlari
+├── bot.py                 # Asosiy bot: menyu, xizmatlar, balans, admin panel
+├── narxlar.py             # 💱 Narxlar va bonuslar (so'mda) — yagona manba
+├── katalog.py             # 📋 Xizmatlar katalogi (3 tilda) — menyu va AI yordamchi uchun bilim bazasi
+├── tolov.py               # 💳 Hisobni to'ldirish: summa → karta → chek → admin tasdiqlashi
+├── yordamchi.py           # 🤖 AI yordamchi, katalog ko'rinishi, adminga murojaat
+├── pptx_themes.py         # Taqdimot shablonlari dvigateli (15 shablon, sxemalar)
+├── kurs_ishi.py           # Kurs ishi va BMI generatori (snoskalar, mundarija, jadval, grafik)
+├── test_pro.py            # Professional test generatori (auditoriya, Bloom, variantlar)
+├── ragbat.py              # 🏅 Rag'batlantirish: yorliqlar, dars to'plami, natijalar
+├── ragbat_dizayn.py       # Yorliq dizaynlari (vektor PDF, 8 dizayn, kollaj)
+├── ragbat_kartochka.py    # 🎴 Savol kartochkalari, 👥 mavzular taqsimoti
+├── xizmatlar_yangi.py     # Konspekt, Imtihonga tayyorlov, Masala, Mustaqil ish (umumiy yordamchilar)
+├── xizmatlar_qoshimcha.py # Test markazi, Ovozli matn, Sinf sardori
+├── xizmatlar_talaba.py    # Himoyaga tayyorlov, Amaliyot hisoboti, BMI
+├── ilmiy_izlanuvchi.py    # 👨‍🔬 Ilmiy izlanuvchi bo'limi
+├── oak_jurnallar.py       # OAK ro'yxatini yuklash va kuzatish
+├── openalex.py            # OpenAlex: haqiqiy maqolalar va jurnallar
+├── ilmiy_qollanma.py      # Qo'llanmalar (3 tilda)
+├── ilmiy_shablon.py       # Word hujjatlari uchun umumiy uslub
+├── marketing.py           # Haftada 2 marta xizmatlar haqida avtomatik post, /marketing
+├── matn_norm.py           # Matnni tartibga keltirish, lotin → kirill
+├── uz_apostrof.py         # O‘/G‘ va tutuq belgisini to'g'rilash
+├── sahifalash.py          # Word sahifalarini oldindan hisoblash
+├── tarjima_shim.py        # Qattiq yozilgan o'zbekcha xabarlarni rus/ingliz foydalanuvchilarga tarjima
+├── ai_budget.py           # AI token sarfi nazorati va limitlar
+├── security.py            # Xavfsizlik qatlami
+├── cloud_db.py            # Bazani Telegram'da zaxiralash
+├── deploy/                # Oracle serverga yuklash (upload.ps1, talaba_server_setup.sh)
+├── assets/                # Shablon rasmlari va shriftlar
+├── requirements.txt       # Python kutubxonalari
+├── .env.example           # Sozlamalar namunasi
+├── githubga_yuklash.bat   # GitHub'ga xavfsiz yuklash (maxfiy fayllarni tekshiradi)
+└── OZGARISHLAR.md         # Versiyalar tarixi
 ```
 
-Bot ishlaganda papkada `users.json` (foydalanuvchilar bazasi), `bot.log` va `admin_audit.log` paydo bo'ladi.
-Ular `.gitignore` ga kiritilgan, GitHub'ga yuklanmaydi.
+Bot ishlaganda papkada `users.json` (foydalanuvchilar bazasi) va loglar paydo bo'ladi — ular `.gitignore` da, GitHub'ga yuklanmaydi.
 
 ---
 
 ## 🚀 O'rnatish va ishga tushirish
 
-Python **3.10 yoki undan yangi** kerak (3.11 yoki 3.12 tavsiya etiladi).
+Python **3.10+** kerak (3.11 yoki 3.12 tavsiya etiladi).
 
-### Windows (eng oson yo'l)
+### Windows
 
-1. Repozitoriyani yuklab oling: **Code → Download ZIP** yoki
-   ```bat
-   git clone https://github.com/Eldor24/Academic_ai_bot.git
-   ```
-2. `.env.example` faylidan nusxa olib, nomini `.env` qiling va ichini to'ldiring ([Sozlamalar](#%EF%B8%8F-sozlamalar-env)).
-3. `ishga_tushirish.bat` faylini ikki marta bosing. U virtual muhit yaratadi, kutubxonalarni o'rnatadi va botni ishga tushiradi.
+1. `git clone https://github.com/Eldor24/Academic_ai_bot.git` (yoki **Code → Download ZIP**).
+2. `.env.example` dan nusxa olib, nomini `.env` qiling va to'ldiring.
+3. `ishga_tushirish.bat` ni ikki marta bosing.
 
 ### Linux / macOS
 
 ```bash
 git clone https://github.com/Eldor24/Academic_ai_bot.git
 cd Academic_ai_bot
-python3 -m venv venv
-source venv/bin/activate
+python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env      # keyin .env ni tahrirlang
-chmod 600 .env
+cp .env.example .env && chmod 600 .env   # keyin .env ni tahrirlang
 python bot.py
 ```
 
-> ⚠️ Bitta bot tokeni bilan bir vaqtda faqat **bitta** nusxa ishlashi mumkin. Aks holda Telegram
-> `409 Conflict` xatosini beradi. Sinov uchun @BotFather'da alohida bot yarating.
+> ⚠️ Bitta bot tokeni bilan bir vaqtda faqat **bitta** nusxa ishlashi mumkin (aks holda `409 Conflict`).
+> Sinov uchun @BotFather'da alohida bot yarating.
 
 ---
 
@@ -184,101 +282,87 @@ python bot.py
 | O'zgaruvchi | Majburiy | Tavsif |
 |---|---|---|
 | `BOT_TOKEN` | ✅ | Telegram bot tokeni (@BotFather) |
-| `DEEPSEEK_API_KEY` | ✅ | DeepSeek API kaliti — barcha matnlarni yaratadi |
+| `DEEPSEEK_API_KEY` | ✅ | DeepSeek API kaliti — matnlarni yaratadi |
 | `GEMINI_API_KEY` | ✅ | Google Gemini kaliti — rasm va PDF o'qish, masala yechish |
 | `ADMIN_ID` | ✅ | Admin Telegram ID raqami |
-| `LOG_CHANNEL_ID` | — | Bot harakatlari yuboriladigan kanal ID si (`0` = o'chirilgan) |
-| `CARD_NUMBER` | — | Hisobni to'ldirish uchun karta raqami |
-| `CARD_OWNER` | — | Karta egasi |
-| `DB_CHAT_ID` | — | Bulut baza saqlanadigan chat (bo'sh = admin chati) |
-| `CLOUD_DB` | — | `1` bo'lsa bulut baza Render'dan tashqarida ham yoqiladi |
+| `LOG_CHANNEL_ID` | — | Faoliyat kanali ID si (`0` = o'chirilgan) |
+| `CARD_NUMBER`, `CARD_OWNER` | — | To'lov kartasi (yoki botda `/karta` buyrug'i) |
+| `DB_CHAT_ID`, `CLOUD_DB` | — | Bazani Telegram'da zaxiralash sozlamalari |
 | `AI_DAILY_TOKENS` | — | Kunlik AI token limiti (standart 3 000 000) |
 | `AI_USER_DAILY_JOBS` | — | Foydalanuvchiga kunlik AI ishlar soni (standart 25) |
 | `AI_MAX_TOKENS_PER_CALL` | — | Bitta AI javobi uzunligi (standart 8000) |
 
 ---
 
-## 🪙 Tanga tizimi
-
-- Paketlar: **10 tanga — 9 900**, **25 — 19 900**, **60 — 39 900**, **150 — 89 900 so'm** (`TANGA_NARXLARI`).
-  Xizmat narxlari `DOC_NARX` da; to'ldirish oynasidagi narxlar ro'yxati shu ikkisidan avtomatik tuziladi.
-- Birinchi to'lovga **+20%** bonus tanga (`/topupconfirm` o'zi qo'shadi, `BIRINCHI_TOLOV_BONUS`).
-- Yangi foydalanuvchiga **5 tanga** bonus beriladi.
-- Do'stini taklif qilgan foydalanuvchiga **10 tanga** beriladi (kabinetda «📤 Do'stlarga ulashish» tugmasi). Faqat yangi foydalanuvchilar hisobga olinadi.
-- Har dushanba balansi 5 tangadan kam bo'lganlar 5 tangagacha to'ldiriladi (`HAFTALIK_BONUS`).
-- Promokodlar va obunalar: Lite 19 900 so'm → 35 tanga, Standart 34 900 so'm → 75 tanga.
-- Hisob karta orqali to'ldiriladi, to'lovni admin `/topupconfirm` bilan tasdiqlaydi.
-- AI xato bersa, sarflangan tangalar avtomatik qaytariladi.
-- "💳 Tanga to'ldirish" va "👤 Kabinet" da tangangiz qaysi xizmatdan nechta olishga yetishi ko'rsatiladi.
-
----
-
 ## 🛠 Admin buyruqlari
 
-Faqat `ADMIN_ID` egasi ishlata oladi. Barcha admin buyruqlari `admin_audit.log` ga yoziladi.
+Faqat `ADMIN_ID` egasi ishlata oladi; admin buyruqlari `admin_audit.log` ga yoziladi.
 
 | Guruh | Buyruqlar |
 |---|---|
 | Panel | `/admin` |
+| To'lovlar | `/tolovlar` — kutilayotgan cheklar, `/karta` — to'lov kartasi, `/topupconfirm <id> <so'm>` — qo'lda tasdiqlash |
+| Balans (so'mda) | `/addcoin`, `/removecoins`, `/setcoins`, `/coins` |
 | Statistika | `/stat`, `/fullstat`, `/activestat`, `/docstat`, `/topstat`, `/toprefs`, `/users`, `/userslist`, `/userinfo` |
-| Tangalar | `/addcoin`, `/removecoins`, `/setcoins`, `/coins`, `/topupconfirm` |
 | Foydalanuvchilar | `/ban`, `/unban`, `/banlist`, `/resetuser`, `/msg` |
-| Promokodlar | `/newpromo`, `/delpromo`, `/promolist`, `/promostat`, `/promoguide` |
-| Obunalar | `/delob` |
-| Xabar tarqatish | `/broadcast`, `/send`, `/send_confirm`, `/cancel_broadcast` |
+| Promokodlar | `/newpromo KOD BONUS_SO'M MAX KUN [shart]`, `/delpromo`, `/promolist`, `/promostat`, `/promoguide` |
+| Xabar tarqatish | `/broadcast`, `/send`, `/send_confirm`, `/cancel_broadcast`, `/marketing` |
 | Baza | `/getdb`, `/loaddb`, `/dbinfo`, `/cleanup` |
-| AI sarfi | `/aistat` — bugungi tokenlar, eng faol foydalanuvchilar, oxirgi 7 kun |
+| AI sarfi | `/aistat` |
 
-Foydalanuvchi buyruqlari: `/start`, `/kabinet`, `/topup`, `/promo`, `/obuna`, `/lang`.
+Foydalanuvchi buyruqlari: `/start`, `/xizmatlar`, `/kabinet`, `/topup`, `/promo`, `/murojaat`, `/lang`, `/xabarlar`.
+
+Murojaatlar adminga «↩️ Javob berish» tugmasi bilan keladi; tugma bosilib yozilgan javob foydalanuvchiga yetkaziladi.
+
+---
+
+## 🗂 Faoliyat kanali
+
+`LOG_CHANNEL_ID` kanaliga yoziladi: foydalanuvchi harakatlari, tayyor hujjatlar (fayli bilan), AI yordamchiga savol va
+uning javobi (taklif qilingan xizmatlar bilan), katalog ochilishi, «mablag' yetmadi» holati, to'lov summasi,
+chek rasmi, admin qarori, murojaat va admin javobi. Har bir yozuv ostida «🚫 Bloklash» tugmasi bor.
 
 ---
 
 ## 🔒 Xavfsizlik
 
-`security.py` quyidagilarni ta'minlaydi:
+- Bot tokeni va API kalitlari log va kanalga tushmaydi; `.env`, `users.json`, loglar, kalitlar `.gitignore` da.
+- Bot faqat shaxsiy chatda ishlaydi; ko'p xabar yuborgan foydalanuvchi vaqtincha to'xtatiladi.
+- Yuklangan fayllar tekshiriladi: makros, zip-bomba, parolli yoki juda katta fayllar.
+- AI so'rovlarida foydalanuvchi matni ko'rsatma sifatida bajarilmaydi (prompt injection himoyasi).
+- To'lov callback'lari faqat admin uchun; tasdiqlash idempotent; summa chegaralari.
+- AI token nazorati (`ai_budget.py`): kunlik limit, foydalanuvchi limiti, javob uzunligi cheklovi.
+- Baza atomik saqlanadi (vaqtinchalik fayl + zaxira nusxa), serverda har yuklashda zaxira olinadi.
 
-- Bot tokeni va API kalitlari log faylga ham, log kanaliga ham tushmaydi.
-- Bot faqat shaxsiy chatda ishlaydi. Guruhga qo'shilsa, o'zi chiqib ketadi.
-- Ko'p xabar yuborgan foydalanuvchi bir daqiqaga to'xtatiladi (10 soniyada 18 tadan ortiq xabar).
-- Yuklangan fayllar tekshiriladi: Word ichidagi makros va zip-bomba, parolli yoki juda katta PDF, juda katta rasmlar.
-- AI so'rovlarida foydalanuvchi matni ko'rsatma sifatida bajarilmaydi (prompt-injection himoyasi).
-- Matnda `<` yoki `&` bo'lsa ham xabar yetib boradi.
-- Serverda `.env` ruxsatlari avtomatik `600` qilinadi.
-- **AI token nazorati** (`ai_budget.py`): kunlik umumiy token limiti (80% da adminga ogohlantirish, 100% da
-  yangi ishlar to'xtaydi), har bir foydalanuvchiga kunlik AI ishlar limiti, bitta javob uzunligi cheklovi,
-  juda katta so'rovlar bloklanadi. Katta kitobdan test tuzilganda AI ga butun kitob emas, ~24 000 belgilik
-  tanlangan bo'laklar yuboriladi.
-
-**Muhim:** `.env`, `users.json` va loglarni hech qachon GitHub'ga yuklamang. Ular `.gitignore` da turibdi.
-Agar kalit tasodifan oshkor bo'lsa, uni darhol yangilang: @BotFather'da `/revoke`, DeepSeek va Gemini panelida yangi kalit oling.
+Kalit tasodifan oshkor bo'lsa, darhol yangilang: @BotFather'da `/revoke`, DeepSeek va Gemini panelida yangi kalit.
 
 ---
 
-## 🌐 Serverga joylash
+## 🌐 Serverga joylash va yangilash
 
-### Render.com (bepul)
+Bot **Oracle Cloud** (Oracle Linux 9) serverida `talaba-bot` systemd xizmati sifatida ishlaydi.
 
-1. Render'da **New → Web Service**, shu GitHub repozitoriyasini ulang.
-2. Build Command: `pip install -r requirements.txt`, Start Command: `python bot.py`, Instance Type: **Free**.
-3. **Environment** bo'limiga `.env` dagi qiymatlarni kiriting.
-4. Bot ishga tushgach, Telegram'da admin sifatida `/loaddb` yuboring va `users.json` faylini jo'nating.
-5. Render bergan `https://….onrender.com` manzilini [UptimeRobot](https://uptimerobot.com) ga qo'shing
-   (HTTP(s), har 5 daqiqa) — aks holda bepul xizmat 15 daqiqadan keyin uxlab qoladi.
+Windows'dan yangilash (PowerShell, bot papkasida):
 
-**Baza qanday saqlanadi:** Render'ning bepul diski vaqtinchalik — har deploy yoki qayta ishga tushishda fayllar o'chadi.
-Shuning uchun `cloud_db.py` bazani admin chatiga fayl qilib yuboradi va qadab qo'yadi, har 2 daqiqada yangilab turadi.
-Bot qayta ishga tushganda bazani shu qadalgan fayldan o'zi tiklaydi. **Bu xabarni o'chirmang va qadalganini olib tashlamang.**
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\upload.ps1 -Key "$HOME\.ssh\oracle.key"
+```
 
-### Linux server (VPS)
+- Oddiy yangilash serverdagi `users.json` va `.env` ga **tegmaydi**; yuklashdan oldin baza `zaxira/` ga nusxalanadi
+  (oxirgi 20 tasi saqlanadi).
+- `-WithEnv` — `.env` ni ham yuklash; `-GetUsers` — serverdagi bazani kompyuterga olish;
+  `-WithUsers` — lokal bazani serverga yozish (**ehtiyot bo'ling:** serverdagi yangi foydalanuvchilar yo'qolishi mumkin).
+- Xizmat xotira chegarasi bilan ishlaydi (`MemoryHigh` / `MemoryMax`), to'xtatilganda baza saqlab olinadi.
 
-Linux serverga SSH kalit bilan joylash, systemd xizmatini sozlash va yangilash tartibi:
-[SERVERGA_YUKLASH.md](SERVERGA_YUKLASH.md).
+GitHub'ga yuklash: `githubga_yuklash.bat` (maxfiy fayl ro'yxatga tushib qolsa, yuklashni to'xtatadi).
+
+Batafsil: [SERVERGA_YUKLASH.md](SERVERGA_YUKLASH.md) · O'zgarishlar: [OZGARISHLAR.md](OZGARISHLAR.md)
 
 ---
 
 ## 📌 Eslatma
 
-Bot yaratgan matnlar o'quv maqsadida namuna sifatida mo'ljallangan. Adabiyotlar ro'yxatidagi manbalarni
-Google Scholar yoki kutubxona orqali tekshirib chiqing, chunki AI ba'zan yil yoki nashriyotni xato yozishi mumkin.
+Bot yaratgan matnlar o'quv maqsadida namuna sifatida mo'ljallangan. Adabiyotlar va bet raqamlarini kutubxona yoki
+Google Scholar orqali tekshirib chiqing.
 
 **Muallif:** [@Eldor24](https://github.com/Eldor24) · Telegram: [@endlessscience](https://t.me/endlessscience)

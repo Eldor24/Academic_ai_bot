@@ -25,6 +25,8 @@ import logging
 import threading
 import time
 
+from narxlar import som as _som
+
 from telebot.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 log = logging.getLogger(__name__)
@@ -46,26 +48,26 @@ POSTS = [
      "uz": "📊 <b>Ertaga taqdimot? 3 daqiqada tayyor!</b>\n\nMavzuni yozasiz → 15 ta shablondan birini tanlaysiz → "
            "tayyor PowerPoint fayl.\n✅ Diagramma va jadvallar\n✅ Har slaydda tushuntirish matni\n"
            "✅ O'zbek, rus, ingliz, qoraqalpoq va boshqa tillarda\n✅ O'z shabloningizni ham yuklasangiz bo'ladi\n\n"
-           "💰 Atigi <b>{narx} tanga</b>",
+           "💰 Atigi <b>{narx} so'm</b>",
      "ru": "📊 <b>Презентация на завтра? Готово за 3 минуты!</b>\n\nПишете тему → выбираете один из 15 шаблонов → "
            "готовый PowerPoint.\n✅ Диаграммы и таблицы\n✅ Пояснение на каждом слайде\n"
            "✅ На узбекском, русском, английском и других языках\n✅ Можно загрузить свой шаблон\n\n"
-           "💰 Всего <b>{narx} монет</b>",
+           "💰 Всего <b>{narx} сум</b>",
      "en": "📊 <b>Presentation tomorrow? Ready in 3 minutes!</b>\n\nType the topic → pick one of 15 templates → "
            "a ready PowerPoint file.\n✅ Charts and tables\n✅ Explanation on every slide\n"
-           "✅ Uzbek, Russian, English and more\n✅ You can upload your own template\n\n💰 Only <b>{narx} coins</b>"},
+           "✅ Uzbek, Russian, English and more\n✅ You can upload your own template\n\n💰 Only <b>{narx} UZS</b>"},
     {"key": "docx", "narx2": "docx_katta",
      "uz": "📄 <b>Kurs ishi uchun tunni bedor o'tkazish shart emas</b>\n\nOTM, fan va mavzuni yozasiz — bot o'zi tuzadi:\n"
            "✅ Titul, mundarija, kirish, boblar, xulosa va takliflar\n✅ Snoskalar va adabiyotlar ro'yxati\n"
-           "✅ Jadval va grafiklar\n\n📘 25-30 bet — <b>{narx} tanga</b>\n📚 65-70 bet — <b>{narx2} tanga</b>\n\n"
+           "✅ Jadval va grafiklar\n\n📘 25-30 bet — <b>{narx} so'm</b>\n📚 65-70 bet — <b>{narx2} so'm</b>\n\n"
            "💡 O'qituvchi talablarini yozib qo'ysangiz — aynan shunga moslab yozadi.",
      "ru": "📄 <b>Курсовая без бессонных ночей</b>\n\nУкажите вуз, предмет и тему — бот всё сделает:\n"
            "✅ Титул, содержание, введение, главы, заключение\n✅ Сноски и список литературы\n✅ Таблицы и графики\n\n"
-           "📘 25-30 стр. — <b>{narx} монет</b>\n📚 65-70 стр. — <b>{narx2} монет</b>\n\n"
+           "📘 25-30 стр. — <b>{narx} сум</b>\n📚 65-70 стр. — <b>{narx2} сум</b>\n\n"
            "💡 Напишите требования преподавателя — работа будет сделана по ним.",
      "en": "📄 <b>No more sleepless nights over a course work</b>\n\nEnter the university, subject and topic — the bot does "
            "the rest:\n✅ Title page, contents, introduction, chapters, conclusion\n✅ Footnotes and references\n"
-           "✅ Tables and charts\n\n📘 25-30 pages — <b>{narx} coins</b>\n📚 65-70 pages — <b>{narx2} coins</b>\n\n"
+           "✅ Tables and charts\n\n📘 25-30 pages — <b>{narx} UZS</b>\n📚 65-70 pages — <b>{narx2} UZS</b>\n\n"
            "💡 Add your teacher's requirements and the work will follow them."},
     {"key": "bmi", "narx2": None,
      "uz": "🎓 <b>Bitiruv malakaviy ishi (BMI) — OTM talablari bo'yicha</b>\n\nYo'nalish va mavzuni yozasiz — bot to'liq "
@@ -73,48 +75,48 @@ POSTS = [
            "✅ Annotatsiya 3 tilda — o'zbek, rus, ingliz\n✅ Kirish: dolzarblik, maqsad, vazifalar, obyekt, predmet, "
            "<b>ilmiy yangilik</b>\n✅ 3 bob, jadval va grafiklar, bet ko'rsatilgan snoskalar\n"
            "✅ 45-55 ta adabiyot, xulosa va tavsiyalar, ilovalar\n✅ Betlari aniq avtomatik mundarija\n\n"
-           "📄 65-75 bet — <b>{narx} tanga</b>\n\n💡 Keyin «🛡 Himoyaga tayyorlov» bilan taqdimot va nutq ham tayyor.",
+           "📄 65-75 bet — <b>{narx} so'm</b>\n\n💡 Keyin «🛡 Himoyaga tayyorlov» bilan taqdimot va nutq ham tayyor.",
      "ru": "🎓 <b>Выпускная квалификационная работа (ВКР) — по требованиям вузов</b>\n\nУкажите направление и тему — "
            "бот подготовит полную ВКР:\n✅ Титул ВКР (руководитель, рецензент, «Допускается к защите»)\n"
            "✅ Аннотация на 3 языках — узбекском, русском, английском\n✅ Введение: актуальность, цель, задачи, объект, "
            "предмет, <b>научная новизна</b>\n✅ 3 главы, таблицы и графики, сноски со страницами\n"
            "✅ 45-55 источников, заключение и рекомендации, приложения\n✅ Автоматическое содержание с точными страницами\n\n"
-           "📄 65-75 стр. — <b>{narx} монет</b>\n\n💡 Затем «🛡 Подготовка к защите» — презентация и речь.",
+           "📄 65-75 стр. — <b>{narx} сум</b>\n\n💡 Затем «🛡 Подготовка к защите» — презентация и речь.",
      "en": "🎓 <b>Graduation thesis — following university requirements</b>\n\nEnter your field of study and topic — the bot "
            "prepares the full thesis:\n✅ Thesis title page (supervisor, reviewer, “Admitted to defense”)\n"
            "✅ Annotation in 3 languages — Uzbek, Russian, English\n✅ Introduction: relevance, aim, objectives, object, "
            "subject, <b>scientific novelty</b>\n✅ 3 chapters, tables and charts, footnotes with page numbers\n"
            "✅ 45-55 references, conclusion, appendices\n✅ Automatic table of contents with exact pages\n\n"
-           "📄 65-75 pages — <b>{narx} coins</b>\n\n💡 Then use «🛡 Defense prep» for slides and a speech."},
+           "📄 65-75 pages — <b>{narx} UZS</b>\n\n💡 Then use «🛡 Defense prep» for slides and a speech."},
     {"key": "himoya", "narx2": None,
      "uz": "🛡 <b>Himoyaga 1 kun qoldimi? Hammasi tayyor bo'ladi</b>\n\nKurs ishi yoki BMI faylingizni yuboring "
            "(yoki botda yozilgan ishingizni tanlang):\n✅ Himoya taqdimoti — 9-10 slayd, ishingizdagi jadval va grafiklar "
            "bilan\n✅ 7-9 daqiqalik himoya nutqi — har slayd uchun\n✅ Komissiya berishi mumkin bo'lgan <b>15 ta savol va "
-           "javob</b>\n✅ Himoyada nimalar baholanishi va maslahatlar\n\n💰 <b>{narx} tanga</b>",
+           "javob</b>\n✅ Himoyada nimalar baholanishi va maslahatlar\n\n💰 <b>{narx} so'm</b>",
      "ru": "🛡 <b>Защита завтра? Подготовим всё</b>\n\nОтправьте файл курсовой или ВКР (или выберите работу, сделанную в "
            "боте):\n✅ Презентация для защиты — 9-10 слайдов с таблицами и графиками из работы\n"
            "✅ Речь на 7-9 минут — к каждому слайду\n✅ <b>15 вероятных вопросов комиссии с ответами</b>\n"
-           "✅ Критерии оценки и советы\n\n💰 <b>{narx} монет</b>",
+           "✅ Критерии оценки и советы\n\n💰 <b>{narx} сум</b>",
      "en": "🛡 <b>Defense tomorrow? We'll get you ready</b>\n\nSend your course work or thesis file (or pick the work made "
            "in the bot):\n✅ Defense slides — 9-10 slides with tables and charts from your work\n"
            "✅ A 7-9 minute speech — for every slide\n✅ <b>15 likely committee questions with answers</b>\n"
-           "✅ Assessment criteria and tips\n\n💰 <b>{narx} coins</b>"},
+           "✅ Assessment criteria and tips\n\n💰 <b>{narx} UZS</b>"},
     {"key": "amaliyot", "narx2": None,
      "uz": "📋 <b>Amaliyot tugadi — hisobot qoldi?</b>\n\nTashkilot, muddat va rahbarlarni yozasiz — bot tayyorlaydi:\n"
            "✅ Titul varag'i\n✅ <b>Amaliyot kundaligi</b> — har ish kuni uchun sana va bajarilgan ishlar\n"
            "✅ Hisobot: tashkilot tavsifi, bajarilgan ishlar, ko'nikmalar, muammo va takliflar, xulosa\n"
            "✅ <b>Tavsifnoma</b> loyihasi — rahbar faqat imzolaydi\n\nO'quv, ishlab chiqarish, pedagogik, malakaviy va "
-           "bitiruv oldi amaliyotlari uchun.\n\n💰 <b>{narx} tanga</b>",
+           "bitiruv oldi amaliyotlari uchun.\n\n💰 <b>{narx} so'm</b>",
      "ru": "📋 <b>Практика закончилась — остался отчёт?</b>\n\nУкажите организацию, сроки и руководителей — бот подготовит:\n"
            "✅ Титульный лист\n✅ <b>Дневник практики</b> — дата и работы за каждый рабочий день\n"
            "✅ Отчёт: характеристика организации, выполненные работы, навыки, проблемы и предложения, заключение\n"
            "✅ Проект <b>характеристики</b> — руководителю остаётся подписать\n\nДля учебной, производственной, "
-           "педагогической, квалификационной и преддипломной практики.\n\n💰 <b>{narx} монет</b>",
+           "педагогической, квалификационной и преддипломной практики.\n\n💰 <b>{narx} сум</b>",
      "en": "📋 <b>Internship over — report still to do?</b>\n\nEnter the organisation, dates and supervisors — the bot "
            "prepares:\n✅ Title page\n✅ <b>Internship diary</b> — date and tasks for each working day\n"
            "✅ Report: organisation profile, work done, skills, problems and suggestions, conclusion\n"
            "✅ Draft <b>reference letter</b> — the supervisor only signs it\n\nFor educational, industrial, teaching, "
-           "professional and pre-graduation internships.\n\n💰 <b>{narx} coins</b>"},
+           "professional and pre-graduation internships.\n\n💰 <b>{narx} UZS</b>"},
     {"key": "ilmiy", "narx2": "iz_mos",
      "uz": "👨‍🔬 <b>Doktorant va mustaqil izlanuvchilar uchun yangi bo'lim!</b>\n\n"
            "📰 <b>OAK jurnallari ro'yxati — BEPUL</b>\nJurnal nomini yozing — u sizning fan tarmog'ingiz bo'yicha "
@@ -122,180 +124,180 @@ POSTS = [
            "o'zgarish bo'lsa 🔔 xabar beramiz.\n\n"
            "🌍 Scopus / Web of Science: OAK qaysi bazalarni tan oladi (2026-yil iyun qarori)\n"
            "📘 Ilmiy daraja tartibi 2027, maqola yuborish, shubhali jurnallardan saqlanish — bepul qo'llanmalar\n\n"
-           "🧭 Maqolangizga mos jurnal — <b>{narx2} tanga</b>\n📚 Mavzu bo'yicha haqiqiy adabiyotlar (DOI bilan)\n"
+           "🧭 Maqolangizga mos jurnal — <b>{narx2} so'm</b>\n📚 Mavzu bo'yicha haqiqiy adabiyotlar (DOI bilan)\n"
            "📑 PhD/DSc individual reja · 🎯 Mavzu va ixtisoslik mosligi · 📝 GOST/APA bibliografiya",
      "ru": "👨‍🔬 <b>Новый раздел для докторантов и соискателей!</b>\n\n"
            "📰 <b>Перечень журналов ВАК — БЕСПЛАТНО</b>\nВведите название журнала — сразу увидите, активен ли он по "
            "вашей отрасли или исключён. Перечень автоматически обновляется с oak.uz, об изменениях сообщим 🔔.\n\n"
            "🌍 Scopus / Web of Science: какие базы признаёт ВАК (решение июня 2026)\n"
            "📘 Порядок присуждения степеней 2027, подача статей, хищнические журналы — бесплатные руководства\n\n"
-           "🧭 Подбор журнала для статьи — <b>{narx2} монет</b>\n📚 Реальная литература по теме (с DOI)\n"
+           "🧭 Подбор журнала для статьи — <b>{narx2} сум</b>\n📚 Реальная литература по теме (с DOI)\n"
            "📑 Индивидуальный план PhD/DSc · 🎯 Тема и специальность · 📝 Библиография ГОСТ/APA",
      "en": "👨‍🔬 <b>New section for PhD/DSc candidates and researchers!</b>\n\n"
            "📰 <b>HAC (OAK) journal list — FREE</b>\nType a journal name and see instantly whether it is active for your "
            "field or has been removed. The list updates automatically from oak.uz, and we 🔔 notify you about changes.\n\n"
            "🌍 Scopus / Web of Science: which databases the HAC recognises (June 2026 decision)\n"
            "📘 Degree rules 2027, submitting papers, avoiding predatory journals — free guides\n\n"
-           "🧭 Journal finder for your paper — <b>{narx2} coins</b>\n📚 Real literature on your topic (with DOIs)\n"
+           "🧭 Journal finder for your paper — <b>{narx2} UZS</b>\n📚 Real literature on your topic (with DOIs)\n"
            "📑 PhD/DSc individual plan · 🎯 Topic vs specialty · 📝 GOST/APA bibliography"},
     {"key": "konspekt", "narx2": None,
      "uz": "📚 <b>Darslik qalinmi? Konspekt qilib beramiz</b>\n\nMa'ruza matni, PDF/Word fayl yoki daftar rasmini yuboring:\n"
            "✅ Qisqa mazmun va asosiy g'oyalar\n✅ Atamalar lug'ati\n✅ Takrorlash uchun savollar\n"
-           "🎧 Xohlasangiz — audio qilib tinglaysiz\n\n💰 <b>{narx} tanga</b>",
+           "🎧 Xohlasangiz — audio qilib tinglaysiz\n\n💰 <b>{narx} so'm</b>",
      "ru": "📚 <b>Толстый учебник? Сделаем конспект</b>\n\nОтправьте текст лекции, PDF/Word или фото тетради:\n"
            "✅ Краткое содержание и главные идеи\n✅ Словарь терминов\n✅ Вопросы для повторения\n"
-           "🎧 Можно прослушать в аудио\n\n💰 <b>{narx} монет</b>",
+           "🎧 Можно прослушать в аудио\n\n💰 <b>{narx} сум</b>",
      "en": "📚 <b>Thick textbook? We'll summarise it</b>\n\nSend lecture text, a PDF/Word file or a photo of your notes:\n"
            "✅ Short summary and key ideas\n✅ Glossary\n✅ Review questions\n🎧 Listen to it as audio\n\n"
-           "💰 <b>{narx} coins</b>"},
+           "💰 <b>{narx} UZS</b>"},
     {"key": "ftest", "narx2": "quiz",
      "uz": "🧠 <b>Imtihondan oldin o'zingizni sinang</b>\n\nKitob yoki ma'ruza faylini yuboring (kerakli betlarni ko'rsatib) — "
            "bot undan test tuzadi:\n✅ 10, 20 yoki 30 savol, qiyinlik darajasi\n✅ Telegram ichida yechiladigan test\n"
-           "✅ Chop etish uchun Word va javoblar kaliti\n\n💰 <b>{narx} tanga</b>\n"
-           "🎯 Tayyor testingizni quizga aylantirish — <b>{narx2} tanga</b>",
+           "✅ Chop etish uchun Word va javoblar kaliti\n\n💰 <b>{narx} so'm</b>\n"
+           "🎯 Tayyor testingizni quizga aylantirish — <b>{narx2} so'm</b>",
      "ru": "🧠 <b>Проверьте себя перед экзаменом</b>\n\nОтправьте учебник или лекцию (укажите страницы) — бот составит тест:\n"
            "✅ 10, 20 или 30 вопросов, уровень сложности\n✅ Тест прямо в Telegram\n✅ Word для печати с ключом ответов\n\n"
-           "💰 <b>{narx} монет</b>\n🎯 Готовый тест → квиз — <b>{narx2} монеты</b>",
+           "💰 <b>{narx} сум</b>\n🎯 Готовый тест → квиз — <b>{narx2} сум</b>",
      "en": "🧠 <b>Test yourself before the exam</b>\n\nSend a textbook or lecture (choose the pages) — the bot builds a test:\n"
            "✅ 10, 20 or 30 questions, difficulty level\n✅ Quiz right inside Telegram\n✅ Printable Word with answer key\n\n"
-           "💰 <b>{narx} coins</b>\n🎯 Turn your ready test into a quiz — <b>{narx2} coins</b>"},
+           "💰 <b>{narx} UZS</b>\n🎯 Turn your ready test into a quiz — <b>{narx2} UZS</b>"},
     {"key": "masala", "narx2": None,
      "uz": "🧮 <b>Masala chiqmayaptimi?</b>\n\nRasmini yuboring — bosqichma-bosqich yechib, tushuntirib beramiz:\n"
            "✅ Matematika va fizika\n✅ Kimyoviy reaksiyalarni tenglash\n✅ Biologik sxemalarni tushuntirish\n"
-           "📸 Qo'lda yozilgan bo'lsa ham bo'ladi\n\n💰 <b>{narx} tanga</b>",
+           "📸 Qo'lda yozilgan bo'lsa ham bo'ladi\n\n💰 <b>{narx} so'm</b>",
      "ru": "🧮 <b>Не получается задача?</b>\n\nОтправьте фото — решим по шагам и объясним:\n✅ Математика и физика\n"
            "✅ Уравнивание химических реакций\n✅ Разбор биологических схем\n📸 Можно рукописный текст\n\n"
-           "💰 <b>{narx} монеты</b>",
+           "💰 <b>{narx} сум</b>",
      "en": "🧮 <b>Stuck on a problem?</b>\n\nSend a photo — we'll solve it step by step and explain:\n✅ Maths and physics\n"
-           "✅ Balancing chemical equations\n✅ Biology diagrams explained\n📸 Handwriting is fine\n\n💰 <b>{narx} coins</b>"},
+           "✅ Balancing chemical equations\n✅ Biology diagrams explained\n📸 Handwriting is fine\n\n💰 <b>{narx} UZS</b>"},
     {"key": "kabinet", "narx2": None,
-     "uz": "🎁 <b>Tekin tanga olishni xohlaysizmi?</b>\n\nDo'stlaringizni taklif qiling:\n• sizga — har biri uchun <b>+{ref} tanga</b>\n"
-           "• do'stingizga — <b>+{xush} tanga</b> sovg'a\n\n5 do'st = {ref5} tanga ≈ {taq} ta taqdimot tekin!\n\n"
+     "uz": "🎁 <b>Bepul mablag' olishni xohlaysizmi?</b>\n\nDo'stlaringizni taklif qiling:\n• sizga — har biri uchun <b>+{ref} so'm</b>\n"
+           "• do'stingizga — <b>+{xush} so'm</b> sovg'a\n\n5 do'st = {ref5} so'm ≈ {taq} ta taqdimot tekin!\n\n"
            "👤 Kabinet → «📤 Do'stlarga ulashish» — bir bosishda yuboriladi.",
-     "ru": "🎁 <b>Хотите бесплатные монеты?</b>\n\nПриглашайте друзей:\n• вам — <b>+{ref} монет</b> за каждого\n"
-           "• другу — <b>+{xush} монет</b> в подарок\n\n5 друзей = {ref5} монет ≈ {taq} презентаций бесплатно!\n\n"
+     "ru": "🎁 <b>Хотите бесплатные средства на счёт?</b>\n\nПриглашайте друзей:\n• вам — <b>+{ref} сум</b> за каждого\n"
+           "• другу — <b>+{xush} сум</b> в подарок\n\n5 друзей = {ref5} сум ≈ {taq} презентаций бесплатно!\n\n"
            "👤 Кабинет → «📤 Поделиться с друзьями» — в одно касание.",
-     "en": "🎁 <b>Want free coins?</b>\n\nInvite friends:\n• you get <b>+{ref} coins</b> for each\n"
-           "• your friend gets <b>+{xush} coins</b>\n\n5 friends = {ref5} coins ≈ {taq} free presentations!\n\n"
+     "en": "🎁 <b>Want free credit?</b>\n\nInvite friends:\n• you get <b>+{ref} UZS</b> for each\n"
+           "• your friend gets <b>+{xush} UZS</b>\n\n5 friends = {ref5} UZS ≈ {taq} free presentations!\n\n"
            "👤 Profile → «📤 Share with friends» — one tap."},
     {"key": "imtihon", "narx2": None,
      "uz": "🎯 <b>Imtihonga necha kun qoldi?</b>\n\nFan yoki mavzularni yozing — tayyorlov to'plami tayyor:\n"
            "✅ Flash-kartalar\n✅ 10 ta test (Telegram'da yechasiz)\n✅ Ehtimoliy savollar va javob rejasi\n"
-           "✅ Imtihongacha kunlik reja\n\n💰 <b>{narx} tanga</b>",
+           "✅ Imtihongacha kunlik reja\n\n💰 <b>{narx} so'm</b>",
      "ru": "🎯 <b>Сколько дней до экзамена?</b>\n\nНапишите предмет или темы — получите набор для подготовки:\n"
            "✅ Флеш-карточки\n✅ 10 тестов в Telegram\n✅ Вероятные вопросы и план ответа\n✅ План по дням до экзамена\n\n"
-           "💰 <b>{narx} монет</b>",
+           "💰 <b>{narx} сум</b>",
      "en": "🎯 <b>How many days until the exam?</b>\n\nType the subject or topics — get a prep kit:\n✅ Flashcards\n"
            "✅ 10 quiz questions in Telegram\n✅ Likely questions with answer outlines\n✅ Day-by-day study plan\n\n"
-           "💰 <b>{narx} coins</b>"},
+           "💰 <b>{narx} UZS</b>"},
     {"key": "referat", "narx2": None,
      "uz": "📑 <b>Referat kerakmi?</b>\n\nMavzuni yozing — 8-12 betlik tayyor Word fayl:\n"
            "✅ Titul, reja, kirish, asosiy qism, xulosa\n✅ Adabiyotlar ro'yxati\n✅ Topshirishga tayyor format\n\n"
-           "💰 <b>{narx} tanga</b>",
+           "💰 <b>{narx} so'm</b>",
      "ru": "📑 <b>Нужен реферат?</b>\n\nНапишите тему — готовый Word на 8-12 страниц:\n"
            "✅ Титул, план, введение, основная часть, заключение\n✅ Список литературы\n✅ Готов к сдаче\n\n"
-           "💰 <b>{narx} монет</b>",
+           "💰 <b>{narx} сум</b>",
      "en": "📑 <b>Need an essay paper?</b>\n\nType the topic — get a ready 8-12 page Word file:\n"
            "✅ Title page, outline, introduction, main part, conclusion\n✅ References\n✅ Ready to submit\n\n"
-           "💰 <b>{narx} coins</b>"},
+           "💰 <b>{narx} UZS</b>"},
     {"key": "tts", "narx2": None,
      "uz": "🎧 <b>O'qishga vaqt yo'qmi? Tinglang!</b>\n\nMatn, PDF yoki rasm yuboring — MP3 audio qilib beramiz:\n"
-           "✅ O'zbek, rus, ingliz, qozoq, turk ovozlari\n✅ Yo'lda, transportda tinglaysiz\n\n💰 <b>{narx} tanga</b>",
+           "✅ O'zbek, rus, ingliz, qozoq, turk ovozlari\n✅ Yo'lda, transportda tinglaysiz\n\n💰 <b>{narx} so'm</b>",
      "ru": "🎧 <b>Нет времени читать? Слушайте!</b>\n\nОтправьте текст, PDF или фото — сделаем MP3:\n"
            "✅ Узбекский, русский, английский, казахский, турецкий голоса\n✅ Слушайте в дороге\n\n"
-           "💰 <b>{narx} монеты</b>",
+           "💰 <b>{narx} сум</b>",
      "en": "🎧 <b>No time to read? Listen!</b>\n\nSend text, a PDF or a photo — get an MP3:\n"
-           "✅ Uzbek, Russian, English, Kazakh, Turkish voices\n✅ Listen on the go\n\n💰 <b>{narx} coins</b>"},
+           "✅ Uzbek, Russian, English, Kazakh, Turkish voices\n✅ Listen on the go\n\n💰 <b>{narx} UZS</b>"},
     {"key": "mustaqil", "narx2": None,
      "uz": "🗂 <b>Mustaqil ish — talablar bo'yicha</b>\n\n✅ Titul, reja, 3 bob, xulosa\n"
-           "✅ Adabiyotlar GOST, APA yoki MLA formatida\n✅ Ovozli tinglash imkoniyati\n\n💰 <b>{narx} tanga</b>",
+           "✅ Adabiyotlar GOST, APA yoki MLA formatida\n✅ Ovozli tinglash imkoniyati\n\n💰 <b>{narx} so'm</b>",
      "ru": "🗂 <b>Самостоятельная работа по требованиям</b>\n\n✅ Титул, план, 3 главы, заключение\n"
-           "✅ Литература по ГОСТ, APA или MLA\n✅ Можно прослушать\n\n💰 <b>{narx} монет</b>",
+           "✅ Литература по ГОСТ, APA или MLA\n✅ Можно прослушать\n\n💰 <b>{narx} сум</b>",
      "en": "🗂 <b>Independent work done right</b>\n\n✅ Title page, outline, 3 chapters, conclusion\n"
-           "✅ References in GOST, APA or MLA\n✅ Audio version available\n\n💰 <b>{narx} coins</b>"},
+           "✅ References in GOST, APA or MLA\n✅ Audio version available\n\n💰 <b>{narx} UZS</b>"},
     {"key": "esse", "narx2": None,
      "uz": "📝 <b>Esse yozdingizmi? Ball qancha bo'larkin?</b>\n\nEsseni yuboring — milliy sertifikat mezonlari bo'yicha "
            "baholab, xatolarni ko'rsatamiz:\n✅ Ball (75 dan) va PDF hisobot\n✅ Grammatika va uslub tahlili\n\n"
-           "🎁 Birinchi tekshiruv — <b>BEPUL</b>, keyingilari {narx} tanga",
+           "🎁 Birinchi tekshiruv — <b>BEPUL</b>, keyingilari {narx} so'm",
      "ru": "📝 <b>Написали эссе? Узнайте балл!</b>\n\nОтправьте эссе — оценим по критериям национального сертификата "
            "и покажем ошибки:\n✅ Балл (из 75) и PDF-отчёт\n✅ Разбор грамматики и стиля\n\n"
-           "🎁 Первая проверка — <b>БЕСПЛАТНО</b>, далее {narx} монет",
+           "🎁 Первая проверка — <b>БЕСПЛАТНО</b>, далее {narx} сум",
      "en": "📝 <b>Wrote an essay? Check your score!</b>\n\nSend it — we grade it by national certificate criteria and "
            "show mistakes:\n✅ Score (out of 75) and PDF report\n✅ Grammar and style review\n\n"
-           "🎁 First check is <b>FREE</b>, then {narx} coins"},
+           "🎁 First check is <b>FREE</b>, then {narx} UZS"},
     {"key": "tarjima", "narx2": None,
      "uz": "🌍 <b>Ilmiy matnni tarjima qilish kerakmi?</b>\n\nMatn yoki rasm yuboring — ilmiy uslubda, atamalarni to'g'ri "
-           "saqlab tarjima qilamiz.\n✅ O'zbek ⇄ rus ⇄ ingliz va boshqa tillar\n\n💰 <b>{narx} tanga</b>",
+           "saqlab tarjima qilamiz.\n✅ O'zbek ⇄ rus ⇄ ingliz va boshqa tillar\n\n💰 <b>{narx} so'm</b>",
      "ru": "🌍 <b>Нужен научный перевод?</b>\n\nОтправьте текст или фото — переведём в научном стиле с верными терминами.\n"
-           "✅ Узбекский ⇄ русский ⇄ английский и другие\n\n💰 <b>{narx} монеты</b>",
+           "✅ Узбекский ⇄ русский ⇄ английский и другие\n\n💰 <b>{narx} сум</b>",
      "en": "🌍 <b>Need an academic translation?</b>\n\nSend text or a photo — translated in academic style with correct "
-           "terms.\n✅ Uzbek ⇄ Russian ⇄ English and more\n\n💰 <b>{narx} coins</b>"},
+           "terms.\n✅ Uzbek ⇄ Russian ⇄ English and more\n\n💰 <b>{narx} UZS</b>"},
     {"key": "maqola", "narx2": None,
      "uz": "📝 <b>Ilmiy maqola yozyapsizmi?</b>\n\nMavzu va kalit so'zlarni yozing — IMRAD formatida maqola:\n"
            "✅ Annotatsiya, kirish, metodlar, natijalar, muhokama, xulosa\n✅ Adabiyotlar ro'yxati\n"
-           "💡 O'z ma'lumotlaringizni yozsangiz — natijalar aynan shu asosda yoziladi.\n\n💰 <b>{narx} tanga</b>",
+           "💡 O'z ma'lumotlaringizni yozsangiz — natijalar aynan shu asosda yoziladi.\n\n💰 <b>{narx} so'm</b>",
      "ru": "📝 <b>Пишете научную статью?</b>\n\nУкажите тему и ключевые слова — статья в формате IMRAD:\n"
            "✅ Аннотация, введение, методы, результаты, обсуждение, выводы\n✅ Список литературы\n"
-           "💡 Дайте свои данные — результаты будут описаны по ним.\n\n💰 <b>{narx} монет</b>",
+           "💡 Дайте свои данные — результаты будут описаны по ним.\n\n💰 <b>{narx} сум</b>",
      "en": "📝 <b>Writing a research article?</b>\n\nEnter the topic and keywords — get an IMRAD article:\n"
            "✅ Abstract, introduction, methods, results, discussion, conclusion\n✅ References\n"
-           "💡 Provide your own data and the results will be based on it.\n\n💰 <b>{narx} coins</b>"},
+           "💡 Provide your own data and the results will be based on it.\n\n💰 <b>{narx} UZS</b>"},
     {"key": "original", "narx2": None,
      "uz": "✨ <b>Matn originalligi past chiqyaptimi?</b>\n\nMatnni yuboring — ma'nosini saqlagan holda qayta ifodalab "
-           "beramiz, takrorlar kamayadi.\n\n💰 <b>{narx} tanga</b>",
+           "beramiz, takrorlar kamayadi.\n\n💰 <b>{narx} so'm</b>",
      "ru": "✨ <b>Низкая уникальность текста?</b>\n\nОтправьте текст — перефразируем с сохранением смысла.\n\n"
-           "💰 <b>{narx} монет</b>",
+           "💰 <b>{narx} сум</b>",
      "en": "✨ <b>Low originality score?</b>\n\nSend the text — we rephrase it while keeping the meaning.\n\n"
-           "💰 <b>{narx} coins</b>"},
+           "💰 <b>{narx} UZS</b>"},
     {"key": "cv", "narx2": None,
      "uz": "💼 <b>Ish yoki amaliyot izlayapsizmi?</b>\n\nMa'lumotlaringizni kiriting — zamonaviy, professional "
-           "Resume/CV tayyor Word faylda.\n\n💰 <b>{narx} tanga</b>",
+           "Resume/CV tayyor Word faylda.\n\n💰 <b>{narx} so'm</b>",
      "ru": "💼 <b>Ищете работу или практику?</b>\n\nВведите данные — современное профессиональное резюме в Word.\n\n"
-           "💰 <b>{narx} монет</b>",
+           "💰 <b>{narx} сум</b>",
      "en": "💼 <b>Looking for a job or internship?</b>\n\nEnter your details — a modern professional resume in Word.\n\n"
-           "💰 <b>{narx} coins</b>"},
+           "💰 <b>{narx} UZS</b>"},
     {"key": "grammatika", "narx2": None,
      "uz": "✍️ <b>Matningizda xato yo'qmi?</b>\n\nMatnni yuboring — imlo, grammatika va uslub xatolarini tuzatib, "
-           "akademik ko'rinishga keltiramiz.\n\n💰 <b>{narx} tanga</b>",
+           "akademik ko'rinishga keltiramiz.\n\n💰 <b>{narx} so'm</b>",
      "ru": "✍️ <b>Нет ли ошибок в тексте?</b>\n\nОтправьте текст — исправим орфографию, грамматику и стиль.\n\n"
-           "💰 <b>{narx} монеты</b>",
+           "💰 <b>{narx} сум</b>",
      "en": "✍️ <b>Any mistakes in your text?</b>\n\nSend it — we fix spelling, grammar and style.\n\n"
-           "💰 <b>{narx} coins</b>"},
+           "💰 <b>{narx} UZS</b>"},
     {"key": "nutq", "narx2": None,
      "uz": "🎤 <b>Chiqish qilishingiz kerakmi?</b>\n\nMavzu, vaqt va auditoriyani yozing — ravon, tushunarli nutq matni.\n"
-           "✅ Seminar, himoya, tadbir uchun\n\n💰 <b>{narx} tanga</b>",
+           "✅ Seminar, himoya, tadbir uchun\n\n💰 <b>{narx} so'm</b>",
      "ru": "🎤 <b>Нужно выступить?</b>\n\nУкажите тему, время и аудиторию — получите понятный текст речи.\n"
-           "✅ Для семинара, защиты, мероприятия\n\n💰 <b>{narx} монеты</b>",
+           "✅ Для семинара, защиты, мероприятия\n\n💰 <b>{narx} сум</b>",
      "en": "🎤 <b>Giving a talk?</b>\n\nEnter the topic, time and audience — get a clear speech.\n"
-           "✅ For seminars, defences, events\n\n💰 <b>{narx} coins</b>"},
+           "✅ For seminars, defences, events\n\n💰 <b>{narx} UZS</b>"},
     {"key": "spiker", "narx2": None,
      "uz": "📽 <b>Taqdimotingiz bor, lekin nima deyishni bilmayapsizmi?</b>\n\nPPTX faylni yuboring — har slayd uchun "
-           "gapiriladigan matn tayyor.\n\n💰 <b>{narx} tanga</b>",
+           "gapiriladigan matn tayyor.\n\n💰 <b>{narx} so'm</b>",
      "ru": "📽 <b>Есть презентация, но не знаете, что говорить?</b>\n\nОтправьте PPTX — подготовим текст для каждого "
-           "слайда.\n\n💰 <b>{narx} монеты</b>",
+           "слайда.\n\n💰 <b>{narx} сум</b>",
      "en": "📽 <b>Have slides but not sure what to say?</b>\n\nSend the PPTX — get a script for every slide.\n\n"
-           "💰 <b>{narx} coins</b>"},
+           "💰 <b>{narx} UZS</b>"},
     {"key": "tezis", "narx2": None,
      "uz": "📋 <b>Konferensiyaga tezis kerakmi?</b>\n\n✅ Talablarga mos tuzilma\n✅ Annotatsiya va kalit so'zlar\n"
-           "✅ Adabiyotlar\n\n💰 <b>{narx} tanga</b>",
+           "✅ Adabiyotlar\n\n💰 <b>{narx} so'm</b>",
      "ru": "📋 <b>Нужны тезисы на конференцию?</b>\n\n✅ Структура по требованиям\n✅ Аннотация и ключевые слова\n"
-           "✅ Литература\n\n💰 <b>{narx} монет</b>",
+           "✅ Литература\n\n💰 <b>{narx} сум</b>",
      "en": "📋 <b>Need a conference abstract?</b>\n\n✅ Required structure\n✅ Abstract and keywords\n✅ References\n\n"
-           "💰 <b>{narx} coins</b>"},
+           "💰 <b>{narx} UZS</b>"},
     {"key": "gipoteza", "narx2": None,
      "uz": "🔬 <b>Magistratura yoki dissertatsiya uchun</b>\n\nMavzuni yozing — ilmiy muammo, dolzarblik, gipoteza, "
-           "maqsad va vazifalarni tizimli shakllantirib beramiz.\n\n💰 <b>{narx} tanga</b>",
+           "maqsad va vazifalarni tizimli shakllantirib beramiz.\n\n💰 <b>{narx} so'm</b>",
      "ru": "🔬 <b>Для магистратуры и диссертации</b>\n\nНапишите тему — сформулируем проблему, актуальность, гипотезу, "
-           "цель и задачи.\n\n💰 <b>{narx} монет</b>",
+           "цель и задачи.\n\n💰 <b>{narx} сум</b>",
      "en": "🔬 <b>For master's and PhD students</b>\n\nEnter your topic — get the research problem, relevance, hypothesis, "
-           "aim and objectives.\n\n💰 <b>{narx} coins</b>"},
+           "aim and objectives.\n\n💰 <b>{narx} UZS</b>"},
     {"key": "sardor", "narx2": None,
      "uz": "🧑‍🏫 <b>Guruh sardorimisiz?</b>\n\nYig'ilish bayonnomasi, tadbir ssenariysi, tarbiyaviy soat rejasi, "
-           "e'lon va hisobot — bir necha daqiqada Word'da.\n\n💰 <b>{narx} tanga</b>",
+           "e'lon va hisobot — bir necha daqiqada Word'da.\n\n💰 <b>{narx} so'm</b>",
      "ru": "🧑‍🏫 <b>Вы староста?</b>\n\nПротокол собрания, сценарий мероприятия, план воспитательного часа, объявление "
-           "и отчёт — за пару минут в Word.\n\n💰 <b>{narx} монеты</b>",
+           "и отчёт — за пару минут в Word.\n\n💰 <b>{narx} сум</b>",
      "en": "🧑‍🏫 <b>Are you a class leader?</b>\n\nMeeting minutes, event scripts, class hour plans, announcements and "
-           "reports — in Word in minutes.\n\n💰 <b>{narx} coins</b>"},
+           "reports — in Word in minutes.\n\n💰 <b>{narx} UZS</b>"},
 ]
 
 # «yangi» sanasi bor postlar — YANGI xizmat e'loni: navbatdagi slotda hali olmagan har bir foydalanuvchiga
@@ -306,68 +308,84 @@ POSTS.extend([
            "🏆 <b>Faxriy yorliq, tashakkurnoma, maqtov yorlig'i, sertifikat, diplom</b> — 8 xil chiroyli dizayn "
            "(rasmiy va bolalar uchun), chop etishga tayyor PDF + rasm. Butun sinfga — bir zumda, har biriga alohida ism bilan.\n"
            "🎓 <b>Dars to'plami</b> — mavzu yoki ma'ruza matningizdan tarqatma, savollar, javob kaliti va dars rejasi — "
-           "<b>{narx2} tanga</b>\n"
+           "<b>{narx2} so'm</b>\n"
            "📊 Natijalarni yuborsangiz — har o'quvchiga ballga mos yorliq va <b>shaxsiy maqtov matni</b>.\n\n"
-           "💰 Yorliq — <b>{narx} tangadan</b>",
+           "💰 Yorliq — <b>{narx} so'mdan</b>",
      "ru": "🏅 <b>Новый раздел: Поощрение!</b>\n\nДля учителей, воспитателей, наставников и старост:\n"
            "🏆 <b>Почётная грамота, благодарность, похвальный лист, сертификат, диплом</b> — 8 красивых дизайнов "
            "(официальные и детские), готовый к печати PDF + картинка. Для всего класса — сразу, каждому со своим именем.\n"
            "🎓 <b>Пакет к уроку</b> — по теме или тексту лекции: раздатка, вопросы, ключ ответов и план урока — "
-           "<b>{narx2} монет</b>\n"
+           "<b>{narx2} сум</b>\n"
            "📊 Отправьте результаты — каждому ученику грамота по баллам и <b>личный текст похвалы</b>.\n\n"
-           "💰 Грамота — <b>от {narx} монет</b>",
+           "💰 Грамота — <b>от {narx} сум</b>",
      "en": "🏅 <b>New section: Awards!</b>\n\nFor teachers, tutors, mentors and class leaders:\n"
            "🏆 <b>Certificates of honor, merit, appreciation, diplomas</b> — 8 beautiful designs (formal and for kids), "
            "print-ready PDF + image. For a whole class at once, each with their own name.\n"
            "🎓 <b>Lesson pack</b> — from a topic or your lecture: handout, questions, answer key and lesson plan — "
-           "<b>{narx2} coins</b>\n"
+           "<b>{narx2} UZS</b>\n"
            "📊 Send the results — every learner gets the right certificate and a <b>personal praise note</b>.\n\n"
-           "💰 Certificates — <b>from {narx} coins</b>"},
+           "💰 Certificates — <b>from {narx} UZS</b>"},
+    {"key": "katalog", "narx2": None, "yangi": "2026-12-02",
+     "uz": "📢 <b>Yangilik: narxlar endi oddiy so'mda!</b>\n\nTangalar o'rniga — tushunarli narx: taqdimot <b>{pptx} so'm</b>, "
+           "kurs ishi <b>{docx} so'm</b>. Balansingiz ham avtomatik so'mga o'tkazildi.\n\n"
+           "💬 Endi botga oddiy so'z bilan yozing — «ertaga seminarim bor, slayd kerak» — yordamchi mos xizmatni topib beradi.\n"
+           "💳 Hisobni to'ldirish: summani tanlaysiz → kartaga o'tkazasiz → chek rasmini yuborasiz.\n\n"
+           "📋 Barcha xizmatlar va narxlar — pastdagi tugmada.",
+     "ru": "📢 <b>Новое: цены теперь в обычных сумах!</b>\n\nВместо монет — понятные цены: презентация <b>{pptx} сум</b>, "
+           "курсовая <b>{docx} сум</b>. Ваш баланс тоже автоматически переведён в сумы.\n\n"
+           "💬 Теперь можно просто написать боту — «завтра семинар, нужны слайды» — помощник подберёт услугу.\n"
+           "💳 Пополнение: выбираете сумму → переводите на карту → отправляете фото чека.\n\n"
+           "📋 Все услуги и цены — по кнопке ниже.",
+     "en": "📢 <b>New: prices are now in plain UZS!</b>\n\nInstead of coins — clear prices: presentation <b>{pptx} UZS</b>, "
+           "course work <b>{docx} UZS</b>. Your balance was converted to UZS automatically.\n\n"
+           "💬 You can now simply write to the bot — «seminar tomorrow, need slides» — the assistant will find the service.\n"
+           "💳 Top up: choose an amount → transfer to the card → send a photo of the receipt.\n\n"
+           "📋 All services and prices — button below."},
     {"key": "rg_kart", "narx2": "rg_jadval", "yangi": "2026-11-27",
      "uz": "🎴 <b>Yangi: Taqdimot + savol kartochkalari</b>\n\nSeminar yoki darsda mavzu bo'yicha chiqish qilasizmi?\n"
            "1️⃣ Mavzuni yozing — bot taqdimot tayyorlaydi (yangi diagrammalar: tushunchalar sxemasi, sikl, piramida).\n"
            "2️⃣ Shu taqdimotdan <b>savol-javob kartochkalari</b>: varaqda 4–12 ta, shakli va rangi — o'zingiz tanlaysiz. "
            "Javob kartaning o'zida — guruhdoshlaringizdan so'rab, mavzuni mustahkamlaysiz.\n"
            "👥 O'qituvchilar uchun: mavzularni o'quvchilar guruhlariga taqsimlash — sanalar, rollar, rubrika — "
-           "<b>{narx2} tanga</b>\n\n💰 Kartochkalar — <b>{narx} tangadan</b>",
+           "<b>{narx2} so'm</b>\n\n💰 Kartochkalar — <b>{narx} so'mdan</b>",
      "ru": "🎴 <b>Новое: Презентация + карточки с вопросами</b>\n\nВыступаете на семинаре или уроке?\n"
            "1️⃣ Напишите тему — бот сделает презентацию (новые схемы: карта понятий, цикл, пирамида).\n"
            "2️⃣ По этой презентации — <b>карточки «вопрос–ответ»</b>: 4–12 на листе, форму и цвет выбираете сами. "
            "Ответ на карточке — спрашивайте одногруппников и закрепляйте тему.\n"
-           "👥 Для учителей: распределение тем по группам учеников — даты, роли, рубрика — <b>{narx2} монет</b>\n\n"
-           "💰 Карточки — <b>от {narx} монет</b>",
+           "👥 Для учителей: распределение тем по группам учеников — даты, роли, рубрика — <b>{narx2} сум</b>\n\n"
+           "💰 Карточки — <b>от {narx} сум</b>",
      "en": "🎴 <b>New: Presentation + question cards</b>\n\nGiving a talk in a seminar or lesson?\n"
            "1️⃣ Write the topic — the bot makes the presentation (new diagrams: concept map, cycle, pyramid).\n"
            "2️⃣ From it — <b>question-and-answer cards</b>: 4–12 per sheet, you choose shape and colour. "
            "The answer is on the card — quiz your classmates and lock in the topic.\n"
-           "👥 For teachers: assign topics to student groups — dates, roles, rubric — <b>{narx2} coins</b>\n\n"
-           "💰 Cards — <b>from {narx} coins</b>"},
+           "👥 For teachers: assign topics to student groups — dates, roles, rubric — <b>{narx2} UZS</b>\n\n"
+           "💰 Cards — <b>from {narx} UZS</b>"},
     {"key": "test", "narx2": None,
      "uz": "📝 <b>Test kerakmi? Kimga mo'ljallanganini ayting — qolganini bot qiladi</b>\n\n"
            "🎒 1-4 sinf · 📘 5-9 sinf · 🎓 10-11 sinf · 🏁 Abituriyent (DTM) · 🏛 Talaba · 👔 Mutaxassis\n\n"
            "✅ Mavzu yoki ma'ruza matningiz asosida\n✅ Oddiydan murakkabga (Bloom taksonomiyasi)\n"
            "✅ Har bir javob mustaqil tekshiriladi\n✅ 1, 2 yoki 4 variant — ko'chirib bo'lmaydi\n"
-           "✅ O'quvchiga — javobsiz test va javoblar varaqasi, o'qituvchiga — kalit va izohlar\n\n💰 <b>{narx} tanga</b>",
+           "✅ O'quvchiga — javobsiz test va javoblar varaqasi, o'qituvchiga — kalit va izohlar\n\n💰 <b>{narx} so'm</b>",
      "ru": "📝 <b>Нужен тест? Скажите, для кого — остальное сделает бот</b>\n\n"
            "🎒 1-4 класс · 📘 5-9 класс · 🎓 10-11 класс · 🏁 Абитуриент (ДТМ) · 🏛 Студент · 👔 Специалист\n\n"
            "✅ По теме или вашему тексту лекции\n✅ От простого к сложному (таксономия Блума)\n"
            "✅ Каждый ответ проверяется независимо\n✅ 1, 2 или 4 варианта — не списать\n"
-           "✅ Ученикам — тест без ответов и бланк, учителю — ключи и пояснения\n\n💰 <b>{narx} монет</b>",
+           "✅ Ученикам — тест без ответов и бланк, учителю — ключи и пояснения\n\n💰 <b>{narx} сум</b>",
      "en": "📝 <b>Need a test? Tell us who it's for — the bot does the rest</b>\n\n"
            "🎒 Grades 1-4 · 📘 5-9 · 🎓 10-11 · 🏁 Applicants · 🏛 Students · 👔 Professionals\n\n"
            "✅ From a topic or your own lecture text\n✅ Simple to complex (Bloom's taxonomy)\n"
            "✅ Every answer independently checked\n✅ 1, 2 or 4 versions — no copying\n"
-           "✅ Learners get a clean test and answer sheet, the teacher gets keys and explanations\n\n💰 <b>{narx} coins</b>"},
+           "✅ Learners get a clean test and answer sheet, the teacher gets keys and explanations\n\n💰 <b>{narx} UZS</b>"},
     {"key": "qayta", "narx2": None,
      "uz": "🔄 <b>Matningizni boshqa uslubda qayta yozib beramiz</b>\n\nAkademik, neytral yoki rasmiy uslubni tanlang — "
            "mazmun saqlanadi, jumlalar ravon va tushunarli bo'ladi. Ariza, xat, maqola yoki referat qismlari uchun qulay.\n\n"
-           "💰 <b>{narx} tanga</b>",
+           "💰 <b>{narx} so'm</b>",
      "ru": "🔄 <b>Перепишем ваш текст в другом стиле</b>\n\nВыберите академический, нейтральный или официальный стиль — "
            "смысл сохранится, фразы станут ясными и гладкими. Удобно для заявлений, писем, статей и рефератов.\n\n"
-           "💰 <b>{narx} монет</b>",
+           "💰 <b>{narx} сум</b>",
      "en": "🔄 <b>We'll rewrite your text in another style</b>\n\nChoose academic, neutral or formal — the meaning stays, "
            "the sentences become clear and smooth. Handy for applications, letters, articles and essays.\n\n"
-           "💰 <b>{narx} coins</b>"},
+           "💰 <b>{narx} UZS</b>"},
 ])
 YANGI_KUN = 45
 
@@ -405,16 +423,21 @@ def _mk() -> dict:
 def matn(uid: int, post: dict, til: str) -> str:
     narx = _A["narx"]
     t = post.get(til) or post["uz"]
-    pptx = max(1, narx.get("pptx", 5))
-    ref, xush = _A.get("ref_bonus", 10), _A.get("xush_bonus", 5)
-    return t.format(narx=narx.get(post["key"], ""), narx2=narx.get(post.get("narx2") or "", ""),
-                    ref=ref, xush=xush, ref5=ref * 5, taq=(ref * 5) // pptx)
+    pptx = max(1, int(narx.get("pptx", 4500)))
+    ref, xush = int(_A.get("ref_bonus", 9000)), int(_A.get("xush_bonus", 4500))
+    f = lambda v: _som(v) if isinstance(v, (int, float)) else v
+    return t.format(narx=f(narx.get(post["key"], "")), narx2=f(narx.get(post.get("narx2") or "", "")),
+                    ref=_som(ref), xush=_som(xush), ref5=_som(ref * 5), taq=(ref * 5) // pptx,
+                    pptx=_som(pptx), docx=_som(narx.get("docx", 0)))
 
 
 def klaviatura(post: dict, til: str) -> InlineKeyboardMarkup:
     kb = InlineKeyboardMarkup(row_width=1)
     if post["key"] == "kabinet":
         kb.add(InlineKeyboardButton(BTN_KAB.get(til, BTN_KAB["uz"]), callback_data="mk_go_kabinet"))
+    elif post["key"] == "katalog":
+        kb.add(InlineKeyboardButton({"uz": "📋 Xizmatlar va narxlar", "ru": "📋 Услуги и цены", "en": "📋 Services and prices"}
+                                    .get(til, "📋 Xizmatlar va narxlar"), callback_data="mk_go_katalog"))
     else:
         kb.add(InlineKeyboardButton(BTN_GO.get(til, BTN_GO["uz"]), callback_data=f"mk_go_{post['key']}"))
     kb.add(InlineKeyboardButton(BTN_OFF.get(til, BTN_OFF["uz"]), callback_data="mk_off"))
@@ -424,7 +447,7 @@ def klaviatura(post: dict, til: str) -> InlineKeyboardMarkup:
 def _posts_for_send() -> list:
     """Narxi topilmagan xizmat postlari (masalan o'chirilgan xizmat) chiqarib tashlanadi."""
     narx = _A["narx"]
-    return [p for p in POSTS if p["key"] in ("kabinet", "ilmiy") or p["key"] in narx]
+    return [p for p in POSTS if p["key"] in ("kabinet", "ilmiy", "katalog") or p["key"] in narx]
 
 
 def _yangi_postlar(posts: list) -> list:

@@ -1,5 +1,35 @@
 # Academic Bot — o'zgarishlar ro'yxati
 
+## 17.0-versiya (02.12.2026) — So'm tizimi, kartaga to'lov va admin tasdiqlashi, AI yordamchi, xizmatlar katalogi
+- 💱 **Tanga tizimi bekor qilindi — hamma narsa o'zbek so'mida** (`narxlar.py` — yagona narx manbai):
+  - O'tish kursi: **1 tanga = 890 so'm**. Bot birinchi ishga tushganda balanslar, to'lovlar tarixi va promokod bonuslari
+    bir marta ×890 qilib o'giriladi (`_som_migratsiya`, belgisi `meta.som_v1`; eski qiymatlar `meta.som_v1_zaxira` da saqlanadi).
+  - Narx siyosati: eski narx × 890, 500 so'mga yaxlitlangan (taqdimot 4 500, kurs ishi 10 500 / 22 000, BMI 31 000,
+    test 3 500 / 5 500 so'm va h.k.). Xush kelibsiz bonusi 4 500, referal 9 000, haftalik — 4 500 so'mgacha.
+  - Hisobni to'ldirish bonusi: birinchi to'lovga +20%, 50 000 so'mdan +10%, 100 000 so'mdan +20% (kattasi qo'llanadi).
+  - Barcha matnlar (3 tilda), tugmalar, kabinet, onboarding, admin buyruqlari, promokodlar va marketing postlari so'mga
+    o'tkazildi. Oylik obuna endi sotilmaydi (faol obunalar muddati tugaguncha amal qiladi).
+  - Eski «💳 Tanga to'ldirish» tugmasi (telefonda qolgan klaviaturalar) ham ishlaydi.
+- 💳 **Yangi to'lov oqimi** (`tolov.py`): summani tanlash (tayyor summalar, yetmayotgan summa yoki o'zi yozadi) → karta
+  raqami va aniq summa → foydalanuvchi FAQAT chek rasmini yuboradi → chek adminga keladi: «✅ Tasdiqlash», «✏️ Boshqa summa»,
+  «❌ Rad etish» (sababi bilan). Tasdiqlash ikki marta bosilsa ham bir marta qo'shiladi. Pul yetmagan har qanday xizmatda
+  avtomatik «💳 N so'm to'ldirish» tugmasi chiqadi. Admin: `/karta 8600 ... | Ism` — kartani o'rnatish, `/tolovlar` — kutilayotgan cheklar.
+- 🤖 **AI yordamchi** (`yordamchi.py`): foydalanuvchi menyudan tashqari nima yozsa (masalan «ertaga seminarim bor, slayd
+  kerak», «qanday to'layman»), bot tabiiy tilda javob beradi, mos xizmat(lar)ni narxi va «▶️ Ochish» tugmasi bilan taklif
+  qiladi, to'lov haqida so'rasa — to'ldirish tugmasi, boshqa savol — «👨‍💼 Adminga yozish».
+  - Gallyutsinatsiyaga qarshi: faqat katalog va FAQ asosida javob; katalogda yo'q xizmat kaliti tashlab yuboriladi;
+    narxni AI yozmaydi (AI matnidagi narx jumlalari o'chiriladi, narx dasturdan qo'yiladi); havola, @username, telefon va
+    karta raqamlari AI matnidan olib tashlanadi; foydalanuvchi matni «faqat ma'lumot» chegarasida; fan savollariga mazmunan
+    javob bermaydi — mos xizmatni taklif qiladi; limit (soatiga 20, kuniga 60); AI ishlamasa kalit so'zlar bo'yicha zaxira.
+- 📋 **Xizmatlar katalogi** (`katalog.py`): asosiy menyuning birinchi qatorida «📋 Xizmatlar va narxlar» va «💬 Savol berish»;
+  /xizmatlar, /narxlar. 5 bo'lim, har bir xizmat: nima beradi, kim uchun, narxi — 3 tilda, ochish tugmasi bilan.
+- 👨‍💼 **Adminga murojaat**: foydalanuvchi xabari (matn/rasm/fayl) adminga boradi, admin «↩️ Javob berish» bilan javob
+  yozadi, javob foydalanuvchiga yetkaziladi (/murojaat). (pyTelegramBotAPI 4.15 `copy_message` tugmani tashlab yuborgani
+  uchun tugma alohida xabarda.)
+- 🗂 **Faoliyat kanali**: AI yordamchiga savol va uning javobi (taklif qilingan xizmatlar bilan), katalog ochilishi,
+  to'lov summasi, chek rasmi, admin qarori, «mablag' yetmadi» holati, murojaat va admin javobi — hammasi kanalga yoziladi.
+- 📣 Marketing: barcha postlar so'mda; yangi e'lon posti «narxlar endi so'mda + yordamchi» (birinchi navbatda yuboriladi).
+
 ## 16.8-versiya (27.11.2026) — Snoskalar: yil va bet har doim, eski adabiyot kirillda; Taqdimot + savol kartochkalari; taqdimot sxemalari
 - 📎 **Kurs ishi snoskalari va adabiyotlar ro'yxati:**
   - Har bir snoskada **nashr yili ham, kitob beti ham** bo'ladi. Ro'yxatga faqat nashriyoti, yili va umumiy bet

@@ -38,7 +38,8 @@ log = logging.getLogger(__name__)
 # ═══════════════════════════════════════════════════════════════════
 # NARX VA TUGMALAR
 # ═══════════════════════════════════════════════════════════════════
-X.NARX.update({"bmi": 35, "himoya": 8, "amaliyot": 8})
+import narxlar as _N
+X.NARX.update({k: _N.NARX[k] for k in ("bmi", "himoya", "amaliyot")})
 for _til, _b in {
     "uz": {"bmi": "🎓 BMI (bitiruv ishi)", "himoya": "🛡 Himoyaga tayyorlov", "amaliyot": "📋 Amaliyot hisoboti"},
     "ru": {"bmi": "🎓 ВКР (дипломная)", "himoya": "🛡 Подготовка к защите", "amaliyot": "📋 Отчёт по практике"},
@@ -48,7 +49,7 @@ for _til, _b in {
 
 _TX = {
     "uz": {
-        "hm_start": ("🛡 <b>Himoyaga tayyorlov</b> — {narx} 🪙\n\n"
+        "hm_start": ("🛡 <b>Himoyaga tayyorlov</b> — {narx} so'm\n\n"
                      "Kurs ishi yoki bitiruv malakaviy ishingiz asosida tayyorlab beraman:\n"
                      "• 📊 <b>Himoya taqdimoti</b> (PPTX, 9-10 slayd): dolzarblik → maqsad va vazifalar → obyekt, "
                      "predmet, metodlar → natijalar (ishingizdagi jadval/grafik bilan) → takliflar → xulosa\n"
@@ -67,7 +68,7 @@ _TX = {
         "hm_done_doc": ("🎤 <b>Himoya nutqi, komissiya savollari va maslahatlar</b>\n\n"
                         "💡 Nutqni 2-3 marta ovoz chiqarib, soat bilan mashq qiling. Slayddagi raqamlar ishingizdagi "
                         "bilan bir xil ekanini tekshiring."),
-        "am_start": ("📋 <b>Amaliyot hisoboti</b> — {narx} 🪙\n\n"
+        "am_start": ("📋 <b>Amaliyot hisoboti</b> — {narx} so'm\n\n"
                      "OTM talablari bo'yicha to'liq hujjatlar to'plami (Word):\n"
                      "• 🏛 Titul varag'i\n• 📅 <b>Amaliyot kundaligi</b> — har ish kuni uchun sana va bajarilgan ishlar "
                      "(rahbar imzosi ustuni bilan)\n• 📝 <b>Hisobot</b>: kirish, tashkilot tavsifi, bajarilgan ishlar, "
@@ -100,7 +101,7 @@ _TX = {
                    "bitiruv": "🎓 Bitiruv oldi amaliyoti"},
     },
     "ru": {
-        "hm_start": ("🛡 <b>Подготовка к защите</b> — {narx} 🪙\n\n"
+        "hm_start": ("🛡 <b>Подготовка к защите</b> — {narx} сум\n\n"
                      "На основе вашей курсовой или ВКР подготовлю:\n"
                      "• 📊 <b>Презентацию для защиты</b> (PPTX, 9-10 слайдов): актуальность → цель и задачи → объект, "
                      "предмет, методы → результаты (с таблицами/графиками из работы) → рекомендации → заключение\n"
@@ -117,7 +118,7 @@ _TX = {
         "hm_done_ppt": "📊 <b>Презентация для защиты</b> — «{m}»",
         "hm_done_doc": ("🎤 <b>Речь на защиту, вопросы комиссии и советы</b>\n\n"
                         "💡 Прорепетируйте речь вслух 2-3 раза с таймером. Проверьте, что цифры на слайдах совпадают с работой."),
-        "am_start": ("📋 <b>Отчёт по практике</b> — {narx} 🪙\n\n"
+        "am_start": ("📋 <b>Отчёт по практике</b> — {narx} сум\n\n"
                      "Полный комплект документов (Word):\n• 🏛 Титульный лист\n• 📅 <b>Дневник практики</b> — дата и "
                      "выполненные работы по каждому рабочему дню (с графой для подписи руководителя)\n"
                      "• 📝 <b>Отчёт</b>: введение, характеристика организации, выполненные работы, навыки, проблемы и "
@@ -143,7 +144,7 @@ _TX = {
                    "bitiruv": "🎓 Преддипломная практика"},
     },
     "en": {
-        "hm_start": ("🛡 <b>Defense preparation</b> — {narx} 🪙\n\n"
+        "hm_start": ("🛡 <b>Defense preparation</b> — {narx} UZS\n\n"
                      "Based on your course work or graduation thesis I will prepare:\n"
                      "• 📊 <b>Defense slides</b> (PPTX, 9-10 slides): relevance → aim and objectives → object, subject, "
                      "methods → results (with tables/charts from your work) → recommendations → conclusion\n"
@@ -160,7 +161,7 @@ _TX = {
         "hm_done_ppt": "📊 <b>Defense presentation</b> — «{m}»",
         "hm_done_doc": ("🎤 <b>Defense speech, committee questions and tips</b>\n\n"
                         "💡 Rehearse the speech aloud 2-3 times with a timer. Check that the figures on the slides match your work."),
-        "am_start": ("📋 <b>Internship report</b> — {narx} 🪙\n\n"
+        "am_start": ("📋 <b>Internship report</b> — {narx} UZS\n\n"
                      "A complete document set (Word):\n• 🏛 Title page\n• 📅 <b>Internship diary</b> — date and tasks for "
                      "every working day (with a supervisor signature column)\n• 📝 <b>Report</b>: introduction, organisation "
                      "profile, work done, skills, problems and suggestions, conclusion\n• 🧾 Draft <b>reference letter</b> "

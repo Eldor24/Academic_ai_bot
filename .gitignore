@@ -8,6 +8,8 @@ serverga yuklash*.txt
 users.json
 users.json.bak
 users_*.json
+users.json.*
+*.tmp
 Baza_Zaxira/
 
 # ── Loglar ──

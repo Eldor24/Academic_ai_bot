@@ -42,7 +42,8 @@ import xizmatlar_yangi as X
 log = logging.getLogger(__name__)
 esc = lambda t: html.escape(str(t), quote=False)
 
-X.NARX.update({"test": 4, "test_katta": 6})
+import narxlar as _N
+X.NARX.update({k: _N.NARX[k] for k in ("test", "test_katta")})
 _CB_RE = re.compile(r"ts[a-z]_[a-z0-9]{1,12}")
 _HARF = "ABCD"
 
@@ -101,7 +102,7 @@ _TX = {
         "aud": "👥 <b>Test kimga mo'ljallangan?</b>",
         "a_bosh": "🎒 1-4 sinf", "a_orta": "📘 5-9 sinf", "a_yuqori": "🎓 10-11 sinf, litsey",
         "a_abit": "🏁 Abituriyent (DTM)", "a_talaba": "🏛 Talaba (OTM)", "a_mutax": "👔 Mutaxassis",
-        "son": "🔢 <b>Nechta savol?</b>\n\n💰 30 tagacha — {test} 🪙, 40-50 ta — {test_katta} 🪙",
+        "son": "🔢 <b>Nechta savol?</b>\n\n💰 30 tagacha — {test} so'm, 40-50 ta — {test_katta} so'm",
         "daraja": ("🧠 <b>Qiyinlik darajasi</b> (Bloom taksonomiyasi):\n\n"
                    "🟢 <b>Oson</b> — eslash va tushunish\n🟡 <b>O'rta</b> — tushunish va qo'llash\n"
                    "🔴 <b>Qiyin</b> — tahlil va baholash\n🌈 <b>Aralash</b> — oddiydan murakkabga (nazorat ishi uchun tavsiya)"),
@@ -130,7 +131,7 @@ _TX = {
         "aud": "👥 <b>Для кого тест?</b>",
         "a_bosh": "🎒 1-4 класс", "a_orta": "📘 5-9 класс", "a_yuqori": "🎓 10-11 класс, лицей",
         "a_abit": "🏁 Абитуриент (ДТМ)", "a_talaba": "🏛 Студент (вуз)", "a_mutax": "👔 Специалист",
-        "son": "🔢 <b>Сколько вопросов?</b>\n\n💰 До 30 — {test} 🪙, 40-50 — {test_katta} 🪙",
+        "son": "🔢 <b>Сколько вопросов?</b>\n\n💰 До 30 — {test} сум, 40-50 — {test_katta} сум",
         "daraja": ("🧠 <b>Уровень сложности</b> (таксономия Блума):\n\n"
                    "🟢 <b>Лёгкий</b> — запоминание и понимание\n🟡 <b>Средний</b> — понимание и применение\n"
                    "🔴 <b>Сложный</b> — анализ и оценка\n🌈 <b>Смешанный</b> — от простого к сложному (рекомендуется)"),
@@ -159,7 +160,7 @@ _TX = {
         "aud": "👥 <b>Who is the test for?</b>",
         "a_bosh": "🎒 Grades 1-4", "a_orta": "📘 Grades 5-9", "a_yuqori": "🎓 Grades 10-11",
         "a_abit": "🏁 University applicant", "a_talaba": "🏛 University student", "a_mutax": "👔 Professional",
-        "son": "🔢 <b>How many questions?</b>\n\n💰 Up to 30 — {test} 🪙, 40-50 — {test_katta} 🪙",
+        "son": "🔢 <b>How many questions?</b>\n\n💰 Up to 30 — {test} UZS, 40-50 — {test_katta} UZS",
         "daraja": ("🧠 <b>Difficulty</b> (Bloom's taxonomy):\n\n"
                    "🟢 <b>Easy</b> — remember and understand\n🟡 <b>Medium</b> — understand and apply\n"
                    "🔴 <b>Hard</b> — analyse and evaluate\n🌈 <b>Mixed</b> — simple to complex (recommended)"),
