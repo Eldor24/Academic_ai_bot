@@ -335,6 +335,8 @@ import ragbat
 import ragbat_kartochka
 import test_pro
 import uz_apostrof
+import alifbo           # 🔤 yangi o'zbek alifbosi (Ö Ğ Ş Ç) tanlovi
+import ilmiy_matn       # OAK talablari bo'yicha maqola va konferensiya tezisi
 uz_apostrof.ornat()   # o‘, g‘ va tutuq belgisi barcha Word/PowerPoint hujjatlarda standart ko'rinishda
 from security import sanitize_long_text, UnsafeFileError
 FLOOD_GUARD = security.install(
@@ -2693,7 +2695,8 @@ I18N = {
         ),
         "done_maqola": (
             "✅ <b>{ism}</b>, maqolangiz tayyor!\n\n"
-            "📐 Format: IMRAD xalqaro standart"
+            "📐 OAK jurnallari talabi: UO‘K, 3 tilda annotatsiya va kalit so‘zlar, IMRAD bo‘limlari, "
+            "matn ichida [1] havolalar, 12-16 ta adabiyot"
         ),
         "tezis_start": (
             "📋 <b>Ilmiy Tezis tayyorlaymiz!</b>\n\n"
@@ -2713,7 +2716,7 @@ I18N = {
             "⏱️ Taxminan 1-2 daqiqa..."
         ),
         "done_tezis": (
-            "✅ <b>{ism}</b>, tezisingiz tayyor!\n"
+            "✅ <b>{ism}</b>, tezisingiz tayyor!\n📐 Konferensiya to‘plami namunasi: 2-3 bet, yaxlit matn, [1] havolalar, 3-5 adabiyot\n"
         ),
         "maqola_lbl": "MAQOLA", "annotatsiya_lbl": "Annotatsiya",
         "kalit_lbl": "Kalit so'zlar",
@@ -3506,7 +3509,8 @@ I18N = {
         ),
         "done_maqola": (
             "✅ <b>{ism}</b>, ваша статья готова!\n\n"
-            "📐 Формат: международный стандарт IMRAD"
+            "📐 По требованиям ВАК: УДК, аннотация и ключевые слова на 3 языках, разделы IMRAD, "
+            "ссылки [1] в тексте, 12-16 источников"
         ),
         "tezis_start": "📋 <b>Создаём научный тезис!</b>\n\n✏️ Введите <b>тему</b>:",
         "ask_muallif_tezis": "✅ Тема принята!\n\n👤 Введите <b>ФИО автора</b> и <b>место работы</b>:",
@@ -3517,7 +3521,7 @@ I18N = {
             "⏱️ Примерно 1-2 минуты..."
         ),
         "done_tezis": (
-            "✅ <b>{ism}</b>, ваш тезис готов!\n"
+            "✅ <b>{ism}</b>, ваш тезис готов!\n📐 Формат сборника конференции: 2-3 стр., сплошной текст, ссылки [1], 3-5 источников\n"
         ),
         "maqola_lbl": "СТАТЬЯ", "annotatsiya_lbl": "Аннотация",
         "kalit_lbl": "Ключевые слова",
@@ -4204,7 +4208,8 @@ I18N = {
         ),
         "done_maqola": (
             "✅ <b>{ism}</b>, your article is ready!\n\n"
-            "📐 Format: International IMRAD Standard"
+            "📐 Journal format: UDC, abstract and keywords in 3 languages, IMRAD sections, "
+            "in-text [1] citations, 12-16 references"
         ),
         "tezis_start": "📋 <b>Creating an Academic Thesis!</b>\n\n✏️ Enter the <b>topic</b>:",
         "ask_muallif_tezis": "✅ Topic accepted!\n\n👤 Enter the <b>author's full name</b> and <b>workplace</b>:",
@@ -4214,7 +4219,7 @@ I18N = {
             "⏱️ Approximately 1-2 minutes..."
         ),
         "done_tezis": (
-            "✅ <b>{ism}</b>, your thesis is ready!\n"
+            "✅ <b>{ism}</b>, your thesis is ready!\n📐 Conference format: 2-3 pages, continuous text, [1] citations, 3-5 references\n"
         ),
         "maqola_lbl": "ARTICLE", "annotatsiya_lbl": "Abstract",
         "kalit_lbl": "Keywords",
@@ -5675,6 +5680,7 @@ JSON: {{"annotatsiya":"..."}}"""
 Foydalanuvchi talabi: "{so_rov}"
 Hajm: {hajm}. [ABZAS] bilan ajrat.
 Eski matn (qisqa): {old_text[:400]}
+{_v2_havola_qoidasi(inner.get("maqola_content", {}))}
 JSON: {{"{field}":"..."}}"""
             result = call_ai_json(prompt, f"{lbl} tahrir", max_tokens=2500)
             if result and field in result:
@@ -5695,6 +5701,7 @@ JSON: {{"{field}":"..."}}"""
 Foydalanuvchi talabi: "{so_rov}"
 Hajm: {hajm}.
 Eski matn: {old_text[:300]}
+{_v2_havola_qoidasi(inner.get("tezis_content", {}))}
 JSON: {{"{field}":"..."}}"""
         result = call_ai_json(prompt, f"Tezis {lbl} tahrir", max_tokens=1500)
         if result and field in result:
@@ -5746,6 +5753,15 @@ FAQAT JSON:
                 new_data["data"]["slides_data"][idx] = {k: v for k, v in result.items() if v not in (None, "")}
 
     return new_data
+
+
+def _v2_havola_qoidasi(content: dict) -> str:
+    """Yangi formatdagi maqola/tezis tahririda: matn ichidagi [n] havolalar adabiyotlar ro'yxatiga mos qolsin."""
+    if not isinstance(content, dict) or content.get("v") != 2 or not content.get("adabiyotlar"):
+        return ""
+    refs = "\n".join(f"{i}. {r}" for i, r in enumerate(content["adabiyotlar"][:20], 1))
+    return ("Manbalarga havolani matn ichida [raqam] yoki [raqam:bet] ko'rinishida qo'y (faqat shu ro'yxatdan, "
+            "manba o'ylab topma):\n" + refs)
 
 
 def hujjat_qayta_qur(cid: int, doc_data: dict, progress: "ProgressUpdater | None" = None) -> str:
@@ -6020,6 +6036,12 @@ def _maqola_dan_data(cid: int, params: dict, inner: dict,
     mavzu = params.get("mavzu", ""); muallif = params.get("muallif", "")
     otm = params.get("otm", ""); kalit = params.get("kalit", "")
     data = inner.get("maqola_content", {})
+    if data.get("v") == 2:                           # yangi (OAK) format — matn ichida [n] havolalar
+        til = til if til in ("uz", "ru", "en") else "uz"
+        data = ilmiy_matn.tayyorla(data, "maqola", til)
+        _sfx = {"uz": "_Maqola.docx", "ru": "_Statya.docx", "en": "_Article.docx"}.get(til, "_Maqola.docx")
+        return ilmiy_matn.maqola_docx(data, mavzu, muallif, otm, til, make_fname(mavzu, _sfx),
+                                      jadval=parse_and_insert_table)
 
     doc = Document()
     _fn_root(doc)
@@ -6135,6 +6157,11 @@ def _tezis_dan_data(cid: int, params: dict, inner: dict,
     mavzu = params.get("mavzu", ""); muallif = params.get("muallif", "")
     kalit = params.get("kalit", "")
     data = inner.get("tezis_content", {})
+    if data.get("v") == 2:                           # yangi format — bo'limlarsiz yaxlit tezis
+        til = til if til in ("uz", "ru", "en") else "uz"
+        data = ilmiy_matn.tayyorla(data, "tezis", til)
+        _sfx = {"uz": "_Tezis.docx", "ru": "_Tezis.docx", "en": "_Thesis.docx"}.get(til, "_Tezis.docx")
+        return ilmiy_matn.tezis_docx(data, mavzu, muallif, til, make_fname(mavzu, _sfx), kalit)
 
     doc = Document()
     _fn_root(doc)
@@ -10008,230 +10035,22 @@ def maqola_yaratish(cid: int, mavzu: str, muallif: str, otm: str, kalit: str,
     kalit   = sanitize_user_input(kalit,   max_len=200)
 
     til = holat[cid].get("til", "uz")
-    lang_cmd = {
-        "uz": "O'ZBEK tilida yoz. [ABZAS] va [JADVAL:] tizim belgilarini o'zgartirma!",
-        "ru": "Пиши ТОЛЬКО на РУССКОМ. Системные теги [ABZAS] и [JADVAL:] НЕ ИЗМЕНЯЙ!",   # ← ✅ KIRILL!
-        "en": "Write ONLY in ENGLISH. Do NOT modify system tags [ABZAS] and [JADVAL:]!",
-    }[til]
-
-    _maqola_intro = {
-        "uz": (f"Sen xalqaro Scopus/Web of Science indekslangan jurnallarda maqola chop ettirgan, 20 yillik tajribaga ega, kuchli akademik professor.\n"
-               f"'{mavzu}' mavzusida IMRAD xalqaro standartiga QAT'IY mos, 6-10 sahifali kuchli ilmiy maqola yoz.\n{lang_cmd}"),
-        "ru": (f"Ты опытный академический профессор с 20-летним стажем, публиковавший статьи в международных журналах, индексируемых в Scopus/Web of Science.\n"
-               f"Напиши научную статью объёмом 6-10 страниц, СТРОГО соответствующую международному стандарту IMRAD, на тему '{mavzu}'.\n{lang_cmd}"),
-        "en": (f"You are a strong academic professor with 20 years of experience, who has published articles in international journals indexed in Scopus/Web of Science.\n"
-               f"Write a 6-10 page scientific article STRICTLY following the international IMRAD standard on '{mavzu}'.\n{lang_cmd}"),
-    }.get(til, f"Sen professor. '{mavzu}' IMRAD maqola yoz. {lang_cmd}")
-
-    _maqola_hajm = {
-        "uz": ("HAJM (1500-3000 SO'Z):\n"
-               "1. annotatsiya — 150-200 so'z.\n"
-               "2. kirish — 300-350 so'z. 4 abzas [ABZAS] bilan.\n"
-               "3. adabiyot_metodlar — 300-350 so'z. 4 abzas [ABZAS] bilan.\n"
-               "4. natijalar — 300-400 so'z. Jadval bilan. 4-5 abzas. Foydalanuvchi o'z ma'lumotini bergan bo'lsa — FAQAT shu ma'lumotga tayan. Bermagan bo'lsa — o'tkazilmagan so'rovnoma/tajriba, respondentlar soni yoki foizlarni haqiqiy natija sifatida YOZMA: natijalarni adabiyotlar va rasmiy statistikani qiyosiy tahlili sifatida (manbasi bilan) bayon qil.\n"
-               "5. muhokama — 300-350 so'z. 4 abzas.\n"
-               "6. xulosa — 150-200 so'z. 2 abzas.\n"
-               "7. adabiyotlar — 8-12 ta manba, kamida 4 tasi xorijiy. Faqat haqiqatda mavjud manbalar; ishonching komil bo'lmasa kamroq yoz, manba o'ylab topma, DOI/URL to'qima."),
-        "ru": ("ОБЪЁМ (1500-3000 СЛОВ):\n"
-               "1. annotatsiya (аннотация) — 150-200 слов.\n"
-               "2. kirish (введение) — 300-350 слов. 4 абзаца через [ABZAS].\n"
-               "3. adabiyot_metodlar (лит. обзор и методы) — 300-350 слов. 4 абзаца.\n"
-               "4. natijalar (результаты) — 300-400 слов. С таблицей. 4-5 абзацев. Если пользователь дал свои данные — опирайся ТОЛЬКО на них. Если нет — НЕ выдавай непроведённые опросы/эксперименты, число респондентов или проценты за реальные: изложи результаты как сравнительный анализ литературы и официальной статистики (с источниками).\n"
-               "5. muhokama (обсуждение) — 300-350 слов. 4 абзаца.\n"
-               "6. xulosa (заключение) — 150-200 слов. 2 абзаца.\n"
-               "7. adabiyotlar (список литературы) — 8-12 источников, минимум 4 иностранных. Только реально существующие; если не уверен — меньше, не выдумывай источники, DOI и URL."),
-        "en": ("LENGTH (1500-3000 WORDS):\n"
-               "1. annotatsiya (abstract) — 150-200 words.\n"
-               "2. kirish (introduction) — 300-350 words. 4 paragraphs via [ABZAS].\n"
-               "3. adabiyot_metodlar (lit. review & methods) — 300-350 words. 4 paragraphs.\n"
-               "4. natijalar (results) — 300-400 words. With table. 4-5 paragraphs. If the user supplied data, rely ONLY on it. Otherwise do NOT present unconducted surveys/experiments, respondent counts or percentages as real: present results as a comparative analysis of literature and official statistics (with sources).\n"
-               "5. muhokama (discussion) — 300-350 words. 4 paragraphs.\n"
-               "6. xulosa (conclusion) — 150-200 words. 2 paragraphs.\n"
-               "7. adabiyotlar (references) — 8-12 sources, at least 4 foreign. Only sources that really exist; if unsure, list fewer — never invent sources, DOIs or URLs."),
-    }.get(til, "")
-
-    _maqola_qoidalar = {
-        "uz": ("IZCHILLIK: Kirish → Metodlar → Natijalar → Muhokama bir-birini mantiqan davom ettirsin.\n"
-               "JADVAL: natijalar qismida 1 ta. Format: [JADVAL:Sarlavha\\nUstun1|Ustun2|Ustun3\\nQ1|Q2|Q3\\nQ4|Q5|Q6]\n"
-               "SNOSKALAR: Har 3-4 abzasga 1 ta [N] havola — jami MAQOLADA 4-6 ta snoska bo'lsin.\n"
-               "TAQIQLANGAN: JSON ichida Enter, Markdown, \"...\".\n"
-               "ASL YOZUV VA XORIJIY MISOLLAR (JIDDIY SHART): Agar mavzu biron bir til yoki yozuv turiga "
-               "oid bo'lsa, o'sha tilning O'Z HARFLARI yoki SO'ZLARINI misol sifatida kiriting.\n"
-               "Sifat: Aniq faktlar va haqiqiy original tillardagi namunalar kiriting."),
-        "ru": ("ПОСЛЕДОВАТЕЛЬНОСТЬ: Введение → Методы → Результаты → Обсуждение логически продолжают друг друга.\n"
-               "ТАБЛИЦА: 1 таблица в разделе результатов. Формат: [JADVAL:Заголовок\\nСт1|Ст2|Ст3\\nЗн1|Зн2|Зн3]\n"
-               "СНОСКИ: По 1 ссылке [N] на каждые 3-4 абзаца — всего 4-6 сносок в СТАТЬЕ.\n"
-               "ЗАПРЕЩЕНО: Переносы строк в JSON, Markdown, \"...\".\n"
-               "ОРИГИНАЛЬНЫЕ ШРИФТЫ (ОБЯЗАТЕЛЬНО): Если тема связана с языком или системой письма — "
-               "включай ОРИГИНАЛЬНЫЕ символы или слова как примеры.\n"
-               "Качество: Точные факты и реальные примеры на оригинальных языках."),
-        "en": ("FLOW: Introduction → Methods → Results → Discussion must logically follow each other.\n"
-               "TABLE: 1 table in results section. Format: [JADVAL:Title\\nCol1|Col2|Col3\\nV1|V2|V3]\n"
-               "FOOTNOTES: 1 reference [N] per 3-4 paragraphs — total 4-6 footnotes in the ARTICLE.\n"
-               "FORBIDDEN: Line breaks in JSON, Markdown, \"...\".\n"
-               "ORIGINAL SCRIPTS (MANDATORY): If the topic involves a language or writing system — "
-               "include ORIGINAL letters or words as examples.\n"
-               "Quality: Accurate facts and real examples in original languages."),
-    }.get(til, "")
-
-    _maqola_json_tmpl = {
-        "uz": ('  "annotatsiya": "150-200 so\'zlik annotatsiya...",\n'
-               '  "kirish": "1-abzas...[1] [ABZAS] 2-abzas... [ABZAS] 3-abzas...[2] [ABZAS] 4-abzas...",\n'
-               '  "adabiyot_metodlar": "1-abzas...[3] [ABZAS] 2-abzas... [ABZAS] 3-abzas... [ABZAS] 4-abzas...",\n'
-               '  "natijalar": "1-abzas... [ABZAS] [JADVAL:Tadqiqot natijalari\\\\nKo\'rsatkich|Qiymat|Foiz\\\\n...] [ABZAS] 2-abzas...[4]",\n'
-               '  "muhokama": "1-abzas...[5] [ABZAS] 2-abzas... [ABZAS] 3-abzas... [ABZAS] 4-abzas...",\n'
-               '  "xulosa": "1-abzas...[6] [ABZAS] 2-abzas...",\n'
-               '  "snoskalar": {"1":"[Real manba 1]","2":"[Real manba 2]","3":"[Real manba 3]","4":"[Real manba 4]","5":"[Real manba 5]","6":"[Real manba 6]"},\n'
-               '  "adabiyotlar": ["1. [Real maqola 1]","2. [Real maqola 2]","3. [Real maqola 3]","4. [Real maqola 4]","5. [Real maqola 5]","6. [Real manba 6]","7. [Real manba 7]","8. [Real manba 8]","9. [Real manba 9]","10. [Real manba 10]","11. [Real manba 11]","12. [Real manba 12]"]'),
-        "ru": ('  "annotatsiya": "Аннотация 150-200 слов...",\n'
-               '  "kirish": "1-й абзац...[1] [ABZAS] 2-й абзац... [ABZAS] 3-й абзац...[2] [ABZAS] 4-й абзац...",\n'
-               '  "adabiyot_metodlar": "1-й абзац...[3] [ABZAS] 2-й абзац... [ABZAS] 3-й абзац... [ABZAS] 4-й абзац...",\n'
-               '  "natijalar": "1-й абзац... [ABZAS] [JADVAL:Результаты\\\\nПоказатель|Значение|Доля\\\\n...] [ABZAS] 2-й абзац...[4]",\n'
-               '  "muhokama": "1-й абзац...[5] [ABZAS] 2-й абзац... [ABZAS] 3-й абзац... [ABZAS] 4-й абзац...",\n'
-               '  "xulosa": "1-й абзац...[6] [ABZAS] 2-й абзац...",\n'
-               '  "snoskalar": {"1":"[Реальный источник 1]","2":"[Реальный источник 2]","3":"[Реальный источник 3]","4":"[Реальный источник 4]","5":"[Реальный источник 5]","6":"[Реальный источник 6]"},\n'
-               '  "adabiyotlar": ["1. [Реальная статья 1]","2. [Реальная статья 2]","3. [Реальная статья 3]","4. [Реальная статья 4]","5. [Реальная статья 5]","6. [Реальный источник 6]","7. [Реальный источник 7]","8. [Реальный источник 8]","9. [Реальный источник 9]","10. [Реальный источник 10]","11. [Реальный источник 11]","12. [Реальный источник 12]"]'),
-        "en": ('  "annotatsiya": "Abstract 150-200 words...",\n'
-               '  "kirish": "1st paragraph...[1] [ABZAS] 2nd paragraph... [ABZAS] 3rd paragraph...[2] [ABZAS] 4th paragraph...",\n'
-               '  "adabiyot_metodlar": "1st paragraph...[3] [ABZAS] 2nd paragraph... [ABZAS] 3rd paragraph... [ABZAS] 4th paragraph...",\n'
-               '  "natijalar": "1st paragraph... [ABZAS] [JADVAL:Research Results\\\\nIndicator|Value|Share\\\\n...] [ABZAS] 2nd paragraph...[4]",\n'
-               '  "muhokama": "1st paragraph...[5] [ABZAS] 2nd paragraph... [ABZAS] 3rd paragraph... [ABZAS] 4th paragraph...",\n'
-               '  "xulosa": "1st paragraph...[6] [ABZAS] 2nd paragraph...",\n'
-               '  "snoskalar": {"1":"[Real source 1]","2":"[Real source 2]","3":"[Real source 3]","4":"[Real source 4]","5":"[Real source 5]","6":"[Real source 6]"},\n'
-               '  "adabiyotlar": ["1. [Real article 1]","2. [Real article 2]","3. [Real article 3]","4. [Real article 4]","5. [Real article 5]","6. [Real source 6]","7. [Real source 7]","8. [Real source 8]","9. [Real source 9]","10. [Real source 10]","11. [Real source 11]","12. [Real source 12]"]'),
-    }.get(til, "")
-
-    prompt = f"""{_maqola_intro}
-
-{_maqola_hajm}
-
-{_maqola_qoidalar}
-
-JSON FORMATI:
-{{
-{_maqola_json_tmpl}
-}}"""
-
+    til = til if til in ("uz", "ru", "en") else "uz"
     if progress:
         progress.update(tx(cid, "prog_maqola1"))
-
-    data = call_ai_json(prompt, "Maqola", max_tokens=5000)
-
+    # OAK jurnallari namunasi: UO'K, 3 tilda annotatsiya, IMRAD bo'limlari, matn ichida [n] havolalar
+    raw = call_ai_json(ilmiy_matn.maqola_prompt(mavzu, muallif, otm, kalit, til), "Maqola",
+                       max_tokens=8000, temperature=0.5)
+    data = ilmiy_matn.tayyorla(raw, "maqola", til, kalit)
+    if len(data.get("adabiyotlar") or []) < 3 or not data.get("kirish"):
+        raise ValueError("Maqola to'liq chiqmadi")
     if progress:
         progress.update(tx(cid, "prog_maqola2"))
-
-    doc = Document()
-    _fn_root(doc)
-    ns_ = doc.styles["Normal"]
-    ns_.font.name = "Times New Roman"; ns_.font.size = DocxPt(14)
-    ns_.paragraph_format.line_spacing = 1.5
-    ns_.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    sec = doc.sections[0]
-    sec.page_width = Cm(21.0); sec.page_height = Cm(29.7)
-    sec.left_margin = Cm(3.0); sec.right_margin = Cm(1.5)
-    sec.top_margin = Cm(2.0); sec.bottom_margin = Cm(2.0)
-    add_footer_page_number(sec)
-
-    def _heading_imrad(text):
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_before = DocxPt(12); p.paragraph_format.space_after = DocxPt(6)
-        p.paragraph_format.keep_with_next = True
-        r = p.add_run(text.upper())
-        r.bold = True; r.font.size = DocxPt(14); r.font.name = "Times New Roman"
-        r.font.color.rgb = DocxRGB(0, 0, 0)
-
-    maqola_snoskalar = {str(k): str(v) for k, v in data.get("snoskalar", {}).items()
-                        if str(v).strip() and len(str(v)) > 15 and str(v) != "..."}
-    maqola_fn_id = [1]
-
-    # Bu ikkita o'zgaruvchi _write_blocks DAN TASHQARIDA e'lon qilinadi
-    # (maqola_snoskalar va maqola_fn_id allaqachon tashqarida bor)
-    snoska_keys = sorted(maqola_snoskalar.keys(), key=lambda x: int(x) if x.isdigit() else 0)
-    snoska_idx  = [0]       # ← TASHQARIDA — bir marta e'lon qilinadi
-    para_count  = [0]       # ← TASHQARIDA — barcha bo'limlar bo'yicha yig'iladi
-
-    def _write_blocks(text: str):
-        parts = re.split(r'(\[JADVAL:[^\]]*\])', text, flags=re.DOTALL)
-        for part in parts:
-            part_strip = part.strip()
-            if not part_strip: continue
-            if part_strip.startswith('[JADVAL:'):
-                parse_and_insert_table(doc, part_strip); continue
-            for chunk in part_strip.split("[ABZAS]"):
-                chunk = re.sub(r'\[\d+\]', '', chunk).strip()
-                chunk = clean_ai_text(chunk)
-                if len(chunk) < 15: continue
-                p = doc.add_paragraph()
-                p.paragraph_format.first_line_indent = Cm(1.25)
-                p.paragraph_format.space_before = DocxPt(0); p.paragraph_format.space_after = DocxPt(6)
-                p.paragraph_format.line_spacing = 1.5; p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-                r = p.add_run(chunk); r.font.name = "Times New Roman"; r.font.size = DocxPt(14)
-                para_count[0] += 1
-                if para_count[0] % 3 == 0 and snoska_idx[0] < len(snoska_keys):
-                    key = snoska_keys[snoska_idx[0]]
-                    txt = maqola_snoskalar.get(key, "")
-                    if txt:
-                        add_footnote(doc, p, txt, maqola_fn_id[0])
-                        maqola_fn_id[0] += 1; snoska_idx[0] += 1
-
-    p_title = doc.add_paragraph()
-    p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_title.paragraph_format.space_before = DocxPt(0); p_title.paragraph_format.space_after = DocxPt(6)
-    r_title = p_title.add_run(mavzu.upper())
-    r_title.bold = True; r_title.font.name = "Times New Roman"; r_title.font.size = DocxPt(14)
-
-    p_muallif = doc.add_paragraph()
-    p_muallif.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_muallif.paragraph_format.space_before = DocxPt(0); p_muallif.paragraph_format.space_after = DocxPt(2)
-    r_m = p_muallif.add_run(muallif); r_m.font.name = "Times New Roman"; r_m.font.size = DocxPt(12)
-
-    if otm:
-        p_otm = doc.add_paragraph(); p_otm.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_otm.paragraph_format.space_before = DocxPt(0); p_otm.paragraph_format.space_after = DocxPt(8)
-        r_o = p_otm.add_run(otm); r_o.font.name = "Times New Roman"; r_o.font.size = DocxPt(12)
-
-    ann_p = doc.add_paragraph()
-    ann_p.paragraph_format.space_before = DocxPt(8); ann_p.paragraph_format.space_after = DocxPt(4)
-    ann_p.paragraph_format.line_spacing = 1.5; ann_p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    r1 = ann_p.add_run(f"{tx(cid, 'annotatsiya_lbl')}: ")
-    r1.bold = True; r1.font.name = "Times New Roman"; r1.font.size = DocxPt(14)
-    r2 = ann_p.add_run(clean_ai_text(data.get("annotatsiya", "")))
-    r2.font.name = "Times New Roman"; r2.font.size = DocxPt(14)
-
-    kp = doc.add_paragraph(); kp.paragraph_format.space_before = DocxPt(0)
-    kp.paragraph_format.space_after = DocxPt(10); kp.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    rk1 = kp.add_run(f"{tx(cid, 'kalit_lbl')}: ")
-    rk1.bold = True; rk1.font.name = "Times New Roman"; rk1.font.size = DocxPt(14)
-    rk2 = kp.add_run(kalit); rk2.font.name = "Times New Roman"; rk2.font.size = DocxPt(14)
-
-    _heading_imrad(tx(cid, "kirish_imrad"))
-    _write_blocks(data.get("kirish", ""))
-    _heading_imrad(tx(cid, "adab_tahlil"))
-    _write_blocks(data.get("adabiyot_metodlar", ""))
-    _heading_imrad(tx(cid, "natijalar_lbl"))
-    _write_blocks(data.get("natijalar", ""))
-    _heading_imrad(tx(cid, "muhokama_lbl"))
-    _write_blocks(data.get("muhokama", ""))
-    _heading_imrad(tx(cid, "xulosa_imrad"))
-    _write_blocks(data.get("xulosa", ""))
-    _heading_imrad(tx(cid, "adabiyot_imrad"))
-
-    adabiyotlar_list = data.get("adabiyotlar", [])
-    if isinstance(adabiyotlar_list, dict):
-        adabiyotlar_list = list(adabiyotlar_list.values())
-    for ref in adabiyotlar_list:
-        ref = clean_ai_text(str(ref).strip())
-        if ref and len(ref) > 10 and ref not in ("...", "...."):
-            p = doc.add_paragraph()
-            p.paragraph_format.first_line_indent = Cm(-0.5); p.paragraph_format.left_indent = Cm(0.5)
-            p.paragraph_format.space_before = DocxPt(0); p.paragraph_format.space_after = DocxPt(4)
-            p.paragraph_format.line_spacing = 1.5
-            r = p.add_run(ref); r.font.name = "Times New Roman"; r.font.size = DocxPt(12)
-
-    fname_save = make_fname(mavzu, "_Maqola.docx")
-    doc.save(fname_save)
-    log.info(f"✅ MAQOLA saqlandi: {fname_save}")
+    _maqola_suffix = {"uz": "_Maqola.docx", "ru": "_Statya.docx", "en": "_Article.docx"}.get(til, "_Maqola.docx")
+    fname_save = ilmiy_matn.maqola_docx(data, mavzu, muallif, otm, til, make_fname(mavzu, _maqola_suffix),
+                                        jadval=parse_and_insert_table)
+    log.info(f"✅ MAQOLA saqlandi: {fname_save} | {len(data['adabiyotlar'])} manba, "
+             f"{ilmiy_matn.havola_soni(data)} havola")
     return fname_save, data   # <-- data ham qaytariladi
 
 
@@ -10247,194 +10066,19 @@ def tezis_yaratish(cid: int, mavzu: str, muallif: str, kalit: str,
     kalit   = sanitize_user_input(kalit,   max_len=200)
 
     til = holat[cid].get("til", "uz")
-    lang_cmd = {
-        "uz": "O'ZBEK tilida yoz. [ABZAS] tizim belgisini o'zgartirma!",
-        "ru": "Пиши ТОЛЬКО на РУССКОМ. Системный тег [ABZAS] НЕ ИЗМЕНЯЙ!",   # ← ✅ KIRILL!
-        "en": "Write ONLY in ENGLISH. Do NOT modify system tag [ABZAS]!",
-    }[til]
-
-    _tezis_intro = {
-    "uz": (f"Sen O'zbekiston ilmiy konferentsiyalari uchun tezis yozuvchi akademik professorsan.\n"
-           f"'{mavzu}' mavzusida FAQAT TEZIS yoz — bu MAQOLA EMAS!\n"
-           f"TEZIS = qisqa ilmiy xulosa (800-1200 so'z). IMRAD format TAQIQLANGAN.\n"
-           f"Kirish→Asosiy qism→Xulosa tuzilmasida yoz.\n{lang_cmd}"),
-    "ru": (f"Ты профессор, пишущий тезисы для научных конференций Узбекистана.\n"
-           f"Напиши ТОЛЬКО ТЕЗИС по теме '{mavzu}' — это НЕ СТАТЬЯ!\n"
-           f"ТЕЗИС = краткое научное резюме (800-1200 слов). Формат IMRAD ЗАПРЕЩЁН.\n"
-           f"Структура: Введение→Основная часть→Заключение.\n{lang_cmd}"),
-    "en": (f"You are a professor writing conference abstracts/theses.\n"
-           f"Write ONLY a THESIS on '{mavzu}' — this is NOT an article!\n"
-           f"THESIS = short scientific summary (800-1200 words). IMRAD format is FORBIDDEN.\n"
-           f"Structure: Introduction→Main Body→Conclusion.\n{lang_cmd}"),
-    }.get(til, f"Sen professor. '{mavzu}' FAQAT TEZIS yoz, maqola emas. {lang_cmd}")
-
-    _tezis_hajm = {
-        "uz": ("HAJM — 800-1200 SO'Z:\n"
-               "1. annotatsiya — 100-120 so'z.\n"
-               "2. kirish — 150-200 so'z. 2 abzas [ABZAS] bilan.\n"
-               "3. asosiy_qism — 450-600 so'z. 5 blok [ABZAS] bilan.\n"
-               "4. xulosa — 120-150 so'z. 2 abzas.\n"
-               "5. adabiyotlar — 5-7 ta haqiqatda mavjud manba (ishonching komil bo'lmasa kamroq; o'ylab topma).\n"
-               "6. ASL YOZUV VA XORIJIY MISOLLAR (JIDDIY SHART): Agar mavzu biron bir til yoki yozuv "
-               "turiga oid bo'lsa, o'sha tilning O'Z HARFLARI yoki SO'ZLARINI misol sifatida kiriting.\n"
-               "7. Sifat: Aniq faktlar va haqiqiy original tillardagi namunalar kiriting."),
-        "ru": ("ОБЪЁМ — 800-1200 СЛОВ:\n"
-               "1. annotatsiya (аннотация) — 100-120 слов.\n"
-               "2. kirish (введение) — 150-200 слов. 2 абзаца через [ABZAS].\n"
-               "3. asosiy_qism (основная часть) — 450-600 слов. 5 блоков через [ABZAS].\n"
-               "4. xulosa (заключение) — 120-150 слов. 2 абзаца.\n"
-               "5. adabiyotlar (список литературы) — 5-7 реально существующих источников (если не уверен — меньше; не выдумывай).\n"
-               "6. ОРИГИНАЛЬНЫЕ ШРИФТЫ (ОБЯЗАТЕЛЬНО): Если тема связана с языком или системой письма — "
-               "включай ОРИГИНАЛЬНЫЕ символы или слова как примеры.\n"
-               "7. Качество: Точные факты и реальные примеры на оригинальных языках."),
-        "en": ("LENGTH — 800-1200 WORDS:\n"
-               "1. annotatsiya (abstract) — 100-120 words.\n"
-               "2. kirish (introduction) — 150-200 words. 2 paragraphs via [ABZAS].\n"
-               "3. asosiy_qism (main body) — 450-600 words. 5 blocks via [ABZAS].\n"
-               "4. xulosa (conclusion) — 120-150 words. 2 paragraphs.\n"
-               "5. adabiyotlar (references) — 5-7 sources that really exist (fewer if unsure; never invent).\n"
-               "6. ORIGINAL SCRIPTS (MANDATORY): If the topic involves a language or writing system — "
-               "include ORIGINAL letters or words as examples.\n"
-               "7. Quality: Accurate facts and real examples in original languages."),
-    }.get(til, "")
-
-    _tezis_ban = {
-        "uz": (
-            'TAQIQLANGAN:\n'
-            '- JSON ichida Enter, Markdown, "..."\n'
-            '- [TEZIS_KIRISH], [KIRISH], [XULOSA], [ANNOTATSIYA] kabi teg yozish\n'
-            '- Bo\'lim sarlavhalarini matn ichiga yozish\n'
-            '- "Kirish:", "Xulosa:", "Asosiy qism:" kabi yorliqlar yozish'
-        ),
-        "ru": (
-            'ЗАПРЕЩЕНО:\n'
-            '- Переносы строк в JSON, Markdown, "..."\n'
-            '- Писать теги типа [TEZIS_KIRISH], [KIRISH], [XULOSA], [ANNOTATSIYA]\n'
-            '- Вставлять названия разделов внутри текста\n'
-            '- Писать метки "Введение:", "Заключение:", "Основная часть:"'
-        ),
-        "en": (
-            'FORBIDDEN:\n'
-            '- Line breaks in JSON, Markdown, "..."\n'
-            '- Writing tags like [TEZIS_KIRISH], [KIRISH], [XULOSA], [ANNOTATSIYA]\n'
-            '- Inserting section headings inside the text content\n'
-            '- Writing labels like "Introduction:", "Conclusion:", "Main Body:"'
-        ),
-        }.get(til, "")
-
-    _tezis_json_tmpl = {
-        "uz": ('  "annotatsiya": "100-120 so\'zlik annotatsiya...",\n'
-               '  "kirish": "150-200 so\'zlik kirish... [ABZAS] 2-abzas...",\n'
-               '  "asosiy_qism": "1-blok... [ABZAS] 2-blok... [ABZAS] 3-blok... [ABZAS] 4-blok... [ABZAS] 5-blok...",\n'
-               '  "xulosa": "1-abzas... [ABZAS] 2-abzas...",\n'
-               '  "adabiyotlar": ["1. [Real manba 1]","2. [Real manba 2]","3. [Real manba 3 (xorijiy)]","4. [Real manba 4]","5. [Real manba 5]","6. [Real manba 6]","7. [Real manba 7]"]'),
-        "ru": ('  "annotatsiya": "Аннотация 100-120 слов...",\n'
-               '  "kirish": "Введение 150-200 слов... [ABZAS] 2-й абзац...",\n'
-               '  "asosiy_qism": "1-й блок... [ABZAS] 2-й блок... [ABZAS] 3-й блок... [ABZAS] 4-й блок... [ABZAS] 5-й блок...",\n'
-               '  "xulosa": "1-й абзац... [ABZAS] 2-й абзац...",\n'
-               '  "adabiyotlar": ["1. [Реальный источник 1]","2. [Реальный источник 2]","3. [Реальный источник 3 (иностранный)]","4. [Реальный источник 4]","5. [Реальный источник 5]","6. [Реальный источник 6]","7. [Реальный источник 7]"]'),
-        "en": ('  "annotatsiya": "Abstract 100-120 words...",\n'
-               '  "kirish": "Introduction 150-200 words... [ABZAS] 2nd paragraph...",\n'
-               '  "asosiy_qism": "1st block... [ABZAS] 2nd block... [ABZAS] 3rd block... [ABZAS] 4th block... [ABZAS] 5th block...",\n'
-               '  "xulosa": "1st paragraph... [ABZAS] 2nd paragraph...",\n'
-               '  "adabiyotlar": ["1. [Real source 1]","2. [Real source 2]","3. [Real source 3 (foreign)]","4. [Real source 4]","5. [Real source 5]","6. [Real source 6]","7. [Real source 7]"]'),
-    }.get(til, "")
-
-    prompt = f"""{_tezis_intro}
-
-{_tezis_hajm}
-
-{_tezis_ban}
-JSON FORMATI:
-{{
-{_tezis_json_tmpl}
-}}"""
-
+    til = til if til in ("uz", "ru", "en") else "uz"
     if progress:
         progress.update(tx(cid, "prog_tezis1"))
-
-    data = call_ai_json(prompt, "Tezis", max_tokens=6000,temperature=0.3)
-
-    doc = Document()
-    _fn_root(doc)
-    ns_ = doc.styles["Normal"]
-    ns_.font.name = "Times New Roman"; ns_.font.size = DocxPt(14)
-    ns_.paragraph_format.line_spacing = 1.5
-    ns_.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    sec = doc.sections[0]
-    sec.page_width = Cm(21.0); sec.page_height = Cm(29.7)
-    sec.left_margin = Cm(3.0); sec.right_margin = Cm(1.5)
-    sec.top_margin = Cm(2.0); sec.bottom_margin = Cm(2.0)
-    add_footer_page_number(sec)
-
-    def _th(text, bold=True, sz=14, align=WD_ALIGN_PARAGRAPH.CENTER, sb=8, sa=6):
-        p = doc.add_paragraph(); p.alignment = align
-        p.paragraph_format.space_before = DocxPt(sb); p.paragraph_format.space_after = DocxPt(sa)
-        p.paragraph_format.keep_with_next = True
-        r = p.add_run(text)
-        r.bold = bold; r.font.size = DocxPt(sz); r.font.name = "Times New Roman"
-        r.font.color.rgb = DocxRGB(0, 0, 0)
-
-    def _bp(text: str):
-        p = doc.add_paragraph()
-        p.paragraph_format.first_line_indent = Cm(1.25)
-        p.paragraph_format.space_before = DocxPt(0); p.paragraph_format.space_after = DocxPt(6)
-        p.paragraph_format.line_spacing = 1.5; p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-        r = p.add_run(text); r.font.name = "Times New Roman"; r.font.size = DocxPt(14)
-
-    _th(mavzu.upper(), sz=14, bold=True, sb=0, sa=6)
-
-    mp = doc.add_paragraph(); mp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    mp.paragraph_format.space_before = DocxPt(0); mp.paragraph_format.space_after = DocxPt(10)
-    mr = mp.add_run(muallif); mr.italic = True
-    mr.font.name = "Times New Roman"; mr.font.size = DocxPt(14)
-
-    ann = doc.add_paragraph()
-    ann.paragraph_format.space_before = DocxPt(4); ann.paragraph_format.space_after = DocxPt(4)
-    ann.paragraph_format.line_spacing = 1.5; ann.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    ra1 = ann.add_run(f"{tx(cid, 'annotatsiya_lbl')}: ")
-    ra1.bold = True; ra1.font.name = "Times New Roman"; ra1.font.size = DocxPt(14)
-    ra2 = ann.add_run(clean_ai_text(data.get("annotatsiya", "")))
-    ra2.font.name = "Times New Roman"; ra2.font.size = DocxPt(14)
-
-    kp = doc.add_paragraph(); kp.paragraph_format.space_before = DocxPt(0)
-    kp.paragraph_format.space_after = DocxPt(10); kp.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    rk1 = kp.add_run(f"{tx(cid, 'kalit_lbl')}: ")
-    rk1.bold = True; rk1.font.name = "Times New Roman"; rk1.font.size = DocxPt(14)
-    rk2 = kp.add_run(kalit); rk2.font.name = "Times New Roman"; rk2.font.size = DocxPt(14)
-
-    _th(tx(cid, "tezis_kirish").upper(), sz=14, bold=True)
-    for chunk in data.get("kirish", "").split("[ABZAS]"):
-        chunk = clean_ai_text(chunk.strip())
-        if len(chunk) > 15: _bp(chunk)
-
-    _th(tx(cid, "tezis_asos").upper(), sz=14, bold=True)
-    for chunk in data.get("asosiy_qism", "").split("[ABZAS]"):
-        chunk = clean_ai_text(chunk.strip())
-        if len(chunk) > 15: _bp(chunk)
-
-    _th(tx(cid, "tezis_xulosa").upper(), sz=14, bold=True)
-    for chunk in data.get("xulosa", "").split("[ABZAS]"):
-        chunk = clean_ai_text(chunk.strip())
-        if len(chunk) > 15: _bp(chunk)
-
-    _th(tx(cid, "tezis_adab").upper(), sz=14, bold=True)
-    tezis_adabiyotlar = data.get("adabiyotlar", [])
-    if isinstance(tezis_adabiyotlar, dict):
-        tezis_adabiyotlar = list(tezis_adabiyotlar.values())
-    for ref in tezis_adabiyotlar:
-        ref = clean_ai_text(str(ref).strip())
-        if ref and len(ref) > 10 and ref not in ("...", "...."):
-            p = doc.add_paragraph()
-            p.paragraph_format.first_line_indent = Cm(-0.5); p.paragraph_format.left_indent = Cm(0.5)
-            p.paragraph_format.space_before = DocxPt(0); p.paragraph_format.space_after = DocxPt(4)
-            p.paragraph_format.line_spacing = 1.5
-            r = p.add_run(ref); r.font.name = "Times New Roman"; r.font.size = DocxPt(14)
-
-    fname = make_fname(mavzu, "_Tezis.docx")
-    doc.save(fname)
-    log.info(f"✅ TEZIS saqlandi: {fname}")
-    return fname,data
+    # Konferensiya to'plami namunasi: sarlavha, muallif/muassasa, annotatsiya, yaxlit matn, 3-5 adabiyot
+    raw = call_ai_json(ilmiy_matn.tezis_prompt(mavzu, muallif, kalit, til), "Tezis", max_tokens=5000,
+                       temperature=0.4)
+    data = ilmiy_matn.tayyorla(raw, "tezis", til, kalit)
+    if not (data.get("kirish") or data.get("asosiy_qism")):
+        raise ValueError("Tezis to'liq chiqmadi")
+    _tezis_suffix = {"uz": "_Tezis.docx", "ru": "_Tezis.docx", "en": "_Thesis.docx"}.get(til, "_Tezis.docx")
+    fname = ilmiy_matn.tezis_docx(data, mavzu, muallif, til, make_fname(mavzu, _tezis_suffix), kalit)
+    log.info(f"✅ TEZIS saqlandi: {fname} | {len(data.get('adabiyotlar') or [])} manba")
+    return fname, data
 
 
 # ═══════════════════════════════════════════════
@@ -11640,6 +11284,10 @@ def kabinet_kb(cid: int):
     m.add(
         InlineKeyboardButton(tx(cid, "btn_til_ozgartir"), callback_data="kabinet_til_ozgartir")
     )
+    try:
+        m.add(alifbo.kabinet_tugma(cid))          # 🔤 Joriy / yangi alifbo
+    except Exception:
+        pass
     return m
 
 def kabinet_til_kb():
@@ -11838,9 +11486,9 @@ def h_promo(msg):
     
     XABARLAR = {
         True: {
-            "uz": f"🎉 <b>Promokod qabul qilindi!</b>\n\n🎁 <b>+{natija} so'm</b> hisobingizga qo'shildi!\n\nJoriy balans: <b>{get_coins(cid)} so'm</b>",
-            "ru": f"🎉 <b>Промокод принят!</b>\n\n🎁 <b>+{natija} сум</b> добавлено на счёт!\n\nТекущий баланс: <b>{get_coins(cid)} сум</b>",
-            "en": f"🎉 <b>Promo code accepted!</b>\n\n🎁 <b>+{natija} UZS</b> added to your balance!\n\nCurrent balance: <b>{get_coins(cid)} UZS</b>",
+            "uz": f"🎉 <b>Promokod qabul qilindi!</b>\n\n🎁 <b>+{_som_fmt(natija)} so'm</b> hisobingizga qo'shildi!\n\nJoriy balans: <b>{get_coins(cid)} so'm</b>",
+            "ru": f"🎉 <b>Промокод принят!</b>\n\n🎁 <b>+{_som_fmt(natija)} сум</b> добавлено на счёт!\n\nТекущий баланс: <b>{get_coins(cid)} сум</b>",
+            "en": f"🎉 <b>Promo code accepted!</b>\n\n🎁 <b>+{_som_fmt(natija)} UZS</b> added to your balance!\n\nCurrent balance: <b>{get_coins(cid)} UZS</b>",
         },
         False: {
             "not_found": {
@@ -12151,7 +11799,7 @@ def h_admin_newpromo(msg):
             f"⏰ Tugash: <b>{tugash}</b>\n"
             f"{shart_matn}\n"
             f"📢 Foydalanuvchilarga e'lon:\n"
-            f"<code>/promo {kod}</code> — {bonus} so'm bonus!",
+            f"<code>/promo {kod}</code> — {_som_fmt(bonus)} so'm bonus!",
             parse_mode="HTML"
         )
     else:
@@ -14200,9 +13848,9 @@ def h_promo_qabul(msg):
     
     XABARLAR = {
         True: {
-            "uz": f"🎉 <b>Promokod qabul qilindi!</b>\n\n🎁 <b>+{natija} so'm</b> hisobingizga qo'shildi!\n\nJoriy balans: <b>{get_coins(cid)} so'm</b>",
-            "ru": f"🎉 <b>Промокод принят!</b>\n\n🎁 <b>+{natija} сум</b> добавлено на счёт!\n\nТекущий баланс: <b>{get_coins(cid)} сум</b>",
-            "en": f"🎉 <b>Promo code accepted!</b>\n\n🎁 <b>+{natija} UZS</b> added to your balance!\n\nCurrent balance: <b>{get_coins(cid)} UZS</b>",
+            "uz": f"🎉 <b>Promokod qabul qilindi!</b>\n\n🎁 <b>+{_som_fmt(natija)} so'm</b> hisobingizga qo'shildi!\n\nJoriy balans: <b>{get_coins(cid)} so'm</b>",
+            "ru": f"🎉 <b>Промокод принят!</b>\n\n🎁 <b>+{_som_fmt(natija)} сум</b> добавлено на счёт!\n\nТекущий баланс: <b>{get_coins(cid)} сум</b>",
+            "en": f"🎉 <b>Promo code accepted!</b>\n\n🎁 <b>+{_som_fmt(natija)} UZS</b> added to your balance!\n\nCurrent balance: <b>{get_coins(cid)} UZS</b>",
         },
         False: {
             "not_found": {"uz": "❌ Promokod topilmadi yoki xato kiritildi.", "ru": "❌ Промокод не найден.", "en": "❌ Promo code not found."},
@@ -21127,6 +20775,11 @@ yordamchi.register(bot)
 # Rus/ingliz tilidagi foydalanuvchilar uchun eski o'zbekcha qattiq yozilgan xabarlar tarjimasi
 tarjima_shim.install(bot, _mk_til)
 
+# 🔤 Yangi o'zbek alifbosi (O'RQ-1184): /alifbo tanlovi + o'zbekcha hujjat ostida «Yangi alifboda olish» tugmasi
+alifbo.setup(get_db=lambda: users_db, db_lock=USERS_DB_LOCK, mark_dirty=_mark_dirty, til_of=_mk_til,
+             log_action=log_action)
+alifbo.register(bot)
+
 marketing.setup(
     bot=bot, get_db=lambda: users_db, db_lock=USERS_DB_LOCK, mark_dirty=_mark_dirty, narx=DOC_NARX,
     til_of=_mk_til, open_service=_mk_open_service, admin_id=ADMIN_ID, tz=pytz.timezone("Asia/Tashkent"),
@@ -21324,6 +20977,7 @@ def setup_bot_commands():
     commands = [
     BotCommand("start",   "Botni ishga tushirish / Asosiy menyu"),
     BotCommand("kabinet", "Shaxsiy kabinet va statistika"),
+    BotCommand("alifbo", "Yangi o'zbek alifbosi (Ö Ğ Ş Ç) tanlovi"),
     BotCommand("topup",   "Hisobni to'ldirish"),
     BotCommand("xizmatlar", "Barcha xizmatlar va narxlar (so'mda)"),
     BotCommand("murojaat", "Adminga yozish"),

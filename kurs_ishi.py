@@ -420,6 +420,15 @@ def _adab_text_sub(adab: list, nums: list | None) -> str:
     return "\n".join(f"{n}. {adab[n - 1]['matn']}" for n in nums if 1 <= n <= len(adab))
 
 
+def _havola_oraligi(plan: dict, adab: list | None) -> str:
+    """Bitta paragrafdagi havolalar soni: jami snoskalar ≤ adabiyotlar soni (≤ 100) bo'lishi uchun."""
+    n = sum(len(b.get("rejalar") or []) for b in (plan.get("boblar") or [])) or 1
+    lim = min(len(adab or []), 100) or 15
+    hi = max(1, min(5, lim // n))
+    lo = max(1, min(3, hi - 1))
+    return f"{lo}-{hi}" if lo < hi else str(hi)
+
+
 def _manba_taqsimoti(adab: list, tasks: list, har: int = 5) -> dict:
     """Har paragrafga turli manbalar biriktiriladi — bitta muallif butun ish bo'ylab takrorlanib ketmaydi."""
     citable = [i + 1 for i, a in enumerate(adab) if a.get("tur") != "internet"]
@@ -557,7 +566,8 @@ Oxirgi abzas — paragraf bo'yicha qisqa xulosa.
 iqtibos keltirilgan HAR BIR gapdan keyin, nuqtadan oldin [raqam:bet] qo'y — raqam quyidagi ro'yxatdagi tartib raqami,
 bet — o'sha fikr kitobning qaysi betida ekanligi (masalan [12:45]). Havolasiz olim fikri bo'lmasin: agar fikr qaysi
 asardan ekanini bilmasang — olim nomini yozma, fikrni umumiy ilmiy qarash sifatida ber.
-Paragrafda 3-5 ta havola, imkon qadar har biri boshqa manbaga.
+Paragrafda {_havola_oraligi(plan, adab)} ta havola, imkon qadar har biri boshqa manbaga (butun ishdagi snoskalar soni
+adabiyotlar ro'yxatidagi manbalar sonidan oshmasligi kerak).
 Faqat shu paragrafga ajratilgan quyidagi manbalardan foydalan (boshqa paragraflar boshqa manbalardan foydalanadi):
 {_adab_text_sub(adab, manbalar)}
 
@@ -1456,6 +1466,9 @@ def generate(cid: int, p: dict, progress=None) -> tuple[str, dict]:
     prog(T["format"].format(bet=h["bet"]))
     _snoska_nazorati(cid, p, plan, adab, data, taqsimot)
     _ish_turi_tuzat(data, p)
+    olindi = snoska_cheklovi(data)                   # snoskalar ≤ foydalanilgan adabiyotlar soni (≤ 100)
+    if olindi:
+        log.info(f"[{cid}] Snoska cheklovi: {olindi} ta ortiqcha snoska olib tashlandi")
     hisobot = snoska_hisobot(data)
     log.info(f"[{cid}] Snoska nazorati: {hisobot}")
 
@@ -2732,8 +2745,87 @@ def _render_table(doc, b: dict):
             _set_font(pp.add_run(val), b.get("size", 12))
 
 
+SNOSKA_MAX = 100        # butun ishdagi snoskalar soni: ko'pi bilan foydalanilgan adabiyotlar soni va 100 tadan oshmaydi
+
+
+def snoska_limiti(n_adab: int) -> int:
+    return max(0, min(int(n_adab or 0), SNOSKA_MAX))
+
+
+def snoska_tanlash(manbalar: list, lim: int, muhim: set | None = None) -> set:
+    """Matndagi havolalar ketma-ketligidan (har biri — manba kaliti) qaysilari snoska bo'lib qolishini tanlaydi:
+    1) olim/muallif fikri keltirilgan gaplardagi havolalar (`muhim`) — fikr havolasiz qolmasin;
+    2) hali keltirilmagan har bir manbaning birinchi havolasi — ro'yxatdagi manbalar matnda ko'rinsin;
+    3) qolgan o'rinlar — takroriy havolalar orasidan ish bo'ylab teng oraliqda."""
+    if len(manbalar) <= lim:
+        return set(range(len(manbalar)))
+    keep, seen = set(), set()
+    for i in sorted(muhim or ()):
+        if len(keep) < lim:
+            keep.add(i)
+            seen.add(manbalar[i])
+    for i, m in enumerate(manbalar):
+        if m not in seen and len(keep) < lim:
+            seen.add(m)
+            keep.add(i)
+    qolgan = [i for i in range(len(manbalar)) if i not in keep]
+    joy = lim - len(keep)
+    if joy > 0 and qolgan:                            # takroriy havolalar ish bo'ylab teng oraliqda
+        step = len(qolgan) / joy
+        keep.update(qolgan[int(j * step)] for j in range(joy))
+    return keep
+
+
+def snoska_cheklovi(data: dict) -> int:
+    """Snoskalar umumiy soni adabiyotlar ro'yxatidagi manbalar sonidan (va 100 dan) oshmasin.
+    Masalan, 37 ta adabiyot bo'lsa — 37 tagacha snoska. Avval har bir manbaning birinchi havolasi saqlanadi
+    (har manba kamida bir marta keltiriladi), qolgan o'rinlar takroriy havolalar orasidan ish bo'ylab teng
+    taqsimlanadi; ortiqcha belgilar matndan olib tashlanadi. Olib tashlangan snoskalar sonini qaytaradi."""
+    adab = (data.get("plan") or {}).get("adabiyotlar") or []
+    lim = snoska_limiti(len(adab))
+    occ, muhim = [], set()                            # (rj, k, manba) — matndagi tartibda
+    for bi in range(data.get("bob_soni", 0)):
+        for rj in (data.get(f"bob{bi + 1}_data") or {}).get("rejalar", []) or []:
+            sn = {str(k): v for k, v in (rj.get("snoskalar") or {}).items()}
+            sm = {str(k): v for k, v in (rj.get("snoska_manba") or {}).items()}
+            for bl in rj.get("matn", "").split(" [ABZAS] "):
+                for g in _gaplar(bl):
+                    olim = bool(_ISM_RE.search(re.sub(r"\[\d+\]", "", g)))
+                    for k in re.findall(r"\[(\d+)\]", g):
+                        if k not in sn:
+                            continue
+                        if olim:                      # gapdagi birinchi havola — olim fikrining manbasi
+                            muhim.add(len(occ))
+                            olim = False
+                        occ.append((rj, k, sm.get(k) or re.sub(r"\s*[–-]\s*(B|Б|С|P)\.\s*\d+\.?$", "",
+                                                              _clean(sn[k])).rstrip(" .")))
+    if len(occ) <= lim:
+        return 0
+    keep = snoska_tanlash([m for _, _, m in occ], lim, muhim)
+    ochir: dict = {}
+    for i, (rj, k, _) in enumerate(occ):
+        if i not in keep:
+            ochir.setdefault(id(rj), (rj, set()))[1].add(k)
+    n = 0
+    for rj, ks in ochir.values():
+        def rep(mm, ks=ks):
+            return "" if mm.group(1) in ks else mm.group(0)
+        rj["matn"] = re.sub(r"\[(\d+)\]", rep, rj.get("matn", ""))
+        for k in ks:
+            for d in (rj.get("snoskalar"), rj.get("snoska_manba")):
+                if isinstance(d, dict):
+                    d.pop(k, None)
+                    try:
+                        d.pop(int(k), None)
+                    except Exception:
+                        pass
+            n += 1
+    return n
+
+
 def build_docx(data: dict, out_path: str, page_map: dict | None = None) -> dict:
     """data (v2) dan Word hujjati: avval sahifalar aniq hisoblanadi, keyin mundarija raqamlari bilan yoziladi."""
+    snoska_cheklovi(data)                            # snoskalar ≤ adabiyotlar soni (≤ 100)
     t = data.get("titul", {})
     B, toc, meta = _flow(data, "99")
     page_of, jami = SH.paginate(B)

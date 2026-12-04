@@ -79,11 +79,17 @@ T = {
         "masala_wait": "🧮 Masala yechilmoqda... (20-60 soniya)",
         "masala_bad": "⚠️ Masala matni yoki rasmini yuboring.",
         "mustaqil_otm": "🗂 <b>Mustaqil ish</b> — {narx} so'm\n\n🏛 OTM nomini yozing:",
+        "mustaqil_fak": ("🏢 Fakultet va kafedrangizni yozing (titulda chiqadi):\n"
+                         "<code>Filologiya fakulteti, O'zbek tili kafedrasi</code>"),
+        "mustaqil_tekshir": ("👨‍🏫 Tekshiruvchi o'qituvchi (unvoni va ism-familiyasi):\n<code>dots. Karimov A.</code>\n"
+                             "Bilmasangiz — o'tkazib yuboring, titulda chiziq qoladi."),
+        "mustaqil_hudud": ("📍 Titul pastidagi <b>hudud</b>ni tanlang (masalan «Toshkent – {yil}») yoki o'zingiz "
+                           "yozing (viloyat, shahar yoki tuman):"),
         "mustaqil_fan": "📘 Fan nomini yozing:",
         "mustaqil_mavzu": "📝 Mustaqil ish mavzusini yozing:",
         "mustaqil_ism": "👤 Ism-familiyangiz va guruhingiz (masalan: Aliyev Sardor, 201-guruh):",
         "mustaqil_uslub": "📚 Adabiyotlar ro'yxati qaysi standartda bo'lsin?",
-        "mustaqil_wait": "🗂 Mustaqil ish yozilmoqda... (1-2 daqiqa)",
+        "mustaqil_wait": "🗂 Mustaqil ish yozilmoqda... (2-3 daqiqa)",
         "mustaqil_done": ("✅ <b>Mustaqil ish tayyor!</b>\n\n"
                           "⚠️ Adabiyotlar ro'yxatidagi manbalarni Google Scholar yoki kutubxona orqali "
                           "albatta tekshirib chiqing: AI ba'zan yil yoki nashriyotni noto'g'ri yozishi mumkin."),
@@ -121,11 +127,16 @@ T = {
         "masala_wait": "🧮 Решаю задачу... (20-60 секунд)",
         "masala_bad": "⚠️ Отправьте текст или фото задачи.",
         "mustaqil_otm": "🗂 <b>Самостоятельная работа</b> — {narx} сум\n\n🏛 Напишите название вуза:",
+        "mustaqil_fak": "🏢 Факультет и кафедра (для титула):\n<code>Филологический факультет, кафедра русского языка</code>",
+        "mustaqil_tekshir": ("👨‍🏫 Преподаватель, который проверяет (звание и ФИО):\n<code>доц. Каримов А.</code>\n"
+                             "Если не знаете — пропустите, на титуле останется линия."),
+        "mustaqil_hudud": ("📍 Выберите <b>город/регион</b> для нижней строки титула (например «Ташкент – {yil}») "
+                           "или напишите свой:"),
         "mustaqil_fan": "📘 Название предмета:",
         "mustaqil_mavzu": "📝 Тема работы:",
         "mustaqil_ism": "👤 ФИО и группа (например: Алиев Сардор, гр. 201):",
         "mustaqil_uslub": "📚 В каком стандарте оформить список литературы?",
-        "mustaqil_wait": "🗂 Пишу работу... (1-2 минуты)",
+        "mustaqil_wait": "🗂 Пишу работу... (2-3 минуты)",
         "mustaqil_done": ("✅ <b>Работа готова!</b>\n\n⚠️ Обязательно проверьте источники через Google Scholar "
                           "или библиотеку: ИИ может ошибиться в годе или издательстве."),
         "err": "❌ Произошла ошибка. Монеты возвращены. Попробуйте ещё раз.",
@@ -162,11 +173,16 @@ T = {
         "masala_wait": "🧮 Solving... (20-60 seconds)",
         "masala_bad": "⚠️ Send the problem as text or a photo.",
         "mustaqil_otm": "🗂 <b>Independent work</b> — {narx} UZS\n\n🏛 University name:",
+        "mustaqil_fak": "🏢 Faculty and department (for the title page):\n<code>Faculty of Philology, Department of English</code>",
+        "mustaqil_tekshir": ("👨‍🏫 Teacher who checks the work (title and name):\n<code>Assoc. Prof. A. Karimov</code>\n"
+                             "Not sure? Skip it — a blank line stays on the title page."),
+        "mustaqil_hudud": ("📍 Choose the <b>city/region</b> for the bottom of the title page (e.g. «Tashkent – {yil}») "
+                           "or type your own:"),
         "mustaqil_fan": "📘 Subject:",
         "mustaqil_mavzu": "📝 Topic:",
         "mustaqil_ism": "👤 Your name and group (e.g. Sardor Aliyev, group 201):",
         "mustaqil_uslub": "📚 Which reference style?",
-        "mustaqil_wait": "🗂 Writing your paper... (1-2 minutes)",
+        "mustaqil_wait": "🗂 Writing your paper... (2-3 minutes)",
         "mustaqil_done": ("✅ <b>Your paper is ready!</b>\n\n⚠️ Please verify every reference in Google Scholar or a "
                           "library: AI can get a year or publisher wrong."),
         "err": "❌ Something went wrong. The amount was refunded to your balance. Please try again.",
@@ -957,10 +973,43 @@ def mustaqil_boshlash(msg):
     if not _coins_ok(cid, "mustaqil"):
         return
     _new_session(cid, "mustaqil", "mi_otm")
+    for k in ("mi_fak", "mi_tekshir", "mi_hudud"):
+        _api.update_holat(cid, k, "")
     _send(cid, _t(cid, "mustaqil_otm", narx=NARX["mustaqil"]), reply_markup=_api.back_kb(cid))
 
 
-def _mi_step(field: str, nxt: str, ask_key: str, mx: int, mn: int = 2):
+def _skip_kb(cid, data: str):
+    qt = getattr(_api, "qtalab", None) or {}
+    til = _til(cid)
+    txt = (qt.get("skip") or {}).get(til) or {"uz": "⏭ O'tkazib yuborish", "ru": "⏭ Пропустить",
+                                               "en": "⏭ Skip"}.get(til, "⏭")
+    kb = InlineKeyboardMarkup()
+    kb.add(InlineKeyboardButton(txt, callback_data=data))
+    return kb
+
+
+def _mi_keyingi(cid: int, nxt: str):
+    """Keyingi qadam savoli (qadamlar: otm → fakultet/kafedra → fan → mavzu → ism/guruh → tekshiruvchi → hudud →
+    adabiyot uslubi → qo'shimcha talablar)."""
+    _api.update_holat(cid, "qadam", nxt)
+    if nxt == "mi_uslub":
+        kb = InlineKeyboardMarkup(row_width=3)
+        kb.add(InlineKeyboardButton("GOST 7.1", callback_data="mi_uslub_gost"),
+               InlineKeyboardButton("APA 7", callback_data="mi_uslub_apa"),
+               InlineKeyboardButton("MLA 9", callback_data="mi_uslub_mla"))
+        _send(cid, _t(cid, "mustaqil_uslub"), reply_markup=kb)
+    elif nxt == "mi_fak":
+        _send(cid, _t(cid, "mustaqil_fak"), reply_markup=_skip_kb(cid, "mi_skip_fak"))
+    elif nxt == "mi_tekshir":
+        _send(cid, _t(cid, "mustaqil_tekshir"), reply_markup=_skip_kb(cid, "mi_skip_tek"))
+    elif nxt == "mi_hudud":
+        _mi_hudud_sora(cid)
+    else:
+        key = {"mi_fan": "mustaqil_fan", "mi_mavzu": "mustaqil_mavzu", "mi_ism": "mustaqil_ism"}[nxt]
+        _send(cid, _t(cid, key), reply_markup=_api.back_kb(cid))
+
+
+def _mi_step(field: str, nxt: str, ask_key: str = "", mx: int = 200, mn: int = 2):
     def handler(msg):
         cid = msg.chat.id
         if _api.is_back(msg):
@@ -969,16 +1018,74 @@ def _mi_step(field: str, nxt: str, ask_key: str, mx: int, mn: int = 2):
         if not ok:
             _send(cid, err, reply_markup=_api.back_kb(cid)); return
         _api.update_holat(cid, field, msg.text.strip())
-        _api.update_holat(cid, "qadam", nxt)
-        if nxt == "mi_uslub":
-            kb = InlineKeyboardMarkup(row_width=3)
-            kb.add(InlineKeyboardButton("GOST 7.1", callback_data="mi_uslub_gost"),
-                   InlineKeyboardButton("APA 7", callback_data="mi_uslub_apa"),
-                   InlineKeyboardButton("MLA 9", callback_data="mi_uslub_mla"))
-            _send(cid, _t(cid, ask_key), reply_markup=kb)
-        else:
-            _send(cid, _t(cid, ask_key), reply_markup=_api.back_kb(cid))
+        _mi_keyingi(cid, nxt)
     return handler
+
+
+def _mi_skip(call):
+    """«O'tkazib yuborish»: fakultet/kafedra yoki tekshiruvchi titulda bo'sh chiziq bo'lib qoladi."""
+    cid = call.message.chat.id
+    _bot.answer_callback_query(call.id)
+    kerak, field, nxt = {"mi_skip_fak": ("mi_fak", "mi_fak", "mi_fan"),
+                         "mi_skip_tek": ("mi_tekshir", "mi_tekshir", "mi_hudud")}.get(call.data, (None, None, None))
+    if not kerak or _qadam(cid) != kerak:
+        return
+    with contextlib.suppress(Exception):
+        _bot.edit_message_reply_markup(cid, call.message.message_id, reply_markup=None)
+    _api.update_holat(cid, field, "")
+    _mi_keyingi(cid, nxt)
+
+
+def _shaharlar():
+    import kurs_ishi
+    return kurs_ishi.SHAHARLAR
+
+
+def _mi_hudud_sora(cid: int):
+    """Titul pastidagi hudud: OTM nomidan taxmin qilingan shahar birinchi turadi, istalganini tanlash yoki yozish mumkin."""
+    import kurs_ishi
+    til = _til(cid)
+    h = _api.holat.get(cid, {})
+    nomlar = [x[til] for x in _shaharlar()]
+    taklif = kurs_ishi.shahar_aniqla(h.get("mi_otm", ""), til)
+    tartib = [taklif] + [n for n in nomlar if n != taklif]
+    kb = InlineKeyboardMarkup(row_width=3)
+    kb.add(*[InlineKeyboardButton(("📍 " if i == 0 else "") + n,
+                                  callback_data=f"mi_hd_{nomlar.index(n) if n in nomlar else 0}")
+             for i, n in enumerate(tartib)])
+    _api.update_holat(cid, "qadam", "mi_hudud")
+    _send(cid, _t(cid, "mustaqil_hudud", yil=matn_norm.joriy_yil()), reply_markup=kb)
+
+
+def _mi_hudud_cb(call):
+    cid = call.message.chat.id
+    _bot.answer_callback_query(call.id)
+    if _qadam(cid) != "mi_hudud":
+        return
+    with contextlib.suppress(Exception):
+        _bot.edit_message_reply_markup(cid, call.message.message_id, reply_markup=None)
+    sh = _shaharlar()
+    try:
+        nom = sh[int(call.data.rsplit("_", 1)[1])][_til(cid)]
+    except Exception:
+        nom = sh[0][_til(cid)]
+    _api.update_holat(cid, "mi_hudud", nom)
+    _send(cid, f"📍 <b>{security.esc(nom)} – {matn_norm.joriy_yil()}</b>")
+    _mi_keyingi(cid, "mi_uslub")
+
+
+def _mi_hudud_txt(msg):
+    cid = msg.chat.id
+    if _api.is_back(msg):
+        return
+    ok, err = _api.validate_input(cid, msg.text or "", max_len=60, min_len=2)
+    if not ok:
+        _send(cid, err); return
+    nom = matn_norm.normallashtir(msg.text, "shahar", _til(cid))    # «andijon shahri - 2026» → «Andijon»
+    _api.update_holat(cid, "mi_hudud", nom or msg.text.strip())
+    _send(cid, f"📍 <b>{security.esc(nom or msg.text.strip())} – {matn_norm.joriy_yil()}</b>")
+    _mi_keyingi(cid, "mi_uslub")
+
 
 
 def _fmt_ref(r: dict, uslub: str, til: str = "uz") -> str:
@@ -1096,47 +1203,235 @@ def _mi_talab_input(msg):
     _mi_start(cid)
 
 
+_MI_L = {
+    "uz": dict(ish="MUSTAQIL ISH", fan_line="«{x}» FANIDAN", fak="fakulteti", kaf="kafedrasi", mavzu="MAVZU:",
+               bajardi="Bajardi:", talaba="{g}-guruh talabasi", tekshirdi="Tekshirdi:", reja="REJA:",
+               kirish="KIRISH", xulosa="XULOSA", adab="FOYDALANILGAN ADABIYOTLAR",
+               r_kirish="Kirish", r_xulosa="Xulosa", r_adab="Foydalanilgan adabiyotlar",
+               dolzarb="Mavzuning dolzarbligi.", maqsad="Mustaqil ishning maqsadi —",
+               vazifa="Mustaqil ishning vazifalari:",
+               tuzilish="Ishning tuzilishi. Mustaqil ish kirish, {n} ta savol, xulosa va foydalanilgan adabiyotlar "
+                        "ro'yxatidan ({a} ta manba) iborat."),
+    "ru": dict(ish="САМОСТОЯТЕЛЬНАЯ РАБОТА", fan_line="ПО ДИСЦИПЛИНЕ «{x}»", fak="Факультет", kaf="Кафедра",
+               mavzu="ТЕМА:", bajardi="Выполнил(а):", talaba="студент(ка) группы {g}", tekshirdi="Проверил(а):",
+               reja="ПЛАН:", kirish="ВВЕДЕНИЕ", xulosa="ЗАКЛЮЧЕНИЕ", adab="СПИСОК ИСПОЛЬЗОВАННОЙ ЛИТЕРАТУРЫ",
+               r_kirish="Введение", r_xulosa="Заключение", r_adab="Список использованной литературы",
+               dolzarb="Актуальность темы.", maqsad="Цель работы —", vazifa="Задачи работы:",
+               tuzilish="Структура работы. Работа состоит из введения, {n} вопросов, заключения и списка "
+                        "использованной литературы ({a} источников)."),
+    "en": dict(ish="INDEPENDENT WORK", fan_line="SUBJECT: «{x}»", fak="Faculty", kaf="Department",
+               mavzu="TOPIC:", bajardi="Completed by:", talaba="student of group {g}", tekshirdi="Checked by:",
+               reja="OUTLINE:", kirish="INTRODUCTION", xulosa="CONCLUSION", adab="REFERENCES",
+               r_kirish="Introduction", r_xulosa="Conclusion", r_adab="References",
+               dolzarb="Relevance of the topic.", maqsad="The aim of the work is", vazifa="Objectives of the work:",
+               tuzilish="Structure of the work. The work consists of an introduction, {n} sections, a conclusion and "
+                        "a list of references ({a} sources)."),
+}
+
+
+def _mi_titul(cid: int, til: str) -> dict:
+    """Foydalanuvchi kiritgan titul ma'lumotlarini ajratib, bir xil ko'rinishga keltiradi."""
+    h = dict(_api.holat.get(cid, {}))
+    N = matn_norm.normallashtir
+    s = lambda k, n=200: _api.sanitize(h.get(k, "") or "", n)
+    fak = kaf = ""
+    qism = [x.strip() for x in re.split(r"[,;\n]+", s("mi_fak", 250)) if x.strip()]
+    for x in qism:
+        if re.search(r"kafedra|кафедр|department", x, re.I):
+            kaf = kaf or x
+        elif re.search(r"fakultet|факультет|faculty", x, re.I):
+            fak = fak or x
+    rest = [x for x in qism if x not in (fak, kaf)]
+    if rest and not fak:
+        fak = rest.pop(0)
+    if rest and not kaf:
+        kaf = rest.pop(0)
+    ism_xom = s("mi_ism", 150)
+    guruh = ""
+    bo = [x.strip() for x in re.split(r"[,;\n]+", ism_xom) if x.strip()]
+    for x in list(bo):
+        if re.search(r"\d", x) and len(bo) > 1:
+            guruh = N(x, "guruh", til)
+            bo.remove(x)
+            break
+    if not guruh:                                    # «Aliyev Sardor 201-guruh»
+        m = re.search(r"\b([A-Za-zА-Яа-я]{0,4}-?\d{2,4}[A-Za-zА-Яа-я\-]{0,4})(?:\s*-?\s*(guruh\w*|гр\w*|group))?\s*$",
+                      ism_xom, re.I)
+        if m and len(ism_xom[:m.start()].split()) >= 2:
+            guruh = N(m.group(1), "guruh", til)
+            bo = [ism_xom[:m.start()]]
+    otm = s("mi_otm", 200)
+    return {
+        "otm": N(otm, "otm", til) if otm else "",
+        "fak": N(fak, "fakultet", til, strip=(til == "uz")) if fak else "",
+        "kaf": N(kaf, "kafedra", til, strip=(til == "uz")) if kaf else "",
+        "fan": N(s("mi_fan", 150), "fan", til),
+        "mavzu": N(s("mi_mavzu", 300), "mavzu", til),
+        "ism": N(" ".join(bo), "ism", til),
+        "guruh": guruh,
+        "tekshir": N(s("mi_tekshir", 150), "rahbar", til) if s("mi_tekshir", 150) else "",
+        "hudud": s("mi_hudud", 60) or __import__("kurs_ishi").shahar_aniqla(otm, til),
+    }
+
+
+def _mi_refs_fix(refs: list) -> list:
+    """Ro'yxat: avval me'yoriy hujjatlar, so'ng kitob/maqolalar (alifbo bo'yicha), oxirida internet manbalar."""
+    out = []
+    for r in refs or []:
+        if isinstance(r, dict) and str(r.get("nom", "")).strip():
+            r = dict(r)
+            r["tur"] = str(r.get("tur") or "kitob").lower()
+            out.append(r)
+    return out[:15]
+
+
+def _mi_tartib(refs: list) -> list:
+    """Adabiyotlar ro'yxatidagi tartib (indekslar): qonunlar → kitob/maqolalar (alifbo) → veb."""
+    def grp(r):
+        t = r.get("tur", "")
+        return 0 if t.startswith(("qonun", "farmon", "normativ")) else (2 if t.startswith("veb") else 1)
+    key = lambda i: (grp(refs[i]), (str((refs[i].get("mualliflar") or [""])[0]) or str(refs[i].get("nom"))).lower())
+    return sorted(range(len(refs)), key=key)
+
+
+def _mi_snoska(r: dict, bet, til: str) -> str:
+    """GOST snoska: «Familiya I.O. Asar. — Toshkent: Nashriyot, 2020. — B. 45.»"""
+    pg = {"uz": "B.", "ru": "С.", "en": "P."}.get(til, "B.")
+    r2 = dict(r)
+    tur = str(r.get("tur", ""))
+    if tur.startswith("maqola"):
+        if bet:
+            r2["betlar"] = str(bet)
+    else:
+        r2["betlar"] = ""
+    s = _fmt_ref(r2, "gost", til).rstrip(". ")
+    if bet and not tur.startswith(("maqola", "veb", "qonun", "farmon", "normativ")):
+        s += f". — {pg} {bet}"
+    return s + "."
+
+
+def _mi_intext(r: dict, bet, uslub: str, til: str) -> str:
+    """APA/MLA: matn ichidagi havola — (Familiya, 2020, p. 45) / (Familiya 45)."""
+    au = [str(a).strip() for a in (r.get("mualliflar") or []) if str(a).strip()]
+    fam = re.split(r"[\s,]+", au[0])[0] if au else (str(r.get("nom", ""))[:40].rstrip(" .") or "?")
+    if len(au) == 2:
+        fam += (" & " if uslub == "apa" else " and ") + re.split(r"[\s,]+", au[1])[0]
+    elif len(au) > 2:
+        fam += " et al."
+    if uslub == "mla":
+        return f" ({fam}{(' ' + str(bet)) if bet else ''})"
+    yil = str(r.get("yil", "")).strip() or "n.d."
+    return f" ({fam}, {yil}{(', p. ' + str(bet)) if bet else ''})"
+
+
+_REF_RE = re.compile(r"\s*\[(\d+)(?:\s*:\s*(\d+))?\]")
+
+
 def _mi_start(cid: int):
     _api.update_holat(cid, "qadam", "mi_jarayon")
     h = dict(_api.holat.get(cid, {}))
     uslub = h.get("mi_uslub_tanlov", "gost")
     til = _til(cid)
-    otm = _api.sanitize(h.get("mi_otm", ""), 200)
-    fan = _api.sanitize(h.get("mi_fan", ""), 150)
-    mavzu = _api.sanitize(h.get("mi_mavzu", ""), 300)
-    ism = _api.sanitize(h.get("mi_ism", ""), 150)
+    tt = _mi_titul(cid, til)
+    talab = security.sanitize_long_text(h.get("qosh_talab") or "", 3000)
+    talab_txt = (f"\nO'QITUVCHI / FOYDALANUVCHI TALABLARI (albatta hisobga ol):\n{talab}\n") if talab else ""
+    fan, mavzu = tt["fan"], tt["mavzu"]
 
     def worker(cid, prog):
-        prompt = f"""Sen oliy ta'lim bo'yicha tajribali ilmiy rahbarsan. {LANG_CMD[til]}
-"{fan}" fanidan "{mavzu}" mavzusida talaba uchun MUSTAQIL ISH matnini yoz (hajmi 8-10 bet, ~3000 so'z).
-Akademik uslub, aniq faktlar, mantiqiy ketma-ketlik. O'zbekiston kontekstini o'rinli joyda qo'sh.
+        import concurrent.futures as cf
+        import kurs_ishi
+        # 1) Reja, kirish va haqiqiy adabiyotlar
+        plan = _ai_json(f"""Sen oliy ta'lim muassasasida "{fan}" fanidan dars beradigan tajribali o'qituvchisan. {LANG_CMD[til]}
+Talaba uchun "{mavzu}" mavzusida MUSTAQIL ISH (hajmi 12-15 bet) tayyorlanmoqda. O'zbekiston OTMlaridagi
+haqiqiy mustaqil ishlar tuzilishi: titul, reja, kirish, 3 ta asosiy savol (reja bandlari), xulosa,
+foydalanilgan adabiyotlar ro'yxati. Hozir REJA, KIRISH va ADABIYOTLAR kerak.{talab_txt}
+REJA: mavzuni to'liq ochadigan 3 ta savol (nazariy asos → tahlil/holat → amaliyot va takomillashtirish yo'llari),
+har biriga 3 ta qisqa band (shu savolda yoritiladigan masalalar). Savollar mavzu nomini takrorlamasin.
+KIRISH: dolzarblik (2 abzas, har biri 90-120 so'z; O'zbekistondagi islohotlar va me'yoriy hujjatlar bilan bog'la —
+faqat haqiqatda mavjud va aniq bilgan hujjatlarni tilga ol), maqsad (bitta gap), vazifalar (3-4 ta, fe'l bilan).
+ADABIYOTLAR: 8-12 ta. FAQAT haqiqatda mavjud, taniqli manbalar: mavzuga oid qonun/farmon (aniq bilsang),
+darsliklar, o'quv qo'llanmalar, monografiyalar, ilmiy maqolalar, rasmiy saytlar. Ishonching komil bo'lmagan manbani
+yozma, uydirma DOI/URL/bet yozma. "bet_soni" — kitobning umumiy beti (bilmasang bo'sh).
+FAQAT JSON:
+{{"reja":[{{"savol":"...","bandlar":["...","...","..."]}}],
+ "kirish":{{"dolzarblik":["1-abzas","2-abzas"],"maqsad":"...","vazifalar":["...","...","..."]}},
+ "adabiyotlar":[{{"tur":"qonun|kitob|maqola|veb","mualliflar":["Familiya I.O."],"nom":"...","yil":"2020",
+   "shahar":"Toshkent","nashriyot":"...","jurnal":"","son":"","betlar":"","bet_soni":"","url":""}}]}}
+Markdown ishlatma.""", 6000)
+        reja = [r for r in (plan.get("reja") or []) if isinstance(r, dict) and str(r.get("savol", "")).strip()][:4]
+        if len(reja) < 2:
+            raise ValueError("Mustaqil ish rejasi chiqmadi")
+        refs = _mi_refs_fix(plan.get("adabiyotlar"))
+        for r in refs:                                   # kitob: umumiy bet soni ro'yxatda ko'rsatiladi
+            if not r.get("betlar") and str(r.get("bet_soni", "")).strip().isdigit() and not r["tur"].startswith("maqola"):
+                r["betlar"] = str(r["bet_soni"]).strip()
+        lim = kurs_ishi.snoska_limiti(len([r for r in refs if not r["tur"].startswith("veb")]) or len(refs))
+        har = max(1, min(4, lim // max(1, len(reja))))
+        ref_txt = "\n".join(f"{i + 1}. {_fmt_ref(r, 'gost', til)}" for i, r in enumerate(refs))
+        savollar = "\n".join(f"{i + 1}. {r['savol']}" for i, r in enumerate(reja))
 
-ADABIYOTLAR: 5-10 ta. FAQAT haqiqatda mavjud, taniqli manbalar (darsliklar, qonunlar, mashhur maqolalar,
-rasmiy saytlar). Ishonching komil bo'lmagan manbani yozma — sonini to'ldirish uchun manba o'ylab topma.
-Uydirma DOI, URL, sahifa raqami yozma (bilmasang "betlar" va "url" bo'sh qolsin).
-RAQAMLAR: statistikani faqat taniqli manbadan, manbasi va yili bilan keltir; bilmasang raqam to'qima.
+        # 2) Asosiy qism — har bir savol alohida (parallel)
+        def bolim(i):
+            r = reja[i]
+            bandlar = "\n".join(f"  - {b}" for b in (r.get("bandlar") or [])[:4])
+            d = _ai_json(f"""Sen "{fan}" fanidan tajribali o'qituvchisan. {LANG_CMD[til]}
+"{mavzu}" mavzusidagi mustaqil ishning {i + 1}-savolini yoz: «{r['savol']}».
+Ishning rejasi:
+{savollar}
+Shu savolda yoritiladigan masalalar:
+{bandlar}
+Boshqa savollardagi masalalarni takrorlama.{talab_txt}
+HAJM: 5 ta abzas, har biri 130-170 so'z. Ilmiy-akademik uslub: ta'riflar, olimlarning qarashlari (faqat haqiqiy),
+dalillar, O'zbekiston amaliyotidan misollar, sabab-oqibat tahlili. Oxirgi abzas — shu savol bo'yicha qisqa xulosa.
+«Ushbu bo'limda» bilan boshlama, savol nomini takrorlama.
+HAVOLALAR: olim fikri, ta'rif yoki iqtibos keltirilgan gapdan keyin, nuqtadan oldin [raqam:bet] qo'y
+(raqam — quyidagi ro'yxatdagi tartib raqami, bet — asarning tegishli beti, masalan [3:45]; bilmasang [3]).
+Shu savolda {har} tadan ko'p havola qo'yma, imkon qadar har biri boshqa manbaga. Ro'yxatda yo'q manbaga havola qilma;
+fikr qaysi asardan ekanini bilmasang — olim nomini yozma.
+{ref_txt}
+ANIQLIK: raqam va statistikani faqat aniq bilsang, manbasi bilan yoz; uydirma so'rovnoma/tajriba yozma.
+FAQAT JSON: {{"paragraflar":["1-abzas","2-abzas","3-abzas","4-abzas","5-abzas"]}}""", 5000)
+            return [str(x).strip() for x in (d.get("paragraflar") or []) if len(str(x).strip()) > 20]
 
-FAQAT JSON qaytar:
-{{
- "reja": ["Kirish", "1. ...", "2. ...", "3. ...", "Xulosa", "Foydalanilgan adabiyotlar"],
- "kirish": "mavzuning dolzarbligi, maqsad va vazifalar (2-3 abzas, abzaslar orasida \\n\\n)",
- "boblar": [{{"nomi": "1. Bob nomi", "matn": "4-6 abzas, abzaslar \\n\\n bilan"}}],
- "xulosa": "2-3 abzas",
- "adabiyotlar": [{{"tur": "kitob|maqola|qonun|veb", "mualliflar": ["Familiya I.O."], "nom": "...",
-                  "yil": "2020", "shahar": "Toshkent", "nashriyot": "...", "jurnal": "", "son": "",
-                  "betlar": "", "url": ""}}]
-}}
-boblar soni 3 ta. Markdown ishlatma."""
-        data = _ai_json(prompt, 8000)
+        bolimlar = [None] * len(reja)
+        with cf.ThreadPoolExecutor(max_workers=min(4, len(reja))) as ex:
+            futs = {ex.submit(bolim, i): i for i in range(len(reja))}
+            for k, f in enumerate(cf.as_completed(futs), 1):
+                bolimlar[futs[f]] = f.result()
+                with contextlib.suppress(Exception):
+                    prog.update(f"🗂 Mustaqil ish: {k}/{len(reja)} savol yozildi...")
+        if any(not b for b in bolimlar):
+            raise ValueError("Mustaqil ish bo'limi bo'sh chiqdi")
+
+        # 3) Xulosa
+        qisqa = "\n".join(f"{i + 1}. {reja[i]['savol']}: {' '.join(_REF_RE.sub('', p) for p in b[-1:])[:700]}"
+                          for i, b in enumerate(bolimlar))
+        xd = _ai_json(f"""{LANG_CMD[til]} "{mavzu}" mavzusidagi mustaqil ish uchun XULOSA yoz: 3 ta abzas (har biri 90-120 so'z):
+1) bajarilgan ish va asosiy natijalar (vazifalarga mos), 2) har bir savol bo'yicha asosiy xulosalar,
+3) amaliy taklif va tavsiyalar. Havola va yangi raqamlar qo'shma.
+Savollar bo'yicha qisqa xulosalar:
+{qisqa}
+FAQAT JSON: {{"xulosa":["1-abzas","2-abzas","3-abzas"]}}""", 2500)
+        xulosa = [str(x).strip() for x in (xd.get("xulosa") or []) if len(str(x).strip()) > 20]
+        kir = plan.get("kirish") if isinstance(plan.get("kirish"), dict) else {}
+        data = {"reja": reja, "kirish": kir, "bolimlar": bolimlar, "xulosa": xulosa, "refs": refs}
+
         prog.update("📄 Word fayl tayyorlanmoqda...")
-        fname = _mi_docx(cid, data, otm, fan, mavzu, ism, uslub, til)
+        fname, n_fn = _mi_docx(cid, data, tt, uslub, til)
+        log.info(f"[{cid}] Mustaqil ish: {len(reja)} savol, {len(refs)} manba, {n_fn} snoska (limit {lim})")
         try:
             prog.delete()
             cap = f"{_t(cid, 'mustaqil_done')}\n\n{_t(cid, 'coins', c=_api.get_coins(cid))}"
-            _api.update_holat(cid, "tts_text", _plain_for_tts(data, "mustaqil"))
+            tts = {"kirish": " ".join(kir.get("dolzarblik") or []) if isinstance(kir.get("dolzarblik"), list)
+                   else str(kir.get("dolzarblik", "")),
+                   "boblar": [{"nomi": r["savol"], "matn": " ".join(_REF_RE.sub("", p) for p in b)}
+                              for r, b in zip(reja, bolimlar)],
+                   "xulosa": " ".join(xulosa)}
+            _api.update_holat(cid, "tts_text", _plain_for_tts(tts, "mustaqil"))
             _send_doc(cid, fname, _safe_name(mavzu, "Mustaqil_ish"), cap[:1024], "🗂 Mustaqil ish", kb=_tts_kb(cid),
-                      javob_matn=
-                      f"OTM: {otm}\nFan: {fan}\nMavzu: {mavzu}\nMuallif: {ism}\nUslub: {uslub.upper()}")
+                      javob_matn=(f"OTM: {tt['otm']}\nFan: {fan}\nMavzu: {mavzu}\nMuallif: {tt['ism']}\n"
+                                  f"Hudud: {tt['hudud']} – {matn_norm.joriy_yil()}\nUslub: {uslub.upper()}\n"
+                                  f"Manbalar: {len(refs)}, snoskalar: {n_fn}"))
             _send(cid, _api.tx(cid, "yangi"), reply_markup=_api.main_kb(cid))
         finally:
             _cleanup(fname)
@@ -1145,13 +1440,11 @@ boblar soni 3 ta. Markdown ishlatma."""
     _run_job(cid, "mustaqil", "mustaqil_wait", worker, "Mustaqil ish")
 
 
-def _mi_docx(cid, data, otm, fan, mavzu, ism, uslub, til) -> str:
-    L = {"uz": ("MUSTAQIL ISH", "Fan", "Mavzu", "Bajardi", "Qabul qildi", "REJA", "KIRISH", "XULOSA",
-                "FOYDALANILGAN ADABIYOTLAR", "Toshkent"),
-         "ru": ("САМОСТОЯТЕЛЬНАЯ РАБОТА", "Предмет", "Тема", "Выполнил(а)", "Принял(а)", "ПЛАН", "ВВЕДЕНИЕ",
-                "ЗАКЛЮЧЕНИЕ", "СПИСОК ЛИТЕРАТУРЫ", "Ташкент"),
-         "en": ("INDEPENDENT WORK", "Subject", "Topic", "Completed by", "Checked by", "OUTLINE", "INTRODUCTION",
-                "CONCLUSION", "REFERENCES", "Tashkent")}[til]
+def _mi_docx(cid, data: dict, tt: dict, uslub: str, til: str):
+    """Mustaqil ish Word hujjati (O'zbekiston OTMlaridagi namuna bo'yicha). Qaytaradi: (fayl, snoskalar soni)."""
+    import kurs_ishi
+    L = _MI_L[til]
+    refs = data["refs"]
     doc = Document()
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Cm(21), Cm(29.7)
@@ -1163,71 +1456,153 @@ def _mi_docx(cid, data, otm, fan, mavzu, ism, uslub, til) -> str:
     pf = st.paragraph_format
     pf.line_spacing = 1.5; pf.space_after = Pt(0)
 
-    def center(text, size=14, bold=False, before=0, after=0):
+    def center(text, size=14, bold=False, before=0, after=0, ls=None):
         p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.space_before = Pt(before); p.paragraph_format.space_after = Pt(after)
+        if ls:
+            p.paragraph_format.line_spacing = ls
         r = p.add_run(text); r.bold = bold; r.font.size = Pt(size)
         return p
 
-    def body(text):
-        for par in re.split(r"\n\s*\n|\n", str(text or "")):
-            par = par.strip()
-            if len(par) < 3:
-                continue
-            p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-            p.paragraph_format.first_line_indent = Cm(1.25)
-            p.add_run(par)
-
-    def heading(text):
-        p = center(text, 14, True, before=6, after=6)
+    def heading(text, page=False):
+        p = center(text, 14, True, before=0 if page else 12, after=6)
         p.paragraph_format.keep_with_next = True
+        if page:
+            p.paragraph_format.page_break_before = True
+        return p
 
-    # Titul
-    center(otm.upper(), 14, True)
-    center(f"{L[1]}: {fan}", 14, False, before=6)
-    center(L[0], 26, True, before=120)
-    center(f"{L[2]}: «{mavzu}»", 16, True, before=12)
-    p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(110)
-    p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    p.add_run(f"{L[3]}: ").bold = True; p.add_run(ism)
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    p.add_run(f"{L[4]}: ").bold = True; p.add_run("________________")
-    import datetime
-    center(f"{L[9]} — {matn_norm.joriy_yil()}", 14, False, before=90)
-    doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+    # ── Havolalar: jami ≤ manbalar soni (≤ 100); har manba avval bir marta, qolgani teng taqsimlanadi ──
+    occ = []
+    for bi, b in enumerate(data["bolimlar"]):
+        for pi, par in enumerate(b):
+            for m in _REF_RE.finditer(par):
+                n = int(m.group(1))
+                if 1 <= n <= len(refs):
+                    occ.append((bi, pi, m.start(), n))
+    lim = kurs_ishi.snoska_limiti(len(refs))
+    keep = kurs_ishi.snoska_tanlash([o[3] for o in occ], lim)
+    ruxsat = {(o[0], o[1], o[2]) for i, o in enumerate(occ) if i in keep}
+    fid = [1]
 
-    # Reja
-    heading(L[5])
-    for item in data.get("reja") or []:
+    def body(text, bi=None, pi=None, lead=None):
+        p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        p.paragraph_format.first_line_indent = Cm(1.25)
+        if lead:
+            p.add_run(lead + " ").bold = True
+        pos = 0
+        for m in _REF_RE.finditer(text):
+            if m.start() > pos:
+                p.add_run(text[pos:m.start()])
+            pos = m.end()
+            n = int(m.group(1))
+            if bi is None or (bi, pi, m.start()) not in ruxsat or not (1 <= n <= len(refs)):
+                continue
+            r, bet = refs[n - 1], m.group(2)
+            if uslub == "gost":
+                kurs_ishi._add_footnote(doc, p, _mi_snoska(r, bet, til), fid[0])
+            else:
+                p.add_run(_mi_intext(r, bet, uslub, til))
+            fid[0] += 1
+        if pos < len(text):
+            p.add_run(text[pos:])
+        return p
+
+    # ── Titul varag'i ──
+    uzun = len(tt["otm"]) > 70 or len(tt["mavzu"]) > 110
+    vaz = kurs_ishi.L(til)["vazirlik"]
+    center(vaz, 14, True, ls=1.15)
+    center((tt["otm"] or "_" * 40).upper(), 14, True, before=4, ls=1.15)
+    if til == "uz":
+        fak = f"{tt['fak']} {L['fak']}" if tt["fak"] else f"{'_' * 22} {L['fak']}"
+        kaf = f"{tt['kaf']} {L['kaf']}" if tt["kaf"] else f"{'_' * 22} {L['kaf']}"
+    else:
+        fak = tt["fak"] if re.search(r"факультет|faculty", tt["fak"], re.I) else f"{L['fak']}: {tt['fak'] or '_' * 20}"
+        kaf = tt["kaf"] if re.search(r"кафедр|department", tt["kaf"], re.I) else f"{L['kaf']}: {tt['kaf'] or '_' * 20}"
+    center(fak, 14, False, before=14, ls=1.15)
+    center(kaf, 14, False, ls=1.15)
+    center(L["fan_line"].format(x=(tt["fan"] or "_" * 20).upper()), 14, True, before=40 if not uzun else 20)
+    center(L["ish"], 26, True, before=24 if not uzun else 12, after=12)
+    p = center("", 14, True, ls=1.15)
+    p.add_run(L["mavzu"] + " ").bold = True
+    p.add_run(f"«{tt['mavzu']}»").bold = True
+    rows = [(L["bajardi"], tt["ism"] or "_" * 20)]
+    if tt["guruh"]:
+        rows.append(("", L["talaba"].format(g=tt["guruh"])))
+    rows.append((L["tekshirdi"], tt["tekshir"] or "_" * 20))
+    for i, (lbl, val) in enumerate(rows):
+        p = doc.add_paragraph(); p.paragraph_format.left_indent = Cm(8.5)
+        p.paragraph_format.space_before = Pt((70 if not uzun else 30) if i == 0 else 4)
+        if lbl:
+            p.add_run(lbl + " ").bold = True
+        p.add_run(val)
+    center(f"{tt['hudud']} – {matn_norm.joriy_yil()}", 14, True, before=90 if not uzun else 40)
+
+    # ── Reja ──
+    heading(L["reja"], page=True)
+    items = [L["r_kirish"]] + [f"{i + 1}. {r['savol']}" for i, r in enumerate(data["reja"])] + [L["r_xulosa"], L["r_adab"]]
+    for it in items:
         p = doc.add_paragraph(); p.paragraph_format.left_indent = Cm(1)
-        p.add_run(str(item))
-    doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+        p.add_run(str(it))
 
-    heading(L[6]); body(data.get("kirish"))
-    for bob in data.get("boblar") or []:
-        if isinstance(bob, dict):
-            heading(str(bob.get("nomi", "")).upper()); body(bob.get("matn"))
-    heading(L[7]); body(data.get("xulosa"))
-    doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+    # ── Kirish ──
+    kir = data.get("kirish") or {}
+    heading(L["kirish"], page=True)
+    dz = kir.get("dolzarblik") or []
+    dz = dz if isinstance(dz, list) else re.split(r"\n\s*\n|\n", str(dz))
+    for i, par in enumerate(x for x in dz if str(x).strip()):
+        body(_REF_RE.sub("", str(par)).strip(), lead=L["dolzarb"] if i == 0 else None)
+    if str(kir.get("maqsad", "")).strip():
+        p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        p.paragraph_format.first_line_indent = Cm(1.25)
+        p.add_run(L["maqsad"] + " ").bold = True
+        mq = str(kir["maqsad"]).strip()
+        p.add_run(mq[:1].lower() + mq[1:] if til != "en" else mq)
+    vz = [str(v).strip().rstrip(".;") for v in (kir.get("vazifalar") or []) if str(v).strip()]
+    if vz:
+        p = doc.add_paragraph(); p.paragraph_format.first_line_indent = Cm(1.25)
+        p.add_run(L["vazifa"]).bold = True
+        for i, v in enumerate(vz):
+            q = doc.add_paragraph(); q.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            q.paragraph_format.first_line_indent = Cm(1.25)
+            q.add_run(f"– {v[:1].lower() + v[1:] if til != 'en' else v}{';' if i < len(vz) - 1 else '.'}")
+    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p.paragraph_format.first_line_indent = Cm(1.25)
+    tz = L["tuzilish"].format(n=len(data["reja"]), a=len(refs))
+    a, b_ = tz.split(".", 1)
+    p.add_run(a + ".").bold = True
+    p.add_run(b_)
 
-    heading(L[8])
-    refs = [r for r in (data.get("adabiyotlar") or []) if isinstance(r, dict) and r.get("nom")]
-    lines = [_fmt_ref(r, uslub, til) for r in refs]
+    # ── Asosiy qism ──
+    for bi, (r, pars) in enumerate(zip(data["reja"], data["bolimlar"])):
+        heading(f"{bi + 1}. {r['savol']}", page=(bi == 0))
+        for pi, par in enumerate(pars):
+            body(par, bi, pi)
+
+    # ── Xulosa ──
+    heading(L["xulosa"], page=True)
+    for par in data.get("xulosa") or []:
+        body(_REF_RE.sub("", par))
+
+    # ── Adabiyotlar ──
+    heading(L["adab"], page=True)
+    tartib = _mi_tartib(refs)
+    lines = [_fmt_ref(refs[i], uslub, til) for i in tartib]
     if uslub in ("apa", "mla"):
         lines.sort(key=lambda s: s.lower())
     for i, line in enumerate(lines, 1):
         p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         if uslub == "gost":
+            p.paragraph_format.first_line_indent = Cm(1.25)
             p.add_run(f"{i}. {line}")
         else:
             p.paragraph_format.left_indent = Cm(1.25)
             p.paragraph_format.first_line_indent = Cm(-1.25)
             p.add_run(line)
-    try:
+    with contextlib.suppress(Exception):
         _api.add_page_numbers(sec)
-    except Exception:
-        pass
-    return _save(doc, mavzu, "_Mustaqil_ish.docx")
+        sec.different_first_page_header_footer = True     # titul sahifasi raqamlanadi, lekin raqam ko'rsatilmaydi
+    return _save(doc, tt["mavzu"], "_Mustaqil_ish.docx"), fid[0] - 1
+
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -1288,10 +1663,15 @@ def register(bot, api):
 
     bot.register_message_handler(guard(_masala_input), func=_q("masala_input"), content_types=ct)
 
-    bot.register_message_handler(guard(_mi_step("mi_otm", "mi_fan", "mustaqil_fan", 200)), func=_q("mi_otm"))
-    bot.register_message_handler(guard(_mi_step("mi_fan", "mi_mavzu", "mustaqil_mavzu", 150)), func=_q("mi_fan"))
-    bot.register_message_handler(guard(_mi_step("mi_mavzu", "mi_ism", "mustaqil_ism", 300, 5)), func=_q("mi_mavzu"))
-    bot.register_message_handler(guard(_mi_step("mi_ism", "mi_uslub", "mustaqil_uslub", 150)), func=_q("mi_ism"))
+    bot.register_message_handler(guard(_mi_step("mi_otm", "mi_fak", mx=200)), func=_q("mi_otm"))
+    bot.register_message_handler(guard(_mi_step("mi_fak", "mi_fan", mx=250)), func=_q("mi_fak"))
+    bot.register_message_handler(guard(_mi_step("mi_fan", "mi_mavzu", mx=150)), func=_q("mi_fan"))
+    bot.register_message_handler(guard(_mi_step("mi_mavzu", "mi_ism", mx=300, mn=5)), func=_q("mi_mavzu"))
+    bot.register_message_handler(guard(_mi_step("mi_ism", "mi_tekshir", mx=150)), func=_q("mi_ism"))
+    bot.register_message_handler(guard(_mi_step("mi_tekshir", "mi_hudud", mx=150)), func=_q("mi_tekshir"))
+    bot.register_message_handler(guard(_mi_hudud_txt), func=_q("mi_hudud"))
+    bot.register_callback_query_handler(guard(_mi_skip), func=lambda c: c.data in ("mi_skip_fak", "mi_skip_tek"))
+    bot.register_callback_query_handler(guard(_mi_hudud_cb), func=lambda c: c.data.startswith("mi_hd_"))
     bot.register_callback_query_handler(guard(_mi_uslub), func=lambda c: c.data.startswith("mi_uslub_"))
     bot.register_callback_query_handler(guard(_mi_talab_skip), func=lambda c: c.data == "mitalab_skip")
     bot.register_message_handler(guard(_mi_talab_input), func=_q("mi_talab"), content_types=ct)

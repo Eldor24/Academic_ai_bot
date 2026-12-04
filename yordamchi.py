@@ -128,7 +128,13 @@ FAQ = """- To'lov: hisob O'ZBEK SO'MIDA. «💳 Hisobni to'ldirish» → summani
 - Til: bot o'zbek, rus va ingliz tillarida ishlaydi (/til). Hujjatlar Word/PowerPoint/PDF fayl bo'lib keladi.
 - Tayyor hujjatning biror qismi yoqmasa — «✏️ Hujjatni tahrirlash» tugmasi bilan o'zgartirish mumkin.
 - Ko'pchilik xizmatlar bir necha daqiqada tayyor bo'ladi; katta hujjatlar (kurs ishi, BMI) ko'proq vaqt oladi.
-- Kabinet: balans, referal havola, hujjatlar soni — «👤 Kabinet»."""
+- Kabinet: balans, referal havola, hujjatlar soni — «👤 Kabinet».
+- Yangi o'zbek alifbosi (Ö, Ğ, Ş, Ç; o‘→ö, g‘→ğ, sh→ş, ch→ç; O'RQ-1184-son Qonun, 2027-yil 22-apreldan kuchga
+  kiradi): /alifbo yoki Kabinetda «🔤 Alifbo» → «Yangi alifbo» tanlansa, o'zbekcha Word va PowerPoint hujjatlar
+  yangi alifboda keladi. Tanlanmasa ham har o'zbekcha hujjat ostida «🔤 Yangi alifboda olish» tugmasi bor (bepul).
+- Mustaqil ish titulida vazirlik, OTM, fakultet, kafedra, fan, bajaruvchi, tekshiruvchi va pastda hudud – joriy yil
+  bo'ladi; hududni ro'yxatdan tanlash yoki o'zi yozish mumkin. Kurs ishi, BMI va mustaqil ishda snoskalar soni
+  foydalanilgan adabiyotlar sonidan (ko'pi bilan 100 tadan) oshmaydi."""
 
 
 def _til(cid) -> str:
@@ -508,7 +514,25 @@ def register(bot):
         if not _A["is_banned"](msg.chat.id):
             katalog_menyu(msg.chat.id)
 
-    @bot.message_handler(commands=["murojaat", "yordam"])
+    @bot.message_handler(commands=["murojaat"])
     def _adm_cmd(msg):
-        if not _A["is_banned"](msg.chat.id) and msg.chat.id != _A["admin_id"]:
-            murojaat_boshla(msg.chat.id)
+        cid = msg.chat.id
+        if _A["is_banned"](cid):
+            return
+        if cid == _A["admin_id"]:
+            # Admin o'ziga murojaat qila olmaydi — jim qolmasdan tushuntiramiz
+            bot.send_message(cid, "👨‍💼 <b>/murojaat — foydalanuvchilar uchun</b>\n\n"
+                                  "Foydalanuvchi /murojaat yoki «👨‍💼 Adminga yozish» tugmasini bosib yozgan xabari sizga shu "
+                                  "chatga keladi, ostida <b>«↩️ Javob berish»</b> tugmasi bo'ladi — bosib javob yozasiz, "
+                                  "javob o'sha foydalanuvchiga yetkaziladi.\n\n"
+                                  "Sinab ko'rish uchun boshqa Telegram akkauntdan /murojaat yuboring.",
+                             parse_mode="HTML")
+            return
+        murojaat_boshla(cid)
+
+    @bot.message_handler(commands=["yordam"])
+    def _yordam_cmd(msg):
+        if not _A["is_banned"](msg.chat.id):
+            bot.send_message(msg.chat.id, _t(msg.chat.id, "yordam"), parse_mode="HTML",
+                             reply_markup=_ikb([[(_t(msg.chat.id, "b_hammasi"), "kat_menu"),
+                                                 (_t(msg.chat.id, "b_admin"), "yd_admin")]]))

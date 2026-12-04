@@ -80,22 +80,32 @@ XIZMATLAR = [
        "referat реферат report essay paper"),
     _x("mustaqil", "mustaqil", "asosiy",
        {"uz": "🗂 Mustaqil ish", "ru": "🗂 Самостоятельная работа", "en": "🗂 Independent work"},
-       {"uz": "Titul, reja, 3 bob, xulosa; adabiyotlar GOST, APA yoki MLA formatida; ovozli tinglash imkoniyati.",
-        "ru": "Титул, план, 3 главы, заключение; литература по ГОСТ, APA или MLA.",
-        "en": "Title, outline, 3 chapters, conclusion; references in GOST, APA or MLA."},
+       {"uz": "OTM namunasi bo'yicha 12–15 bet: titul (vazirlik, OTM, fakultet, kafedra, bajardi/tekshirdi, pastda "
+              "tanlangan hudud – joriy yil), reja, kirish (dolzarblik, maqsad, vazifalar), 3 savol, xulosa, "
+              "adabiyotlar (GOST/APA/MLA); snoskalar soni adabiyotlar sonidan oshmaydi.",
+        "ru": "12–15 стр. по образцу вуза: титул (министерство, вуз, факультет, кафедра, выполнил/проверил, город – "
+              "текущий год), план, введение, 3 вопроса, заключение, литература; сносок не больше, чем источников.",
+        "en": "12–15 pages per university sample: title page (ministry, university, faculty, department, author/"
+              "checker, city – current year), outline, introduction, 3 sections, conclusion, references."},
        "mustaqil ish самостоятельная srs срс independent"),
     _x("maqola", "maqola", "asosiy",
        {"uz": "📝 Ilmiy maqola (IMRAD)", "ru": "📝 Научная статья (IMRAD)", "en": "📝 Research article (IMRAD)"},
-       {"uz": "Annotatsiya va kalit so'zlar (3 tilda), kirish, metodlar, natijalar, muhokama, xulosa, adabiyotlar. "
-              "O'z ma'lumotlaringizni yozsangiz, natijalar shu asosda yoziladi.",
-        "ru": "Аннотация и ключевые слова, введение, методы, результаты, обсуждение, выводы, литература.",
-        "en": "Abstract and keywords, introduction, methods, results, discussion, conclusion, references."},
+       {"uz": "OAK jurnallari talabi bo'yicha 8–10 bet: UO'K, muallif va muassasa, annotatsiya va kalit so'zlar 3 tilda, "
+              "kirish, adabiyotlar tahlili va metodologiya, natijalar (jadval), muhokama, xulosa va takliflar, "
+              "12–16 adabiyot, matn ichida [1] havolalar. O'z ma'lumotlaringizni yozsangiz, natijalar shu asosda.",
+        "ru": "8–10 стр. по требованиям ВАК: УДК, аннотация и ключевые слова на 3 языках, введение, обзор и "
+              "методология, результаты (таблица), обсуждение, выводы, 12–16 источников, ссылки [1] в тексте.",
+        "en": "8–10 pages, journal format: UDC, abstract and keywords in 3 languages, introduction, literature review "
+              "and methodology, results (table), discussion, conclusion, 12–16 references, in-text [1] citations."},
        "maqola статья article imrad jurnal scopus oak вак"),
     _x("tezis", "tezis", "asosiy",
        {"uz": "📋 Konferensiya tezisi", "ru": "📋 Тезисы конференции", "en": "📋 Conference abstract"},
-       {"uz": "Talablarga mos tuzilma, annotatsiya, kalit so'zlar va adabiyotlar.",
-        "ru": "Структура по требованиям, аннотация, ключевые слова и литература.",
-        "en": "Structure per requirements, abstract, keywords and references."},
+       {"uz": "Konferensiya to'plami namunasi: 2–3 bet, sarlavha, muallif va muassasa, annotatsiya, kalit so'zlar, "
+              "bo'limlarga ajratilmagan yaxlit ilmiy matn, [1] havolalar va 3–5 ta adabiyot.",
+        "ru": "По образцу сборника конференции: 2–3 стр., автор и организация, аннотация, ключевые слова, "
+              "сплошной научный текст со ссылками [1], 3–5 источников.",
+        "en": "Conference proceedings format: 2–3 pages, author and affiliation, abstract, keywords, continuous "
+              "text with [1] citations, 3–5 references."},
        "tezis тезис konferensiya конференция conference abstract"),
     _x("gipoteza", "gipoteza", "asosiy",
        {"uz": "🔬 Ilmiy muammo va gipoteza", "ru": "🔬 Научная проблема и гипотеза", "en": "🔬 Research problem and hypothesis"},

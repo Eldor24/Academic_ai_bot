@@ -1,5 +1,34 @@
 # Academic Bot — o'zgarishlar ro'yxati
 
+## 17.1-versiya (04.12.2026) — Mustaqil ish qayta yozildi, yangi alifbo, snoskalar chegarasi, OAK maqola va tezis
+- 🗂 **Mustaqil ish — O'zbekiston OTMlaridagi haqiqiy namuna bo'yicha** (`xizmatlar_yangi.py`):
+  - Qadamlar: OTM → fakultet va kafedra (o'tkazib yuborish mumkin) → fan → mavzu → ism va guruh → tekshiruvchi
+    (o'tkazib yuborish mumkin) → **hudud** (OTM nomidan taxmin qilingan shahar birinchi turadi; 16 ta shahar yoki o'zi
+    yozadi — viloyat/tuman) → adabiyot uslubi → qo'shimcha talablar.
+  - Titul: vazirlik («O'zbekiston Respublikasi Ta'lim va ilm-fan vazirligi», PF-213, 03.10.2026), OTM, fakultet, kafedra,
+    «FAN» FANIDAN, MUSTAQIL ISH, mavzu, Bajardi / guruh talabasi, Tekshirdi, pastda **«Hudud – joriy yil»** (yil
+    avtomatik, Toshkent vaqti bilan — kurs ishidagi kabi). Titulda bet raqami ko'rinmaydi.
+  - Reja (Kirish, 3 savol, Xulosa, Foydalanilgan adabiyotlar), kirish (dolzarblik, maqsad, vazifalar, tuzilish), 3 ta savol
+    alohida-alohida (parallel) yoziladi, xulosa, adabiyotlar (me'yoriy hujjatlar → kitob/maqolalar → veb). Hajmi 12–15 bet.
+  - GOST'da haqiqiy Word snoskalari (asar, yil, bet), APA/MLA'da matn ichidagi havola (Muallif, yil, p.).
+- 🔢 **Snoskalar chegarasi**: kurs ishi, BMI va mustaqil ishda snoskalar soni **foydalanilgan adabiyotlar sonidan
+  oshmaydi** va **ko'pi bilan 100 ta** (37 ta adabiyot → 37 tagacha snoska). Avval har bir manbaning birinchi havolasi
+  saqlanadi, qolgan o'rinlar takroriy havolalar orasidan ish bo'ylab teng taqsimlanadi (`kurs_ishi.snoska_cheklovi`,
+  `snoska_tanlash`); paragraf promptida havolalar soni ham shu chegaradan hisoblanadi; tahrirdan keyin ham qo'llanadi.
+- 📰 **Ilmiy maqola — OAK jurnallari talabi bo'yicha** (`ilmiy_matn.py`): UO'K, sarlavha, muallif (qalin) va lavozim/
+  muassasa (kursiv), annotatsiya va kalit so'zlar **3 tilda** (boshqa tillarda sarlavha tarjimasi bilan), KIRISH,
+  ADABIYOTLAR TAHLILI VA METODOLOGIYA, TAHLIL VA NATIJALAR (jadval), MUHOKAMA, XULOSA VA TAKLIFLAR, FOYDALANILGAN
+  ADABIYOTLAR (12–16 ta). Havolalar matn ichida **[3], [5, 45-b.]** — birinchi tilga olinish tartibida qayta
+  raqamlanadi, ro'yxatda yo'q raqam olib tashlanadi (ilgari snoskalar har 3-abzasga tasodifiy qo'yilardi).
+- 📋 **Tezis — konferensiya to'plami namunasi bo'yicha**: 2–3 bet, 1 interval, sarlavha, muallif va muassasa,
+  annotatsiya, kalit so'zlar, **bo'limlarga ajratilmagan yaxlit ilmiy matn** (KIRISH/ASOSIY QISM/XULOSA sarlavhalari yo'q),
+  [1] havolalar, 3–5 adabiyot. Eski saqlangan maqola/tezislar tahrirda eski ko'rinishda qayta quriladi.
+- 🔤 **Yangi o'zbek alifbosi (Ö, Ğ, Ş, Ç)** (`alifbo.py`, O'RQ-1184, 2027-yil 22-apreldan kuchga kiradi):
+  /alifbo va Kabinetdagi «🔤 Alifbo» tugmasi — «Yangi alifbo» tanlansa barcha o'zbekcha Word/PowerPoint hujjatlar yangi
+  alifboda yuboriladi; tanlanmasa har o'zbekcha hujjat ostida «🔤 Yangi alifboda olish» tugmasi (bepul). Faqat o'zbek-lotin
+  abzaslari o'giriladi (rus/ingliz abzaslar, kirill, URL, DOI, inglizcha so'zlar o'zgarmaydi), snoskalar ham o'giriladi.
+- 🐞 Promokod xabarlarida summa «4 500» ko'rinishida (ilgari «4500»).
+
 ## 17.0-versiya (02.12.2026) — So'm tizimi, kartaga to'lov va admin tasdiqlashi, AI yordamchi, xizmatlar katalogi
 - 💱 **Tanga tizimi bekor qilindi — hamma narsa o'zbek so'mida** (`narxlar.py` — yagona narx manbai):
   - O'tish kursi: **1 tanga = 890 so'm**. Bot birinchi ishga tushganda balanslar, to'lovlar tarixi va promokod bonuslari

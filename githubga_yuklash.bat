@@ -48,7 +48,9 @@ echo GitHub'ga yuklanadigan fayllar:
 git diff --cached --name-only
 echo.
 
-git commit -q -m "Academic AI Bot v17.0: narxlar so'mda, kartaga to'lov va admin tasdiqlashi, AI yordamchi, xizmatlar katalogi"
+set "MSG=%~1"
+if "%MSG%"=="" set "MSG=Academic AI Bot v17.1: mustaqil ish, yangi alifbo, snoskalar chegarasi, OAK maqola va tezis"
+git commit -q -m "%MSG%"
 if errorlevel 1 echo (Yangi o'zgarish yo'q yoki commit allaqachon qilingan)
 
 git remote get-url origin >nul 2>&1 || git remote add origin https://github.com/Eldor24/Academic_ai_bot.git

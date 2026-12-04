@@ -60,10 +60,10 @@ Admin uchun barcha xizmatlar bepul.
 | 🎓 BMI (bitiruv malakaviy ishi) | 31 000 | 65–75 bet: BMI tituli, 3 tilda annotatsiya, ilmiy yangilik, 3 bob, 45–55 adabiyot, ilovalar |
 | 🛡 Himoyaga tayyorlov | 7 000 | Himoya taqdimoti (9–10 slayd) + 7–9 daqiqalik nutq + komissiyaning 15 ta savoli va javoblari |
 | 📋 Amaliyot hisoboti | 7 000 | Titul, amaliyot kundaligi (har ish kuni), hisobot, tavsifnoma loyihasi |
-| 🗂 Mustaqil ish | 5 500 | Titul, reja, 3 bob, xulosa, GOST / APA / MLA adabiyotlar |
+| 🗂 Mustaqil ish | 5 500 | OTM namunasi: 12–15 bet, titul (vazirlik, OTM, fakultet, kafedra, bajardi/tekshirdi, pastda tanlangan hudud – joriy yil), reja, kirish, 3 savol, xulosa, snoskalar (≤ adabiyotlar soni), GOST / APA / MLA |
 | 📑 Referat | 4 500 | 8–12 betlik referat |
-| 📰 Maqola (IMRAD) | 7 000 | Annotatsiya, kalit so'zlar, kirish, metodlar, natijalar, muhokama, xulosa |
-| 📋 Tezis | 4 500 | Konferensiya tezisi |
+| 📰 Maqola (IMRAD) | 7 000 | OAK jurnallari talabi: UO'K, muallif va muassasa, annotatsiya va kalit so'zlar 3 tilda, kirish, adabiyotlar tahlili va metodologiya, natijalar (jadval), muhokama, xulosa va takliflar, 12–16 adabiyot, matn ichida [1] havolalar |
+| 📋 Tezis | 4 500 | Konferensiya to'plami namunasi: 2–3 bet, muallif va muassasa, annotatsiya, kalit so'zlar, bo'limlarsiz yaxlit matn, [1] havolalar, 3–5 adabiyot |
 | 🔬 Ilmiy muammo va gipoteza | 4 500 | Dolzarblik, obyekt va predmet, gipoteza, maqsad va vazifalar |
 
 ### 🎓 O'qish va imtihon
@@ -114,6 +114,17 @@ Admin uchun barcha xizmatlar bepul.
 | 🎴 Taqdimot + savol kartochkalari | 2 500 (24 tagacha) / 4 500 (25–72) | Taqdimot mazmunidan chop etiladigan savol-javob kartalari: varaqda 4–12 ta, 5 xil shakl, 9 rang yoki kamalak, javob kartada / orqada / kalitda |
 | 👥 Mavzularni taqsimlash | 2 000 | O'quvchilar dars o'tadi: guruhlar, sanalar, rollar, rubrika, o'zaro baholash (Word) |
 | 🧑‍🏫 Sinf sardori hujjatlari | 3 500 | Bayonnoma, ssenariy, tarbiyaviy soat rejasi, e'lon, hisobot |
+
+### 🔤 Yangi o'zbek alifbosi (Ö, Ğ, Ş, Ç)
+
+O'RQ-1184-son Qonun (21.10.2026) bilan o'zbek lotin alifbosi takomillashtirildi: **o‘ → ö, g‘ → ğ, sh → ş, ch → ç**
+(ng va tutuq belgisi ’ saqlanadi), qonun **2027-yil 22-apreldan** kuchga kiradi. Botda:
+
+- `/alifbo` yoki «👤 Kabinet» → «🔤 Alifbo» — «Yangi alifbo» tanlansa, barcha o'zbekcha Word va PowerPoint hujjatlar
+  (kurs ishi, BMI, mustaqil ish, referat, maqola, tezis, taqdimot va boshqalar) yangi alifboda yuboriladi;
+- tanlanmasa ham har o'zbekcha hujjat ostida «🔤 Yangi alifboda olish» tugmasi bor — bepul, bir bosishda;
+- faqat o'zbek-lotin abzaslari o'giriladi: ruscha/inglizcha matn, kirill, URL, DOI va inglizcha so'zlar o'zgarmaydi;
+  formatlash, snoskalar va jadvallar saqlanadi ([`alifbo.py`](alifbo.py)).
 
 ### 🎁 Bonuslar
 
@@ -226,6 +237,8 @@ Academic_ai_bot/
 ├── xizmatlar_yangi.py     # Konspekt, Imtihonga tayyorlov, Masala, Mustaqil ish (umumiy yordamchilar)
 ├── xizmatlar_qoshimcha.py # Test markazi, Ovozli matn, Sinf sardori
 ├── xizmatlar_talaba.py    # Himoyaga tayyorlov, Amaliyot hisoboti, BMI
+├── ilmiy_matn.py          # 📰 Maqola (OAK) va konferensiya tezisi: prompt, havolalar, Word
+├── alifbo.py              # 🔤 Yangi o'zbek alifbosi (Ö Ğ Ş Ç): /alifbo, hujjatlarni o'girish
 ├── ilmiy_izlanuvchi.py    # 👨‍🔬 Ilmiy izlanuvchi bo'limi
 ├── oak_jurnallar.py       # OAK ro'yxatini yuklash va kuzatish
 ├── openalex.py            # OpenAlex: haqiqiy maqolalar va jurnallar
