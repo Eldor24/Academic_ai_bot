@@ -49,7 +49,7 @@ git diff --cached --name-only
 echo.
 
 set "MSG=%~1"
-if "%MSG%"=="" set "MSG=Academic AI Bot v17.1: mustaqil ish, yangi alifbo, snoskalar chegarasi, OAK maqola va tezis"
+if "%MSG%"=="" set "MSG=Academic AI Bot v17.6: rezyume (obyektivka + Europass), foydalanuvchilar kuzatuvi, marketing, yangi alifbo, mustaqil ish, OAK maqola va tezis"
 git commit -q -m "%MSG%"
 if errorlevel 1 echo (Yangi o'zgarish yo'q yoki commit allaqachon qilingan)
 

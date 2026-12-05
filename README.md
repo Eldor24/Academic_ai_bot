@@ -8,6 +8,7 @@ faxriy yorliq va boshqa o'quv hujjatlarini sun'iy intellekt yordamida bir necha 
 - **AI:** DeepSeek (matn yaratish) va Google Gemini (rasm, PDF o'qish, masala yechish)
 - **Natija:** tahrirlanadigan Word (.docx), PowerPoint (.pptx) va chop etishga tayyor PDF fayllar
 - **To'lov:** oddiy **o'zbek so'mida**, karta orqali (chek skrinshoti → admin tasdiqlaydi)
+- **Yangi alifbo:** o'zbekcha hujjatlarni yangi lotin alifbosida (Ö, Ğ, Ş, Ç) olish mumkin — `/alifbo`
 
 ![Taqdimot shablonlari](assets/themes/_hammasi.jpg)
 
@@ -15,6 +16,7 @@ faxriy yorliq va boshqa o'quv hujjatlarini sun'iy intellekt yordamida bir necha 
 
 ## 📋 Mundarija
 
+- [So'nggi yangilanishlar (dekabr 2026)](#-songgi-yangilanishlar-dekabr-2026)
 - [Foydalanuvchi uchun qanday ishlaydi](#-foydalanuvchi-uchun-qanday-ishlaydi)
 - [Xizmatlar va narxlar](#-xizmatlar-va-narxlar)
 - [AI yordamchi](#-ai-yordamchi)
@@ -28,6 +30,21 @@ faxriy yorliq va boshqa o'quv hujjatlarini sun'iy intellekt yordamida bir necha 
 - [Faoliyat kanali](#-faoliyat-kanali)
 - [Xavfsizlik](#-xavfsizlik)
 - [Serverga joylash va yangilash](#-serverga-joylash-va-yangilash)
+
+---
+
+## 🆕 So'nggi yangilanishlar (dekabr 2026)
+
+| Versiya | Nima o'zgardi |
+|---|---|
+| **17.6** | 👔 **Rezyume ikki xil**, namuna rasmini ko'rib tanlanadi: 📋 *Ma'lumotnoma (obyektivka)* — davlat tashkilotlari uchun (3×4 rasm, mehnat faoliyati, yaqin qarindoshlar jadvali; lotin/kirill/rus) va 🌍 *Europass CV* — xorijiy universitet va kompaniyalar uchun (qisqa «About me» profili, tajriba, ta'lim, CEFR til jadvali; ingliz/rus/o'zbek) |
+| **17.5** | 👤 Admin kartasida username har doim **hozirgi** holatda — Telegram'dan so'rab olinadi, eskisi tarixda qoladi |
+| **17.4** | 📣 Marketing postida faqat bitta tugma — «👉 Sinab ko'rish» |
+| **17.3** | 📣 Marketing postlari qayta yozildi (32 ta, ~4 oylik aylanma) + yangi alifbo, akademik yangiliklar va rezyume e'lonlari |
+| **17.2** | 📶 Foydalanuvchilarni kuzatish: faol / bloklagan (aniq vaqti), kelish manbai (referal / havola), `/user`, `/holatlar`, `/referallar` |
+| **17.1** | 🗂 Mustaqil ish OTM namunasi bo'yicha (titul, hudud – joriy yil) · 🔤 yangi alifbo (Ö Ğ Ş Ç) · 🔢 snoskalar ≤ adabiyotlar soni (≤ 100) · 📰 maqola OAK talabi bo'yicha · 📋 tezis konferensiya namunasi bo'yicha |
+
+To'liq ro'yxat: [OZGARISHLAR.md](OZGARISHLAR.md)
 
 ---
 
@@ -212,6 +229,9 @@ Ilmiy tadqiqot, Kosmos neon, Jurnal, Startap pitch, Okean, Sinf doskasi.
 - Snoska va adabiyotlar ro'yxati bir-biriga to'liq mos (nazorat bosqichi 2 marta aylanadi).
 - Ro'yxatga faqat to'liq manbalar kiradi: kitobda nashriyot, yil va umumiy bet soni; maqolada jurnal va betlar.
 - **1993-yilgacha nashr etilgan o'zbekcha adabiyotlar kirill yozuvida** yoziladi (asl nashrdagidek).
+- **Snoskalar soni foydalanilgan adabiyotlar sonidan oshmaydi** va ko'pi bilan 100 ta (37 ta adabiyot → 37 tagacha
+  snoska). Avval olim fikri keltirilgan gaplardagi snoskalar, keyin har bir manbaning birinchi havolasi saqlanadi.
+  Kurs ishi, BMI va mustaqil ishda amal qiladi.
 - Faqat «Xulosa» (takliflar alohida raqamlanmaydi), «Tadqiqotning materiali» kirishda ko'rsatiladi.
 
 > Eslatma: bet raqamlarini AI beradi; bot ularning kitob hajmidan oshmasligini tekshiradi, lekin haqiqiy kitob bilan
@@ -334,13 +354,25 @@ Foydalanuvchi buyruqlari: `/start`, `/xizmatlar`, `/kabinet`, `/topup`, `/promo`
 - Yangi foydalanuvchi kelganda adminga batafsil xabar: ism, username, ID, Telegram tili, vaqt va **qayerdan kelgani** —
   kimning referal havolasi (taklif qilgan kishi, uning jami referallari, bonus berildimi), maxsus havola (`start=...`)
   yoki oddiy /start. Ostida «Batafsil», «Taklif qilgan kishi», «Uning referallari» tugmalari.
-- ID o'zgarmaydi: username yoki ism o'zgarsa ham karta oxirgi ma'lumotni ko'rsatadi, oldingilari tarixda qoladi.
+- ID o'zgarmaydi: karta ochilganda bot Telegram'dan **hozirgi** ism va username'ni so'rab oladi (foydalanuvchi botga
+  yozmagan bo'lsa ham), oldingilari tarixda qoladi.
 - Bloklash: Telegram foydalanuvchi botni bloklaganini darhol xabar qiladi (`my_chat_member`) — aniq vaqti saqlanadi
   va faollik kanaliga yoziladi; xabar yuborishda «blocked» xatosi chiqsa ham holat yangilanadi.
 - «🔄 Hammasini tekshirish» har bir foydalanuvchiga ko'rinmas «yozmoqda...» signalini yuboradi (xabar bormaydi):
   kim faol, kim bloklagan, kimning akkaunti o'chirilganini aniqlaydi (500 kishi ≈ 1 daqiqa).
 
 Murojaatlar adminga «↩️ Javob berish» tugmasi bilan keladi; tugma bosilib yozilgan javob foydalanuvchiga yetkaziladi.
+
+---
+
+## 📣 Marketing postlari (avtomatik)
+
+- Har **dushanba va payshanba soat 18:30** (Toshkent) har bir foydalanuvchiga **bitta** xizmat haqida post boradi,
+  har kim o'z navbatida: 32 ta post → aylanma taxminan **4 oy**, keyin qaytadan boshlanadi.
+- Yangi xizmat **e'lonlari** (masalan, yangi alifbo, rezyume) navbatdan oldin, har kimga bir marta, 45 kun davomida boradi.
+- Post ostida faqat bitta tugma — **«👉 Sinab ko'rish»** (bosilsa xizmat darhol ochiladi). Xabarlarni o'chirish: `/xabarlar`.
+- Yangi foydalanuvchi tanishuv xabarlarini olayotgan bo'lsa, post yuborilmaydi; botni bloklaganlarga qayta urinilmaydi.
+- Admin: `/marketing` (statistika), `/marketing test`, `/marketing yubor`, `/marketing on|off`.
 
 ---
 
@@ -382,7 +414,15 @@ powershell -ExecutionPolicy Bypass -File deploy\upload.ps1 -Key "$HOME\.ssh\orac
   `-WithUsers` — lokal bazani serverga yozish (**ehtiyot bo'ling:** serverdagi yangi foydalanuvchilar yo'qolishi mumkin).
 - Xizmat xotira chegarasi bilan ishlaydi (`MemoryHigh` / `MemoryMax`), to'xtatilganda baza saqlab olinadi.
 
-GitHub'ga yuklash: `githubga_yuklash.bat` (maxfiy fayl ro'yxatga tushib qolsa, yuklashni to'xtatadi).
+Bir bosishda yangilash (Windows, bot papkasida):
+
+| Fayl | Nima qiladi |
+|---|---|
+| `YANGILASH.bat` | Avval serverga, muvaffaqiyatli bo'lsa GitHub'ga yuklaydi |
+| `serverga_yuklash.bat` | Faqat serverga (`users.json` va `.env` serverda o'zgarmaydi) |
+| `githubga_yuklash.bat` | Faqat GitHub'ga (maxfiy fayl ro'yxatga tushib qolsa, yuklashni to'xtatadi) |
+
+SSH kalit `%USERPROFILE%\.ssh\oracle.key` da bo'lishi kerak.
 
 Batafsil: [SERVERGA_YUKLASH.md](SERVERGA_YUKLASH.md) · O'zgarishlar: [OZGARISHLAR.md](OZGARISHLAR.md)
 
