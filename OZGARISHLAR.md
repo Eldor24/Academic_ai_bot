@@ -1,5 +1,12 @@
 # Academic Bot — o'zgarishlar ro'yxati
 
+## 17.5-versiya (05.12.2026) — Username har doim hozirgi holatda
+- `/user` kartasi ochilganda bot Telegram'dan foydalanuvchining **hozirgi** ism va username'ini so'raydi (getChat):
+  foydalanuvchi /start bosgandan keyin username'ini o'zgartirib, botga yozmagan bo'lsa ham yangisi ko'rinadi,
+  eskisi «oldingi» bo'lib tarixda qoladi. Kartada «Telegram'dan olindi: vaqt» yoziladi.
+- «🔄 Hammasini tekshirish» endi har bir faol foydalanuvchining username'ini ham yangilaydi; `/referallar`
+  ro'yxati ham hozirgi username'lar bilan. Eski `users_info` ham yangilanadi (boshqa admin buyruqlari uchun).
+
 ## 17.4-versiya (05.12.2026) — Marketing postida faqat «Sinab ko'rish» tugmasi
 - Postlar ostidagi «🔕 Bunday xabarlar kerak emas» tugmasi olib tashlandi; faqat «👉 Sinab ko'rish» (referal postida —
   «👤 Kabinetni ochish», katalogda — «📋 Xizmatlar va narxlar», alifboda — «🔤 Alifboni tanlash») qoladi.

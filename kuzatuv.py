@@ -119,11 +119,45 @@ def kuzat(user, ts: float | None = None, faol: bool = True) -> None:
             r["til_kodi"] = user.language_code
         if getattr(user, "is_premium", None):
             r["premium"] = True
+        ui = _db().setdefault("users_info", {}).setdefault(str(uid), {})
+        ui["ism"], ui["username"] = ism, (un or "Mavjud emas")     # boshqa admin buyruqlari ham oxirgisini ko'rsin
         if faol and r.get("holat") != "faol":
             if r.get("holat") == "bloklagan":
                 r["blokdan_chiqdi"] = ts
             r["holat"], r["holat_vaqt"] = "faol", ts
     _dirty()
+
+
+def yangila(uid: int) -> bool:
+    """Telegram'dan HOZIRGI ism va username'ni so'rab oladi (getChat). Foydalanuvchi botga yozmasa ham
+    username o'zgargani ko'rinadi. Holatni o'zgartirmaydi. Muvaffaqiyatli bo'lsa True."""
+    try:
+        ch = _A["bot"].get_chat(int(uid))
+    except ApiTelegramException as e:
+        h = xato_holati(e)
+        if h in ("ochirilgan", "topilmadi"):
+            holat_belgila(int(uid), h, manba="tekshiruv", xato=str(e.description))
+        return False
+    except Exception:
+        return False
+    if getattr(ch, "type", "private") != "private":
+        return False
+
+    class _U:                                        # kuzat() kutgan ko'rinish
+        id = ch.id; is_bot = False; first_name = ch.first_name; last_name = ch.last_name
+        username = ch.username; language_code = None; is_premium = None
+    with _A["db_lock"]:
+        old = dict(_kz().get(str(uid)) or {})
+    kuzat(_U, faol=False)
+    with _A["db_lock"]:                              # getChat faollik emas — vaqtlarni tiklaymiz
+        r = _rec(uid)
+        for k in ("oxirgi", "birinchi"):
+            if old.get(k):
+                r[k] = old[k]
+            else:
+                r.pop(k, None)
+        r["yangilandi"] = time.time()
+    return True
 
 
 def holat_belgila(uid: int, h: str, ts: float | None = None, manba: str = "", xato: str = "") -> str | None:
@@ -284,6 +318,7 @@ def yangi_foydalanuvchi(user, start_param: str = "", ref_uid: int | None = None,
 # KARTA (/user)
 # ═══════════════════════════════════════════════
 def karta(uid: int) -> tuple:
+    yangila(uid)                                     # username/ism — Telegram'dagi hozirgi holati
     db = _db()
     with _A["db_lock"]:
         i = _info(uid)
@@ -302,6 +337,8 @@ def karta(uid: int) -> tuple:
          f"🆔 ID: <code>{uid}</code>  <i>(o'zgarmaydi)</i>",
          f"👤 Ism: <b>{esc(i['ism'])}</b>",
          f"🔗 Username: {esc(i['username']) if i['username'] else 'yo‘q'}"]
+    if i.get("yangilandi"):
+        q.append(f"   <i>(Telegram'dan olindi: {vaqt(i['yangilandi'])})</i>")
     if i.get("un_tarix"):
         q.append("   ↳ oldingi: " + ", ".join(f"{esc(u)} ({vaqt(t)[:10]} gacha)" for u, t in i["un_tarix"][-5:]))
     if i.get("ism_tarix"):
@@ -353,6 +390,9 @@ def karta(uid: int) -> tuple:
 def referallar_matn(uid: int) -> tuple:
     with _A["db_lock"]:
         refs = taklif_qilganlari(uid)
+    for r in refs[-40:]:                             # usernamelar hozirgi holatda bo'lsin
+        yangila(r)
+    with _A["db_lock"]:
         rows = [(r, _info(r)) for r in refs]
     if not rows:
         return f"👥 {qisqa(uid)} hali hech kimni taklif qilmagan.", None
@@ -399,7 +439,7 @@ def holatlar_matn() -> tuple:
     q += ["", f"🕐 Oxirgi 7 kunda botdan foydalanganlar: <b>{s['faol7']}</b>"]
     q.append(f"🔎 Oxirgi to'liq tekshiruv: {vaqt(s['scan']) if s['scan'] else 'hali o‘tkazilmagan'}")
     q.append("\n<i>«Hammasini tekshirish» har bir foydalanuvchiga ko'rinmas signal yuboradi (xabar bormaydi) "
-             "va kim botni bloklaganini aniqlaydi. 500 kishi ≈ 1 daqiqa.</i>")
+             "va kim botni bloklaganini aniqlaydi, hamma username'larni yangilaydi. 500 kishi ≈ 1–2 daqiqa.</i>")
     kb = InlineKeyboardMarkup(row_width=1)
     kb.add(InlineKeyboardButton("🔄 Hammasini hozir tekshirish", callback_data="kz_scan"),
            InlineKeyboardButton("⛔ Bloklaganlar ro'yxati", callback_data="kz_bl"),
@@ -445,6 +485,9 @@ def hammasini_tekshir(progress=None) -> dict:
             with _A["db_lock"]:
                 oldin_h = (_kz().get(str(uid)) or {}).get("holat", "nomalum")
             h = bitta_tekshir(int(uid))
+            if h == "faol":
+                yangila(int(uid))                    # hozirgi ism/username
+                time.sleep(0.03)
             son[h] = son.get(h, 0) + 1
             if h == "bloklagan" and oldin_h != "bloklagan":
                 yangi_blok.append(uid)
