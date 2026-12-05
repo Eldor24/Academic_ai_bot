@@ -238,6 +238,7 @@ Academic_ai_bot/
 ├── xizmatlar_qoshimcha.py # Test markazi, Ovozli matn, Sinf sardori
 ├── xizmatlar_talaba.py    # Himoyaga tayyorlov, Amaliyot hisoboti, BMI
 ├── ilmiy_matn.py          # 📰 Maqola (OAK) va konferensiya tezisi: prompt, havolalar, Word
+├── kuzatuv.py             # 📶 Foydalanuvchi holati (faol/bloklagan), kelish manbai, referallar — admin
 ├── alifbo.py              # 🔤 Yangi o'zbek alifbosi (Ö Ğ Ş Ç): /alifbo, hujjatlarni o'girish
 ├── ilmiy_izlanuvchi.py    # 👨‍🔬 Ilmiy izlanuvchi bo'limi
 ├── oak_jurnallar.py       # OAK ro'yxatini yuklash va kuzatish
@@ -316,7 +317,10 @@ Faqat `ADMIN_ID` egasi ishlata oladi; admin buyruqlari `admin_audit.log` ga yozi
 | Panel | `/admin` |
 | To'lovlar | `/tolovlar` — kutilayotgan cheklar, `/karta` — to'lov kartasi, `/topupconfirm <id> <so'm>` — qo'lda tasdiqlash |
 | Balans (so'mda) | `/addcoin`, `/removecoins`, `/setcoins`, `/coins` |
-| Statistika | `/stat`, `/fullstat`, `/activestat`, `/docstat`, `/topstat`, `/toprefs`, `/users`, `/userslist`, `/userinfo` |
+| Statistika | `/stat`, `/fullstat`, `/activestat`, `/docstat`, `/topstat`, `/toprefs`, `/users`, `/userslist` |
+| Foydalanuvchi kartasi | `/user <id yoki @username>` (`/userinfo` ham) — holat, bloklagan vaqti, username tarixi, oxirgi faollik, kim taklif qilgan |
+| Faol / bloklaganlar | `/holatlar` — statistika, «🔄 Hammasini tekshirish», bloklaganlar ro'yxati, Excel (CSV) ro'yxat |
+| Referallar | `/referallar <id>` — shu odam taklif qilganlar va ularning holati |
 | Foydalanuvchilar | `/ban`, `/unban`, `/banlist`, `/resetuser`, `/msg` |
 | Promokodlar | `/newpromo KOD BONUS_SO'M MAX KUN [shart]`, `/delpromo`, `/promolist`, `/promostat`, `/promoguide` |
 | Xabar tarqatish | `/broadcast`, `/send`, `/send_confirm`, `/cancel_broadcast`, `/marketing` |
@@ -324,6 +328,16 @@ Faqat `ADMIN_ID` egasi ishlata oladi; admin buyruqlari `admin_audit.log` ga yozi
 | AI sarfi | `/aistat` |
 
 Foydalanuvchi buyruqlari: `/start`, `/xizmatlar`, `/kabinet`, `/topup`, `/promo`, `/murojaat`, `/lang`, `/xabarlar`.
+
+**Foydalanuvchilarni kuzatish** ([`kuzatuv.py`](kuzatuv.py)):
+- Yangi foydalanuvchi kelganda adminga batafsil xabar: ism, username, ID, Telegram tili, vaqt va **qayerdan kelgani** —
+  kimning referal havolasi (taklif qilgan kishi, uning jami referallari, bonus berildimi), maxsus havola (`start=...`)
+  yoki oddiy /start. Ostida «Batafsil», «Taklif qilgan kishi», «Uning referallari» tugmalari.
+- ID o'zgarmaydi: username yoki ism o'zgarsa ham karta oxirgi ma'lumotni ko'rsatadi, oldingilari tarixda qoladi.
+- Bloklash: Telegram foydalanuvchi botni bloklaganini darhol xabar qiladi (`my_chat_member`) — aniq vaqti saqlanadi
+  va faollik kanaliga yoziladi; xabar yuborishda «blocked» xatosi chiqsa ham holat yangilanadi.
+- «🔄 Hammasini tekshirish» har bir foydalanuvchiga ko'rinmas «yozmoqda...» signalini yuboradi (xabar bormaydi):
+  kim faol, kim bloklagan, kimning akkaunti o'chirilganini aniqlaydi (500 kishi ≈ 1 daqiqa).
 
 Murojaatlar adminga «↩️ Javob berish» tugmasi bilan keladi; tugma bosilib yozilgan javob foydalanuvchiga yetkaziladi.
 

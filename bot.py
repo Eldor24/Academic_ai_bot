@@ -335,6 +335,7 @@ import ragbat
 import ragbat_kartochka
 import test_pro
 import uz_apostrof
+import kuzatuv          # 📶 foydalanuvchi holati (faol/bloklagan), kelish manbai, referallar
 import alifbo           # 🔤 yangi o'zbek alifbosi (Ö Ğ Ş Ç) tanlovi
 import ilmiy_matn       # OAK talablari bo'yicha maqola va konferensiya tezisi
 uz_apostrof.ornat()   # o‘, g‘ va tutuq belgisi barcha Word/PowerPoint hujjatlarda standart ko'rinishda
@@ -11668,7 +11669,9 @@ def h_admin_panel(msg):
         "<code>/loaddb</code> — Bazani botga yuklash (users.json)\n"
         "<code>/aistat</code> — AI token sarfi va limitlar 💰\n"
         "<code>/users</code> — CSV fayl (Excel)\n"
-        "<code>/userinfo &lt;uid&gt;</code> — Foydalanuvchi ma'lumoti\n\n"
+        "<code>/user &lt;id yoki @username&gt;</code> — to'liq ma'lumot: holat, bloklagan vaqti, username tarixi, kim taklif qilgan\n"
+        "<code>/referallar &lt;id&gt;</code> — shu odam taklif qilganlar ro'yxati\n"
+        "<code>/holatlar</code> — faol / bloklaganlar soni, hammasini tekshirish, Excel ro'yxat\n\n"
 
         "━━━━━━━━━━━━━━━━━━━━━━\n"
         "💰 <b>Balans boshqaruvi (so'mda):</b>\n"
@@ -12767,7 +12770,7 @@ def h_admin_banlist(msg):
 
     bot.send_message(msg.chat.id, "\n".join(lines), parse_mode="HTML")
 
-@bot.message_handler(commands=["userinfo"])
+@bot.message_handler(commands=["userinfo_eski"])   # yangi /user va /userinfo — kuzatuv.py
 @admin_only
 def h_admin_userinfo(msg):
     """
@@ -13497,24 +13500,15 @@ def h_start(msg):
             users_db["all_users"].append(cid)
         save_users(users_db)
 
-    # Admin xabari lock tashqarida (bot.send_message blocking bo'lishi mumkin)
-    if is_new and cid != ADMIN_ID:
-        try:
-            bot.send_message(
-                ADMIN_ID,
-                f"🆕 <b>Yangi foydalanuvchi!</b>\n"
-                f"👤 {full_name}\n🔗 {username}\n🆔 <code>{cid}</code>",
-                parse_mode="HTML"
-            )
-        except Exception:
-            pass
-
     # Referral tekshirish
     start_param = msg.text.split()[1] if len(msg.text.split()) > 1 else ""
+    _ref_uid, _ref_ok = None, False
     if is_new and start_param.startswith("ref_"):   # faqat YANGI foydalanuvchi referal hisoblanadi
         try:
             ref_uid = int(start_param[4:])
-            if process_referral(cid, ref_uid):
+            _ref_uid = ref_uid
+            _ref_ok = process_referral(cid, ref_uid)
+            if _ref_ok:
                 log.info(f"Referral: {cid} → {ref_uid} (+{REFERRAL_BONUS} so'm)")
                 try:
                     ref_bal = get_coins(ref_uid)
@@ -13526,6 +13520,13 @@ def h_start(msg):
                     pass
         except (ValueError, IndexError):
             pass
+
+    # Adminga batafsil xabar: kim, qayerdan (referal / havola / oddiy), kim taklif qilgan
+    if is_new and cid != ADMIN_ID:
+        try:
+            kuzatuv.yangi_foydalanuvchi(msg.from_user, start_param, _ref_uid, _ref_ok, int(REFERRAL_BONUS))
+        except Exception as e:
+            log.warning(f"Yangi foydalanuvchi xabari: {e}")
 
     # Welcome bonus
     if cid != ADMIN_ID:
@@ -20743,8 +20744,11 @@ def _mk_open_service(call, key: str):
     if key == "rg_kart":
         ragbat_kartochka.kart_boshlash(cid)
         return
-    if key == "katalog":
+    if key in ("katalog", "yangilik_ilmiy"):
         yordamchi.katalog_menyu(cid)
+        return
+    if key == "alifbo":
+        alifbo.menu(cid)
         return
     label = xizmatlar_yangi.BTN.get(til, {}).get(key) or I18N.get(til, I18N["uz"]).get(f"btn_{key}")
     if not label:
@@ -20779,6 +20783,11 @@ tarjima_shim.install(bot, _mk_til)
 alifbo.setup(get_db=lambda: users_db, db_lock=USERS_DB_LOCK, mark_dirty=_mark_dirty, til_of=_mk_til,
              log_action=log_action)
 alifbo.register(bot)
+
+# 📶 Foydalanuvchi holati: faol / bloklagan (aniq vaqti), username tarixi, kelish manbai, referallar — admin uchun
+kuzatuv.setup(get_db=lambda: users_db, db_lock=USERS_DB_LOCK, mark_dirty=_mark_dirty, admin_id=ADMIN_ID,
+              log_action=log_action)
+kuzatuv.register(bot)
 
 marketing.setup(
     bot=bot, get_db=lambda: users_db, db_lock=USERS_DB_LOCK, mark_dirty=_mark_dirty, narx=DOC_NARX,
@@ -20997,7 +21006,9 @@ def setup_bot_commands():
             BotCommand("stat",         "Asosiy statistika"),
             BotCommand("fullstat",     "To'liq statistika"),
             BotCommand("activestat",   "Bugungi/haftalik faollar"),
-            BotCommand("userinfo",     "Foydalanuvchi ma'lumoti: /userinfo <id>"),
+            BotCommand("user",         "Foydalanuvchi: /user <id yoki @username>"),
+            BotCommand("holatlar",     "Faol / bloklagan foydalanuvchilar"),
+            BotCommand("referallar",   "Taklif qilganlari: /referallar <id>"),
             BotCommand("tolovlar",     "Kutilayotgan to'lov cheklari"),
             BotCommand("karta",        "To'lov kartasi: /karta 8600 ... | Ism"),
             BotCommand("addcoin",      "Hisobga qo'shish: /addcoin <id> <so'm>"),
@@ -21089,7 +21100,10 @@ if __name__ == "__main__":
     while True:
         try:
             # interval=0, timeout=20 — tezroq va barqarorroq ishlaydi
-            bot.infinity_polling(timeout=60, long_polling_timeout=20, interval=0)
+            bot.infinity_polling(timeout=60, long_polling_timeout=20, interval=0,
+                               allowed_updates=["message", "edited_message", "callback_query", "inline_query",
+                                                "chosen_inline_result", "pre_checkout_query", "shipping_query",
+                                                "my_chat_member", "channel_post"])   # my_chat_member — bloklash/blokdan chiqarish
         except Exception as e:
             log.error(f"[POLLING CRASH] {e}", exc_info=True)
             time.sleep(5)

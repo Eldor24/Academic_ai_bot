@@ -1,5 +1,34 @@
 # Academic Bot — o'zgarishlar ro'yxati
 
+## 17.4-versiya (05.12.2026) — Marketing postida faqat «Sinab ko'rish» tugmasi
+- Postlar ostidagi «🔕 Bunday xabarlar kerak emas» tugmasi olib tashlandi; faqat «👉 Sinab ko'rish» (referal postida —
+  «👤 Kabinetni ochish», katalogda — «📋 Xizmatlar va narxlar», alifboda — «🔤 Alifboni tanlash») qoladi.
+  /xabarlar buyrug'i ishlayveradi.
+
+## 17.3-versiya (05.12.2026) — Marketing postlari yangilandi
+- 🔤 Yangi e'lon posti: **yangi alifbo (Ö Ğ Ş Ç)** — «🔤 Alifboni tanlash» tugmasi bilan (/alifbo menyusini ochadi).
+- 🆕 Yangi e'lon posti: **akademik ishlar yangilandi** — mustaqil ish (OTM namunasi, hudud – yil), OAK maqola, tezis,
+  snoskalar chegarasi; tugma — xizmatlar va narxlar katalogi.
+- E'lonlar endi eng yangisidan boshlab yuboriladi (6-dekabrdan 45 kun davomida, har kimga bir marta, aylanmadan oldin).
+- Aylanmadagi postlar qayta yozildi (muammo → foyda → aniq natija → narx): mustaqil ish, maqola, tezis (yangi
+  formatlarga moslab), referat, audio, tarjima, matnni qayta ifodalash, CV, grammatika, nutq, spiker matni,
+  gipoteza, sardor. Kurs ishi, BMI, mustaqil ish va referat postlarida yangi alifbo imkoniyati qo'shildi.
+- «Matn originalligi» posti antiplagiatni chetlab o'tish va'dasisiz, matnni ravon qayta ifodalash sifatida yozildi.
+- Jami 32 ta post, haftasiga 2 marta (Du/Pa 18:30) — aylanma taxminan 4 oy davom etadi, keyin qaytadan boshlanadi.
+
+## 17.2-versiya (05.12.2026) — Foydalanuvchilarni kuzatish: holat, bloklash vaqti, kelish manbai, referallar
+- 📶 Yangi `kuzatuv.py`: har bir foydalanuvchi uchun oxirgi ism/username (o'zgarsa tarixi), Telegram tili, Premium,
+  birinchi va oxirgi faollik, holat (faol / bloklagan / akkaunt o'chirilgan / topilmadi), bloklagan va blokdan
+  chiqargan vaqti, kelish manbai (referal / havola parametri / oddiy /start).
+- 🆕 Yangi foydalanuvchi xabari adminga batafsil: kim taklif qilgan (ism, username, ID, jami referallari), referal
+  hisoblandimi va bonus, yoki qaysi havoladan kelgan; «Batafsil», «Taklif qilgan kishi», «Uning referallari» tugmalari.
+- 👤 `/user <id yoki @username>` (va `/userinfo`) — to'liq karta; `/referallar <id>` — taklif qilganlar ro'yxati;
+  `/holatlar` — statistika, «🔄 Hammasini tekshirish» (ko'rinmas sendChatAction, xabar yuborilmaydi),
+  bloklaganlar ro'yxati, barcha foydalanuvchilar CSV (Excel) fayli.
+- ⛔ Bloklash Telegram'ning `my_chat_member` xabaridan aniq vaqt bilan yoziladi (polling'da `allowed_updates` ga
+  qo'shildi); yuborishdagi 403 xatolari ham holatni yangilaydi; muvaffaqiyatli yuborish «faol» qiladi.
+- Eski `/userinfo` → `/userinfo_eski`.
+
 ## 17.1-versiya (04.12.2026) — Mustaqil ish qayta yozildi, yangi alifbo, snoskalar chegarasi, OAK maqola va tezis
 - 🗂 **Mustaqil ish — O'zbekiston OTMlaridagi haqiqiy namuna bo'yicha** (`xizmatlar_yangi.py`):
   - Qadamlar: OTM → fakultet va kafedra (o'tkazib yuborish mumkin) → fan → mavzu → ism va guruh → tekshiruvchi
