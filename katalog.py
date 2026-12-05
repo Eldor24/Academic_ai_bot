@@ -201,10 +201,15 @@ XIZMATLAR = [
        "spiker slayd nutq спикер текст к слайдам script presenter"),
     _x("cv", "cv", "matn",
        {"uz": "💼 Resume / CV", "ru": "💼 Резюме / CV", "en": "💼 Resume / CV"},
-       {"uz": "Ma'lumotlaringizni kiritasiz — zamonaviy, professional CV tayyor Word faylda.",
-        "ru": "Вводите данные — современное профессиональное резюме в Word.",
-        "en": "Enter your details — a modern professional CV in Word."},
-       "cv resume rezyume резюме ish работа job"),
+       {"uz": "Ikki tur, namunasini ko'rib tanlaysiz: 📋 standart rezyume — «Ma'lumotnoma» (obyektivka) davlat "
+              "tashkilotlariga ishga kirish uchun (rasm, mehnat faoliyati, yaqin qarindoshlar jadvali; lotin, kirill "
+              "yoki rus tilida) va 🌍 Europass CV — xorijiy universitetlar va kompaniyalar uchun (qisqa profil, "
+              "tajriba, ta'lim, A1–C2 til darajalari; ingliz, rus yoki o'zbek tilida, AI tarjima qiladi).",
+        "ru": "Два вида: 📋 стандартное — «Маълумотнома» (объективка) для госорганизаций (фото, трудовая деятельность, "
+              "родственники) и 🌍 Europass CV для зарубежных вузов и компаний (профиль, опыт, языки A1–C2).",
+        "en": "Two types: 📋 standard «Ma'lumotnoma» (obyektivka) for Uzbek state organisations and 🌍 Europass CV "
+              "for universities and companies abroad (profile, experience, CEFR languages)."},
+       "cv resume rezyume резюме ish работа job obyektivka obyektivka ma'lumotnoma объективка europass"),
 
     # ── ILMIY IZLANUVCHI ──
     _x("iz_oak", "ilmiy", "ilmiy",

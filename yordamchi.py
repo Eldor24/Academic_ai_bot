@@ -134,7 +134,11 @@ FAQ = """- To'lov: hisob O'ZBEK SO'MIDA. «💳 Hisobni to'ldirish» → summani
   yangi alifboda keladi. Tanlanmasa ham har o'zbekcha hujjat ostida «🔤 Yangi alifboda olish» tugmasi bor (bepul).
 - Mustaqil ish titulida vazirlik, OTM, fakultet, kafedra, fan, bajaruvchi, tekshiruvchi va pastda hudud – joriy yil
   bo'ladi; hududni ro'yxatdan tanlash yoki o'zi yozish mumkin. Kurs ishi, BMI va mustaqil ishda snoskalar soni
-  foydalanilgan adabiyotlar sonidan (ko'pi bilan 100 tadan) oshmaydi."""
+  foydalanilgan adabiyotlar sonidan (ko'pi bilan 100 tadan) oshmaydi.
+- Rezyume («💼 Resume / CV» tugmasi) ikki xil: «Standart rezyume — Ma'lumotnoma (obyektivka)» davlat tashkilotlariga
+  ishga kirish uchun (3×4 rasm, shaxsiy ma'lumotlar, mehnat faoliyati, 2-betda yaqin qarindoshlar jadvali; o'zbek lotin,
+  kirill yoki rus tilida) va «Europass CV» xorijiy universitet va kompaniyalar uchun (boshida qisqa «About me» profili,
+  tajriba, ta'lim, CEFR til darajalari; ingliz, rus yoki o'zbek tilida). Boshida ikkalasining namuna rasmi ko'rsatiladi."""
 
 
 def _til(cid) -> str:

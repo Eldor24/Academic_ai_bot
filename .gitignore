@@ -45,3 +45,7 @@ oak_cache.json.tmp
 id_rsa*
 id_ed25519*
 *.tar.gz
+
+# Rezyume uchun vaqtinchalik yuklangan rasmlar
+rz_photo_*
+cv_photo_*

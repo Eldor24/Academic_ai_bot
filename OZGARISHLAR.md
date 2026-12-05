@@ -1,5 +1,22 @@
 # Academic Bot — o'zgarishlar ro'yxati
 
+## 17.6-versiya (05.12.2026) — Rezyume to'liq yangilandi: Ma'lumotnoma (obyektivka) va Europass CV
+- 👔 Yangi `rezyume.py`. «💼 Resume / CV» bosilganda ikkala turning **namuna rasmi** (`assets/rezyume_obyektivka.png`,
+  `assets/rezyume_europass.png`) ko'rsatiladi va foydalanuvchi tanlaydi.
+- 📋 **Ma'lumotnoma (obyektivka)** — davlat tashkilotlariga ishga kirish shakli: sarlavha, F.I.Sh., hozirgi ish joyi va
+  lavozimi (qachondan), o'ngda 3×4 rasm (avtomatik 3:4 qirqiladi), tug'ilgan yili/joyi, millati, partiyaviyligi,
+  ma'lumoti, tamomlagan, mutaxassisligi, ilmiy daraja/unvon, chet tillari, harbiy unvon, davlat mukofotlari,
+  deputatligi, MEHNAT FAOLIYATI; 2-bet — yaqin qarindoshlar jadvali (5 ustun). O'zbek lotin, kirill yoki rus tilida.
+  Ixtiyoriy maydonlar «o'tkazib yuborilsa» — «yo'q». Qarindoshlar erkin matnda yozilsa ham AI jadvalga joylaydi.
+- 🌍 **Europass CV** — rasm (ixtiyoriy), ism va kasb sarlavhasi, aloqa, **About me** (xalqaro amaliyotdagi qisqa
+  professional profil: 3-4 gap, maqsad qilingan lavozim/dasturga moslab, faqat berilgan faktlardan), ish tajribasi
+  (natijaga yo'naltirilgan bandlar), ta'lim, til ko'nikmalari (Europass CEFR jadvali: tinglash, o'qish, monolog,
+  muloqot, yozish; IELTS/TOEFL darajaga aylantiriladi), raqamli ko'nikmalar, ko'nikmalar, sertifikat/loyihalar.
+  CV tili: ingliz (tavsiya), rus yoki o'zbek — ma'lumotni istalgan tilda yozish mumkin.
+- AI hech qanday ish joyi, sana, daraja yoki yutuqni o'ylab topmaydi — faqat tartiblaydi, tarjima qiladi, ifodalaydi.
+- Marketing: yangi e'lon posti (`cv_yangi`, faqat e'lon) va aylanmadagi CV posti qayta yozildi; katalog va AI
+  yordamchi bilimlari yangilandi. Eski CV oqimi kodda zaxira sifatida qoldi, menyu yangisini ochadi.
+
 ## 17.5-versiya (05.12.2026) — Username har doim hozirgi holatda
 - `/user` kartasi ochilganda bot Telegram'dan foydalanuvchining **hozirgi** ism va username'ini so'raydi (getChat):
   foydalanuvchi /start bosgandan keyin username'ini o'zgartirib, botga yozmagan bo'lsa ham yangisi ko'rinadi,

@@ -277,16 +277,20 @@ POSTS = [
            "meaning:\n✅ Fewer repetitions and long sentences\n✅ Logical flow\n✅ For drafts of papers, articles and "
            "speeches\n\n💰 <b>{narx} UZS</b>"},
     {"key": "cv", "narx2": None,
-     "uz": "💼 <b>Birinchi taassurot — rezyumedan boshlanadi</b>\n\nIsh, amaliyot yoki grant uchun ma'lumotlaringizni "
-           "kiriting — zamonaviy, professional Resume/CV:\n✅ Kuchli tomonlaringiz birinchi o'rinda\n✅ Tajriba "
-           "bo'lmasa ham — o'qish, loyihalar va ko'nikmalar asosida\n✅ O'zbek, rus yoki ingliz tilida, Word "
-           "fayl\n\n💰 <b>{narx} so'm</b>",
-     "ru": "💼 <b>Первое впечатление начинается с резюме</b>\n\nДля работы, практики или гранта — введите данные и "
-           "получите современное резюме:\n✅ Сильные стороны на первом месте\n✅ Даже без опыта — учёба, проекты, "
-           "навыки\n✅ На узбекском, русском или английском, Word\n\n💰 <b>{narx} сум</b>",
-     "en": "💼 <b>First impressions start with your CV</b>\n\nFor a job, internship or grant — enter your details and "
-           "get a modern resume:\n✅ Your strengths come first\n✅ No experience? Studies, projects and skills\n✅ "
-           "Uzbek, Russian or English, Word file\n\n💰 <b>{narx} UZS</b>"},
+     "uz": "💼 <b>Ishga yoki xorijda o'qishga hujjat topshiryapsizmi?</b>\n\nIkki xil rezyume — namunasini ko'rib tanlaysiz:\n"
+           "📋 <b>Ma'lumotnoma (obyektivka)</b> — davlat tashkilotlari, maktab, OTM, bank uchun: rasm, mehnat faoliyati, "
+           "yaqin qarindoshlar jadvali. Lotin, kirill yoki rus tilida.\n"
+           "🌍 <b>Europass CV</b> — xorijiy universitet, grant va xalqaro kompaniyalar uchun: kuchli qisqa profil, "
+           "tajriba, ta'lim, A1–C2 til darajalari. O'zbekcha yozasiz — AI ingliz tiliga o'giradi.\n\n"
+           "✅ Tayyor Word fayl — istalgan joyini o'zingiz tahrirlaysiz\n\n💰 <b>{narx} so'm</b>",
+     "ru": "💼 <b>Устраиваетесь на работу или поступаете за рубеж?</b>\n\nДва вида резюме — выбираете по образцу:\n"
+           "📋 <b>Объективка (Маълумотнома)</b> — для госорганизаций, школ, вузов, банков: фото, трудовая деятельность, "
+           "родственники.\n🌍 <b>Europass CV</b> — для зарубежных вузов, грантов и международных компаний: профиль, опыт, "
+           "образование, языки A1–C2. Пишете по-русски — AI переведёт на английский.\n\n💰 <b>{narx} сум</b>",
+     "en": "💼 <b>Applying for a job or to study abroad?</b>\n\nTwo resume types — pick by sample:\n"
+           "📋 <b>Obyektivka</b> — for Uzbek state organisations: photo, work history, relatives.\n"
+           "🌍 <b>Europass CV</b> — for universities, grants and international companies: profile, experience, "
+           "education, CEFR languages.\n\n💰 <b>{narx} UZS</b>"},
     {"key": "grammatika", "narx2": None,
      "uz": "✍️ <b>Bitta imlo xatosi butun ishning taassurotini buzadi</b>\n\nMatnni yuboring — imlo, tinish "
            "belgilari, grammatika va uslub xatolarini tuzatib, akademik ko'rinishga keltiramiz.\n✅ O'zbek, rus, "
@@ -410,6 +414,22 @@ POSTS.extend([
            "<b>{narx2} UZS</b>\n"
            "📊 Send the results — every learner gets the right certificate and a <b>personal praise note</b>.\n\n"
            "💰 Certificates — <b>from {narx} UZS</b>"},
+    {"key": "cv_yangi", "go": "cv", "faqat_elon": True, "narx2": None, "yangi": "2026-12-06",
+     "uz": "🆕 <b>Rezyume bo'limi yangilandi — endi ikki xil!</b>\n\n"
+           "📋 <b>Standart rezyume — Ma'lumotnoma (obyektivka)</b>\nDavlat tashkilotlari, hokimlik, maktab, OTM, bankka "
+           "ishga kirishda so'raladigan rasmiy shakl: 3×4 rasm, shaxsiy ma'lumotlar, mehnat faoliyati va 2-betda yaqin "
+           "qarindoshlar jadvali. O'zbek (lotin yoki kirill) yoki rus tilida.\n\n"
+           "🌍 <b>Europass CV — xalqaro</b>\nXorijiy universitet (magistratura, grant), xalqaro va xususiy kompaniyalar "
+           "uchun: boshida kuchli qisqa profil, tajriba, ta'lim, til darajalari (A1–C2). Ma'lumotni o'zbekcha yozasiz — "
+           "AI ingliz tiliga professional tarzda o'giradi.\n\n"
+           "👀 Ikkalasining namunasini ko'rib tanlaysiz. Tayyor Word fayl — 💰 <b>{narx} so'm</b>",
+     "ru": "🆕 <b>Резюме теперь двух видов!</b>\n\n📋 <b>Объективка (Маълумотнома)</b> — официальная форма для "
+           "госорганизаций: фото 3×4, данные, трудовая деятельность, родственники. На узбекском (латиница/кириллица) или "
+           "русском.\n\n🌍 <b>Europass CV</b> — для зарубежных вузов и международных компаний: профиль, опыт, образование, "
+           "языки A1–C2. AI переведёт на английский.\n\n👀 Выбираете по образцу. Готовый Word — 💰 <b>{narx} сум</b>",
+     "en": "🆕 <b>Resumes now come in two types!</b>\n\n📋 <b>Obyektivka</b> — the official form for Uzbek state "
+           "organisations.\n🌍 <b>Europass CV</b> — for universities and companies abroad, with a strong profile and "
+           "CEFR language levels.\n\n👀 Pick by sample. Ready Word file — 💰 <b>{narx} UZS</b>"},
     {"key": "katalog", "narx2": None, "yangi": "2026-12-02",
      "uz": "📢 <b>Yangilik: narxlar endi oddiy so'mda!</b>\n\nTangalar o'rniga — tushunarli narx: taqdimot <b>{pptx} so'm</b>, "
            "kurs ishi <b>{docx} so'm</b>. Balansingiz ham avtomatik so'mga o'tkazildi.\n\n"
@@ -511,7 +531,7 @@ def matn(uid: int, post: dict, til: str) -> str:
     pptx = max(1, int(narx.get("pptx", 4500)))
     ref, xush = int(_A.get("ref_bonus", 9000)), int(_A.get("xush_bonus", 4500))
     f = lambda v: _som(v) if isinstance(v, (int, float)) else v
-    return t.format(narx=f(narx.get(post["key"], "")), narx2=f(narx.get(post.get("narx2") or "", "")),
+    return t.format(narx=f(narx.get(post.get("go") or post["key"], "")), narx2=f(narx.get(post.get("narx2") or "", "")),
                     ref=_som(ref), xush=_som(xush), ref5=_som(ref * 5), taq=(ref * 5) // pptx,
                     pptx=_som(pptx), docx=_som(narx.get("docx", 0)))
 
@@ -527,7 +547,7 @@ def klaviatura(post: dict, til: str) -> InlineKeyboardMarkup:
         kb.add(InlineKeyboardButton({"uz": "📋 Xizmatlar va narxlar", "ru": "📋 Услуги и цены", "en": "📋 Services and prices"}
                                     .get(til, "📋 Xizmatlar va narxlar"), callback_data=f"mk_go_{post['key']}"))
     else:
-        kb.add(InlineKeyboardButton(BTN_GO.get(til, BTN_GO["uz"]), callback_data=f"mk_go_{post['key']}"))
+        kb.add(InlineKeyboardButton(BTN_GO.get(til, BTN_GO["uz"]), callback_data=f"mk_go_{post.get('go') or post['key']}"))
     # «🔕 Bunday xabarlar kerak emas» tugmasi olib tashlandi (17.4) — faqat «Sinab ko'rish».
     # O'chirmoqchi bo'lgan foydalanuvchi /xabarlar buyrug'idan foydalanishi mumkin.
     return kb
@@ -536,7 +556,8 @@ def klaviatura(post: dict, til: str) -> InlineKeyboardMarkup:
 def _posts_for_send() -> list:
     """Narxi topilmagan xizmat postlari (masalan o'chirilgan xizmat) chiqarib tashlanadi."""
     narx = _A["narx"]
-    return [p for p in POSTS if p["key"] in ("kabinet", "ilmiy", "katalog", "alifbo", "yangilik_ilmiy") or p["key"] in narx]
+    return [p for p in POSTS if p["key"] in ("kabinet", "ilmiy", "katalog", "alifbo", "yangilik_ilmiy")
+            or (p.get("go") or p["key"]) in narx]
 
 
 def _yangi_postlar(posts: list) -> list:
@@ -588,7 +609,8 @@ def kampaniya(sabab: str = "jadval") -> dict:
         return {"xato": "boshqa yuborish davom etmoqda"}
     try:
         bot = _A["bot"]
-        posts = _posts_for_send()
+        hammasi = _posts_for_send()
+        posts = [p for p in hammasi if not p.get("faqat_elon")]   # «faqat_elon» — faqat e'lon, aylanmada yo'q
         with _A["db_lock"]:
             m = _mk()
             db = _A["get_db"]()
@@ -596,7 +618,7 @@ def kampaniya(sabab: str = "jadval") -> dict:
             nomzod = [u for u in uids if _yuborishi_mumkin(u, m, db)]
             idx = dict(m["idx"])
             yangi_ok = {k: set(v) for k, v in m["yangi_ok"].items()}
-        yangilar = _yangi_postlar(posts)
+        yangilar = _yangi_postlar(hammasi)
         ok = blok = xato = 0
         post_stat: dict = {}
         for uid in nomzod:
@@ -741,7 +763,7 @@ def register(bot):
         arg = (msg.text.split(maxsplit=1) + [""])[1].strip().lower()
         uid = msg.chat.id
         if arg == "test":
-            posts = _posts_for_send()
+            posts = [p for p in _posts_for_send() if not p.get("faqat_elon")]
             with _A["db_lock"]:
                 i = _mk()["idx"].get("_admin_test", 0) % len(posts)
                 _mk()["idx"]["_admin_test"] = i + 1
@@ -768,7 +790,7 @@ def register(bot):
         lines = [
             "📣 <b>Marketing postlari</b>",
             f"Holat: {'🟢 yoqilgan' if m.get('yoqilgan', True) else '🔴 o' + chr(39) + 'chirilgan'} • jadval: {kun} {SOAT:02d}:{DAQIQA:02d}",
-            f"Postlar soni: {len(_posts_for_send())} (aylanma)",
+            f"Postlar soni: {len([p for p in _posts_for_send() if not p.get('faqat_elon')])} (aylanma)",
             f"👥 Jami: {jami} • 🔕 o'chirgan: {len(m.get('off', []))} • 🚫 bloklagan: {len(m.get('blok', {}))}",
             f"Oxirgi slot: {m.get('oxirgi_slot', '—')}",
         ]

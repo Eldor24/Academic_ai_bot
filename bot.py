@@ -335,6 +335,7 @@ import ragbat
 import ragbat_kartochka
 import test_pro
 import uz_apostrof
+import rezyume          # 👔 Rezyume: standart (ma'lumotnoma/obyektivka) va Europass CV
 import kuzatuv          # 📶 foydalanuvchi holati (faol/bloklagan), kelish manbai, referallar
 import alifbo           # 🔤 yangi o'zbek alifbosi (Ö Ğ Ş Ç) tanlovi
 import ilmiy_matn       # OAK talablari bo'yicha maqola va konferensiya tezisi
@@ -15823,6 +15824,9 @@ def h_cv_boshlash(msg):
     fn, un, til = _user_info_from_msg(msg)
     log_action(uid=cid, full_name=fn, username=un, til=til,
                action_type="📋 CV/Rezyume boshlandi", content="CV yaratish so'raldi")
+    # 17.6: yangi rezyume (rezyume.py) — standart ma'lumotnoma yoki Europass CV. Eski oqim quyida zaxira sifatida qoladi.
+    rezyume.boshlash(msg)
+    return
     coins = get_coins(cid)
     if cid != ADMIN_ID and coins < DOC_NARX["cv"]:
         bot.send_message(
@@ -20723,6 +20727,7 @@ xizmatlar_talaba.register(bot, bmi_boshlash)   # 🎓 BMI, 🛡 Himoyaga tayyorl
 ragbat.register(bot)                            # 🏅 Rag'batlantirish: yorliqlar, dars to'plami, natijalar
 ragbat_kartochka.register(bot)                  # 🎴 Taqdimot + savol kartochkalari, 👥 mavzular taqsimoti
 test_pro.register(bot)                          # 📝 Test generatori (auditoriya, tekshiruv, variantlar)
+rezyume.register(bot)                           # 👔 Rezyume: ma'lumotnoma (obyektivka) va Europass CV
 
 
 # ── Marketing: haftasiga 2 marta xizmatlar haqida post (marketing.py) ──

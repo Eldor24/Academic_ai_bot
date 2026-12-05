@@ -89,7 +89,7 @@ Admin uchun barcha xizmatlar bepul.
 | 📝 Esse tekshirish | 4 500 | Milliy sertifikat mezonlari (75 ball), PDF hisobot, AI Mentor — **birinchisi bepul** |
 | 🎤 Nutq matni | 3 500 | Seminar, himoya, tadbir uchun |
 | 📽 Taqdimot uchun nutq | 3 500 | PPTX fayldan har slayd uchun matn |
-| 💼 Resume / CV | 5 500 | Tayyor Word fayl |
+| 💼 Resume / CV | 5 500 | Ikki tur, namuna rasmini ko'rib tanlanadi: 📋 **Ma'lumotnoma (obyektivka)** — davlat tashkilotlari uchun (3×4 rasm, shaxsiy ma'lumotlar, mehnat faoliyati, 2-betda yaqin qarindoshlar; lotin/kirill/rus) va 🌍 **Europass CV** — xorijiy universitet va kompaniyalar uchun (qisqa «About me» profili, tajriba, ta'lim, CEFR A1–C2 til jadvali; ingliz/rus/o'zbek) |
 
 ### 👨‍🔬 Ilmiy izlanuvchi
 
@@ -238,6 +238,7 @@ Academic_ai_bot/
 ├── xizmatlar_qoshimcha.py # Test markazi, Ovozli matn, Sinf sardori
 ├── xizmatlar_talaba.py    # Himoyaga tayyorlov, Amaliyot hisoboti, BMI
 ├── ilmiy_matn.py          # 📰 Maqola (OAK) va konferensiya tezisi: prompt, havolalar, Word
+├── rezyume.py             # 👔 Rezyume: ma'lumotnoma (obyektivka) va Europass CV + assets/ namuna rasmlari
 ├── kuzatuv.py             # 📶 Foydalanuvchi holati (faol/bloklagan), kelish manbai, referallar — admin
 ├── alifbo.py              # 🔤 Yangi o'zbek alifbosi (Ö Ğ Ş Ç): /alifbo, hujjatlarni o'girish
 ├── ilmiy_izlanuvchi.py    # 👨‍🔬 Ilmiy izlanuvchi bo'limi
