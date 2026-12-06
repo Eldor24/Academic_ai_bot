@@ -20992,6 +20992,7 @@ def setup_bot_commands():
     BotCommand("start",   "Botni ishga tushirish / Asosiy menyu"),
     BotCommand("kabinet", "Shaxsiy kabinet va statistika"),
     BotCommand("alifbo", "Yangi o'zbek alifbosi (Ö Ğ Ş Ç) tanlovi"),
+    BotCommand("xotira", "Yordamchi nimani eslab qolgan — ko'rish/tozalash"),
     BotCommand("topup",   "Hisobni to'ldirish"),
     BotCommand("xizmatlar", "Barcha xizmatlar va narxlar (so'mda)"),
     BotCommand("murojaat", "Adminga yozish"),

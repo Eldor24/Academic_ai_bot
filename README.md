@@ -37,6 +37,7 @@ faxriy yorliq va boshqa o'quv hujjatlarini sun'iy intellekt yordamida bir necha 
 
 | Versiya | Nima o'zgardi |
 |---|---|
+| **17.7** | 🧠 AI yordamchi xotirasi: oxirgi 6 ta suhbat (7 kun) va foydalanuvchi o'zi aytgan faktlar (OTM, yo'nalish…); maxfiy ma'lumot saqlanmaydi; `/xotira` — ko'rish va tozalash |
 | **17.6** | 👔 **Rezyume ikki xil**, namuna rasmini ko'rib tanlanadi: 📋 *Ma'lumotnoma (obyektivka)* — davlat tashkilotlari uchun (3×4 rasm, mehnat faoliyati, yaqin qarindoshlar jadvali; lotin/kirill/rus) va 🌍 *Europass CV* — xorijiy universitet va kompaniyalar uchun (qisqa «About me» profili, tajriba, ta'lim, CEFR til jadvali; ingliz/rus/o'zbek) |
 | **17.5** | 👤 Admin kartasida username har doim **hozirgi** holatda — Telegram'dan so'rab olinadi, eskisi tarixda qoladi |
 | **17.4** | 📣 Marketing postida faqat bitta tugma — «👉 Sinab ko'rish» |
@@ -348,7 +349,7 @@ Faqat `ADMIN_ID` egasi ishlata oladi; admin buyruqlari `admin_audit.log` ga yozi
 | Baza | `/getdb`, `/loaddb`, `/dbinfo`, `/cleanup` |
 | AI sarfi | `/aistat` |
 
-Foydalanuvchi buyruqlari: `/start`, `/xizmatlar`, `/kabinet`, `/topup`, `/promo`, `/murojaat`, `/lang`, `/xabarlar`.
+Foydalanuvchi buyruqlari: `/start`, `/xizmatlar`, `/kabinet`, `/topup`, `/promo`, `/murojaat`, `/lang`, `/xabarlar`, `/alifbo`, `/xotira`.
 
 **Foydalanuvchilarni kuzatish** ([`kuzatuv.py`](kuzatuv.py)):
 - Yangi foydalanuvchi kelganda adminga batafsil xabar: ism, username, ID, Telegram tili, vaqt va **qayerdan kelgani** —

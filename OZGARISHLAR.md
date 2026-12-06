@@ -1,5 +1,14 @@
 # Academic Bot — o'zgarishlar ro'yxati
 
+## 17.7-versiya (06.12.2026) — AI yordamchiga xotira
+- 🧠 **Qisqa xotira:** oxirgi 6 ta savol-javob 7 kun saqlanadi — «yana bittasi», «avvalgidek» kabi gaplar tushuniladi,
+  foydalanuvchi aytganini qayta so'ramaydi.
+- 📌 **Doimiy faktlar (5 tagacha):** foydalanuvchi o'zi aytgan kimligi (talaba/o'qituvchi), OTM, yo'nalish, kursi, tili,
+  nimaga tayyorlanayotgani. AI ularni javob bilan bitta so'rovda yangilaydi — qo'shimcha AI so'rovi yo'q.
+- 🔒 Telefon, karta, pasport, manzil, parol, sog'liq, e-mail, havolalar eslab qolinmaydi (AI'ga taqiq + dastur filtri).
+- `/xotira` — foydalanuvchi nima eslab qolinganini ko'radi va «🗑 Xotirani tozalash» bilan o'chiradi.
+- Saqlash: `users.json` → `yd_xotira`.
+
 ## 17.6-versiya (05.12.2026) — Rezyume to'liq yangilandi: Ma'lumotnoma (obyektivka) va Europass CV
 - 👔 Yangi `rezyume.py`. «💼 Resume / CV» bosilganda ikkala turning **namuna rasmi** (`assets/rezyume_obyektivka.png`,
   `assets/rezyume_europass.png`) ko'rsatiladi va foydalanuvchi tanlaydi.
