@@ -1764,7 +1764,9 @@ def _title_slide(prs, th: Theme, mavzu: str, ism: str, lb: dict):
     sl = prs.slides.add_slide(_blank(prs))
     v = th.v["title"]
     hf = th.font_head
-    year = str(_joriy_yil())
+    year_short = str(_joriy_yil())
+    # «Ilmiy rahbar: …» (kurs ishi / BMI himoyasi) — keng yil qatorida; tor joylarda faqat yil
+    year = (f"{lb['rahbar_qator']}  ·  {year_short}" if lb.get("rahbar_qator") else year_short)
     by = f"{lb.get('bajardi', 'Bajardi')}: {ism}" if ism else ""
     kind = lb.get("taqdimot", "Taqdimot")
     if v != "template_title":
@@ -1791,7 +1793,9 @@ def _title_slide(prs, th: Theme, mavzu: str, ism: str, lb: dict):
              min_size=30, spacing=1.0)
         _box(sl, th, 0.8, 5.6, SW - 1.6, 0.02, "primary")
         _txt(sl, th, 0.75, 5.75, 8, 0.5, by, 18, "text")
-        _txt(sl, th, SW - 3.0, 5.75, 2.2, 0.5, year, 18, "accent", True, align=PP_ALIGN.RIGHT)
+        _txt(sl, th, SW - 3.0, 5.75, 2.2, 0.5, year_short, 18, "accent", True, align=PP_ALIGN.RIGHT)
+        if lb.get("rahbar_qator"):
+            _txt(sl, th, 0.75, 6.25, 9, 0.4, lb["rahbar_qator"], 14, "muted")
     elif v == "split_panel":
         _bg(sl, th, "bg")
         _box(sl, th, 0, 0, 7.4, SH, "primary")
@@ -1874,13 +1878,15 @@ def _title_slide(prs, th: Theme, mavzu: str, ism: str, lb: dict):
     elif v == "typographic":
         _box(sl, th, 0.75, 0.55, SW - 1.5, 0.04, "primary")
         _box(sl, th, 0.75, 0.64, SW - 1.5, 0.01, "primary")
-        _txt(sl, th, 0.75, 0.75, 6, 0.4, kind.upper() + "  ·  " + year, 12, "primary", True, spc=3)
+        _txt(sl, th, 0.75, 0.75, 6, 0.4, kind.upper() + "  ·  " + year_short, 12, "primary", True, spc=3)
         _txt(sl, th, SW - 4.75, 0.75, 4, 0.4, "№ 01", 12, "accent", True, align=PP_ALIGN.RIGHT, spc=2)
         _txt(sl, th, 0.7, 1.3, SW - 1.4, 4.2, mavzu, 66, "primary", True, hf, anchor=MSO_ANCHOR.MIDDLE, fit=True,
              min_size=34, spacing=0.98)
         _box(sl, th, 0.75, 5.75, SW - 1.5, 0.01, "primary")
         _box(sl, th, 0.75, 5.95, 0.12, 0.5, "accent")
         _txt(sl, th, 1.05, 5.92, 8, 0.55, by, 18, "text", italic=True, anchor=MSO_ANCHOR.MIDDLE)
+        if lb.get("rahbar_qator"):
+            _txt(sl, th, 1.05, 6.45, 9, 0.4, lb["rahbar_qator"], 13, "muted")
     elif v == "bottom_band":
         _box(sl, th, 0, SH - 2.3, SW, 2.3, "primary")
         _box(sl, th, 0, SH - 2.3, SW, 0.1, "accent")

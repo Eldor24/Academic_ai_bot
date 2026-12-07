@@ -200,6 +200,7 @@ LBL_BMI = {
                         "with recommendations, a list of references and appendices.{extra} The total volume of the work "
                         "is {bet} pages.")},
 }
+BOB_XULOSA_LBL = {"uz": "{r} bob bo'yicha xulosa", "ru": "Выводы по {r} главе", "en": "Conclusions to Chapter {r}"}
 ANNOT_LBL = {"uz": ("ANNOTATSIYA", "Kalit so'zlar:"), "ru": ("АННОТАЦИЯ", "Ключевые слова:"),
              "en": ("ANNOTATION", "Keywords:")}
 
@@ -1458,6 +1459,9 @@ def generate(cid: int, p: dict, progress=None) -> tuple[str, dict]:
         data[f"bob{bi + 1}_data"] = {"kirish": bob_kirish.get(bi, ""),
                                       "rejalar": [natija[(bi, ri)] for ri in range(h["rejalar"])]}
 
+    if _bmi(p):                                       # har bob oxirida «… bob bo'yicha xulosa» (OTM namunasi)
+        _bob_xulosalari(cid, p, plan, data)
+
     # 5) Hajm kafolati: sahifalar aniq hisoblanadi; kam bo'lsa — paragraflar to'ldiriladi, ko'p bo'lsa — qisqartiriladi
     _hajmga_moslash(cid, p, plan, data, lambda k, n: prog(T["hajm"].format(bet=h["bet"], k=k, n=n)), adab, taqsimot)
 
@@ -1569,19 +1573,67 @@ FAQAT JSON: {{"uz":{{"matn":"...","kalit":["..."]}},"ru":{{"matn":"...","kalit":
 def _ilova_prompt(p: dict, plan: dict, tak: list) -> str:
     takl = "\n".join(f"{i + 1}) {x}" for i, x in enumerate(tak)) or "(xulosadagi tavsiyalar)"
     return f"""Sen tajribali ilmiy rahbarsan. {L(p['til'])['lang']}
-«{p['mavzu']}» mavzusidagi bitiruv malakaviy ishining ILOVALARI uchun 2 ta jadval tuz.
+«{p['mavzu']}» mavzusidagi bitiruv malakaviy ishining ILOVALARI uchun 3 ta jadval tuz.
 Ish rejasi:
 {_outline_text(plan)}
 
 1-ilova — "Tayanch tushunchalar lug'ati": ishda ishlatilgan 12-15 ta asosiy atama va ularning aniq, qisqa ilmiy ta'rifi
 (har ta'rif 1-2 gap). Ustunlar: «№», «Atama», «Ta'rifi» (ish tilida).
-2-ilova — "Tavsiyalarni amalga oshirish rejasi" — quyidagi tavsiyalar asosida:
+2-ilova — AMALIY MATERIAL (OTMlardagi BMI ilovalari kabi, ishning amaliy qismiga mos, aniq va ishlatsa bo'ladigan):
+yo'nalishga qarab ENG MOSINI tanla — pedagogika/maktabgacha ta'lim: mashqlar yoki o'yinlar to'plami
+(«№», «Nomi», «Maqsadi», «O'tkazilishi») yoki mashg'ulot ishlanmasi («Bosqich», «Vaqt», «Pedagog faoliyati»,
+«Bolalar/o'quvchilar faoliyati»); psixologiya/sotsiologiya: so'rovnoma yoki kuzatuv kartasi savollari («№», «Savol /
+mezon», «Javob variantlari / baholash»); iqtisodiyot/texnika: hisob-kitob yoki baholash mezonlari jadvali; filologiya:
+matn tahlili namunalari. 8-12 qator.
+3-ilova — "Tavsiyalarni amalga oshirish rejasi" — quyidagi tavsiyalar asosida:
 {takl}
 Ustunlar: «№», «Tavsiya mazmuni», «Mas'ul subyekt», «Muddati», «Kutilayotgan natija» (ish tilida). Muddatni
 «qisqa muddatli (1 yilgacha)», «o'rta muddatli (1-3 yil)», «uzoq muddatli (3 yildan ortiq)» kabi yoz, aniq sana o'ylab topma.
 Katakchalar qisqa (har biri 25 so'zdan oshmasin).
 FAQAT JSON: {{"ilovalar":[{{"nomi":"...","ustunlar":["...","..."],"qatorlar":[["1","...","..."]]}},
-{{"nomi":"...","ustunlar":["..."],"qatorlar":[["..."]]}}]}}"""
+{{"nomi":"...","ustunlar":["..."],"qatorlar":[["..."]]}},{{"nomi":"...","ustunlar":["..."],"qatorlar":[["..."]]}}]}}"""
+
+
+def _bob_xulosa_prompt(p: dict, plan: dict, data: dict) -> str:
+    qism = []
+    for bi, b in enumerate(plan["boblar"]):
+        qism.append(f"{ROMAN[bi]} BOB. {b['nomi']}")
+        for rj in (data.get(f"bob{bi + 1}_data") or {}).get("rejalar", []):
+            abz = [x for x in (_strip_refs(_clean(a)) for a in str(rj.get("matn", "")).split("[ABZAS]")) if _words(x) > 20]
+            asosiy = (abz[-1] if abz else "")[:650]
+            qism.append(f"  • {_clean(rj.get('sarlavha', ''))}: {asosiy}")
+    return f"""Sen tajribali ilmiy rahbarsan. {L(p['til'])['lang']}
+«{p['mavzu']}» mavzusidagi bitiruv malakaviy ishining HAR BIR BOBI OXIRIDAGI «bob bo'yicha xulosa» qismini yoz
+(O'zbekiston OTMlaridagi BMI namunasi: har bob «I bob bo'yicha xulosa» bilan tugaydi).
+Har bob uchun 2 ta abzas, jami 170-220 so'z: 1) bobda nimalar o'rganilgani va asosiy nazariy/amaliy natijalar
+(paragraflar ketma-ketligida), 2) shu natijalardan kelib chiqadigan umumlashma va keyingi bobga mantiqiy o'tish
+(oxirgi bob uchun — amaliy ahamiyat). Faqat quyidagi mazmunga tayan, yangi raqam, manba yoki havola qo'shma.
+«Xulosa qilib aytganda» bilan boshlama. {_tur_qoida(p)}
+BOBLAR MAZMUNI:
+{chr(10).join(qism)}
+FAQAT JSON: {{"boblar": ["1-bob xulosasi: 1-abzas [ABZAS] 2-abzas", "2-bob ...", "3-bob ..."]}}"""
+
+
+def _bob_xulosalari(cid, p, plan, data) -> None:
+    """BMI: har bob oxiriga «… bob bo'yicha xulosa» (data[f"bob{n}_data"]["xulosa"])."""
+    ctx = _API.get("ai_ctx")
+    try:
+        if ctx:
+            with ctx(cid):
+                r = _ask(_bob_xulosa_prompt(p, plan, data), "Bob xulosalari", max_tokens=3500, temperature=0.4)
+        else:
+            r = _ask(_bob_xulosa_prompt(p, plan, data), "Bob xulosalari", max_tokens=3500, temperature=0.4)
+    except Exception as e:
+        log.warning(f"[{cid}] Bob xulosalari xatosi: {e}")
+        return
+    boblar = r.get("boblar") if isinstance(r, dict) else None
+    for bi, x in enumerate(boblar or []):
+        if isinstance(x, dict):
+            x = x.get("xulosa") or x.get("matn") or ""
+        x = _strip_refs(_clean(str(x)))
+        bd = data.get(f"bob{bi + 1}_data")
+        if bd is not None and _words(x.replace("[ABZAS]", " ")) >= 60:
+            bd["xulosa"] = x
 
 
 def _bmi_qoshimcha(cid, p, plan, kirish, tak) -> tuple[dict, list]:
@@ -1609,7 +1661,7 @@ def _bmi_qoshimcha(cid, p, plan, kirish, tak) -> tuple[dict, list]:
 
     def ilova():
         try:
-            r = run(lambda: _ask(_ilova_prompt(p, plan, tak), "Ilovalar", max_tokens=4000, temperature=0.4))
+            r = run(lambda: _ask(_ilova_prompt(p, plan, tak), "Ilovalar", max_tokens=5500, temperature=0.4))
         except Exception as e:
             log.warning(f"[{cid}] Ilovalar xatosi: {e}")
             return []
@@ -2400,7 +2452,12 @@ def _render_titul_bmi(doc, t: dict, til: str):
     _tp(doc, birikma(fak, fak_xom, T["fak"], r"факультет|faculty").upper(), 14, sa=2)
     _tp(doc, birikma(kaf, kaf_xom, T["kaf"], r"кафедр|department").upper(), 14, sa=0)
     _tp(doc, Tb["qolyozma"], 12, bold=False, italic=True, align="r", sb=40 if not uzun else 12)
-    _tp(doc, _clean(t.get("ism") or "") or _BLANK, 16, sb=34 if not uzun else 10, sa=12)
+    g = _clean(t.get("guruh") or "")
+    _tp(doc, _clean(t.get("ism") or "") or _BLANK, 16, sb=34 if not uzun else 10, sa=2 if g else 12)
+    if g:                                             # «304-guruh bitiruvchi talabasi» (OTM namunasi)
+        g_txt = {"uz": f"{g if re.search(r'guruh', g, re.I) else g + '-guruh'} bitiruvchi talabasi",
+                 "ru": f"студент(ка)-выпускник(ца) группы {g}", "en": f"graduating student, group {g}"}.get(til, g)
+        _tp(doc, g_txt, 13, bold=False, italic=True, sa=12)
     p = _tp(doc, "", 14, ls=1.15, sa=12)
     _set_font(p.add_run(Tb["mavzu"] + " "), 14, bold=True)
     _set_font(p.add_run("“" + (t.get("mavzu") or "").strip().upper() + "”"), 14, bold=True)
@@ -2469,6 +2526,8 @@ def _flow(data: dict, bet_matn: str = "99") -> tuple[list, list, dict]:
         toc.append((1, data.get(f"bob{bi + 1}_nomi", ROMAN[bi])))
         for rj in data.get(f"bob{bi + 1}_data", {}).get("rejalar", []):
             toc.append((2, _clean(rj.get("sarlavha", ""))))
+        if (data.get(f"bob{bi + 1}_data") or {}).get("xulosa"):
+            toc.append((2, BOB_XULOSA_LBL.get(til, BOB_XULOSA_LBL["uz"]).format(r=ROMAN[bi])))
     toc += [(1, lb["xulosa"]), (1, lb["adab"])]
     ilovalar = [x for x in (data.get("ilovalar") or []) if isinstance(x, dict) and x.get("qatorlar")]
     if ilovalar:
@@ -2555,6 +2614,13 @@ def _flow(data: dict, bet_matn: str = "99") -> tuple[list, list, dict]:
                     ab = ab.replace("{RASM}", lb["rref"].format(n=gnums[0]) if gnums else "")
                     ab = re.sub(r"\(\s*\)", "", ab).replace("  ", " ").strip()
                     B.append(_P(segs=_ref_segs(ab, sn, adab)))
+        bx = str((data.get(f"bob{bi + 1}_data") or {}).get("xulosa") or "")
+        if bx.strip():                                  # «I bob bo'yicha xulosa»
+            H(BOB_XULOSA_LBL.get(til, BOB_XULOSA_LBL["uz"]).format(r=ROMAN[bi]), 2)
+            for ab in bx.split("[ABZAS]"):
+                ab = _strip_refs(_clean(ab))
+                if _words(ab) >= 3:
+                    B.append(_P(ab))
 
     # ── 5. Xulosa ──
     H(lb["xulosa"], 1)

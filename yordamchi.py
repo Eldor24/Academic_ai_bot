@@ -145,6 +145,9 @@ FAQ = """- To'lov: hisob O'ZBEK SO'MIDA. «💳 Hisobni to'ldirish» → summani
 - Mustaqil ish titulida vazirlik, OTM, fakultet, kafedra, fan, bajaruvchi, tekshiruvchi va pastda hudud – joriy yil
   bo'ladi; hududni ro'yxatdan tanlash yoki o'zi yozish mumkin. Kurs ishi, BMI va mustaqil ishda snoskalar soni
   foydalanilgan adabiyotlar sonidan (ko'pi bilan 100 tadan) oshmaydi.
+- Kurs ishi yoki BMI tayyor bo'lgach ostida «📊 Shu ish bo'yicha taqdimot» tugmasi chiqadi (ixtiyoriy, taqdimot narxida):
+  dizayn tanlanadi va aynan shu ish matnidan himoya taqdimoti tuziladi (dolzarblik, maqsad, vazifalar, boblar,
+  jadval, xulosa; titulda ilmiy rahbar). BMI'da har bob oxirida «bob bo'yicha xulosa» va amaliy ilovalar bor.
 - Rezyume («💼 Resume / CV» tugmasi) ikki xil: «Standart rezyume — Ma'lumotnoma (obyektivka)» davlat tashkilotlariga
   ishga kirish uchun (3×4 rasm, shaxsiy ma'lumotlar, mehnat faoliyati, 2-betda yaqin qarindoshlar jadvali; o'zbek lotin,
   kirill yoki rus tilida) va «Europass CV» xorijiy universitet va kompaniyalar uchun (boshida qisqa «About me» profili,

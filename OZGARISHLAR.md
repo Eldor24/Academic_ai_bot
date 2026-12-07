@@ -1,5 +1,19 @@
 # Academic Bot — o'zgarishlar ro'yxati
 
+## 17.9-versiya (07.12.2026) — BMI namunalar asosida yaxshilandi + ish bo'yicha himoya taqdimoti
+- 🎓 Andijon DPI BMI namunalari (5 ta ish, 2 ta taqdimot) o'rganildi va BMI ularga moslandi:
+  - har bob oxirida **«I bob bo'yicha xulosa»** (mundarijada ham), alohida AI so'rovi bilan, bob mazmunidan;
+  - ilovalar endi amaliy: 1 — atamalar lug'ati, 2 — yo'nalishga mos amaliy material (mashqlar/o'yinlar, mashg'ulot
+    ishlanmasi, so'rovnoma yoki hisob-kitob jadvali), 3 — tavsiyalarni joriy etish rejasi;
+  - titulda guruh berilsa — «…-guruh bitiruvchi talabasi» qatori (rahbar so'raladigan qadamda 1-qatorga guruh
+    yoziladi, masalan «304»; yozilmasa — avvalgidek).
+- 📊 **Ish bo'yicha himoya taqdimoti:** kurs ishi yoki BMI yuborilgach ostida «📊 Shu ish bo'yicha taqdimot» tugmasi.
+  Ixtiyoriy; narxi oddiy taqdimot bilan bir xil. Dizayn galereyasidan mavzu tanlanadi, slaydlar aynan ish matnidan:
+  reja, dolzarblik, maqsad/vazifalar, obyekt/predmet/metodlar, yangilik, boblar (sxema + paragraflar), ishdagi jadval,
+  xulosa, tavsiyalar (BMI 16–20, kurs ishi 12–15 slayd). Titul slaydida ilmiy rahbar. Xatoda pul qaytariladi.
+  Yangi alifbo tanlangan bo'lsa taqdimot ham yangi alifboda keladi, aks holda ostida «🔤 Yangi alifboda olish» tugmasi.
+- Katalog, marketing postlari (kurs ishi, BMI) va AI yordamchi bilimlari yangilandi.
+
 ## 17.7-versiya (06.12.2026) — AI yordamchiga xotira
 - 🧠 **Qisqa xotira:** oxirgi 6 ta savol-javob 7 kun saqlanadi — «yana bittasi», «avvalgidek» kabi gaplar tushuniladi,
   foydalanuvchi aytganini qayta so'ramaydi.

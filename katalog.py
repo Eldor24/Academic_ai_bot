@@ -39,18 +39,18 @@ XIZMATLAR = [
     _x("docx", "docx", "asosiy",
        {"uz": "📄 Kurs ishi", "ru": "📄 Курсовая работа", "en": "📄 Course work"},
        {"uz": "25–30 bet (yoki kengaytirilgan 65–70 bet): titul, mundarija, kirish, boblar, xulosa; har sahifada "
-              "muallif, yil va bet ko'rsatilgan snoskalar, GOST bo'yicha adabiyotlar. Siz OTM, fan va mavzuni yozasiz.",
+              "muallif, yil va bet ko'rsatilgan snoskalar, GOST bo'yicha adabiyotlar. Siz OTM, fan va mavzuni yozasiz. Tayyor bo'lgach — «📊 Himoya taqdimoti» tugmasi.",
         "ru": "25–30 стр. (или расширенная 65–70 стр.): титул, содержание, введение, главы, заключение; сноски с "
-              "автором, годом и страницей, литература по ГОСТ. Вы указываете вуз, предмет и тему.",
+              "автором, годом и страницей, литература по ГОСТ. Вы указываете вуз, предмет и тему. После готовности — кнопка «📊 Презентация к защите».",
         "en": "25–30 pages (or extended 65–70): title page, contents, introduction, chapters, conclusion; footnotes "
-              "with author, year and page, GOST references. You give the university, subject and topic."},
+              "with author, year and page, GOST references. You give the university, subject and topic. When ready — a «📊 Defence presentation» button."},
        "kurs ishi курсовая coursework course work kurs ish"),
     _x("bmi", "bmi", "asosiy",
        {"uz": "🎓 Bitiruv malakaviy ishi (BMI)", "ru": "🎓 ВКР (дипломная работа)", "en": "🎓 Graduation thesis"},
        {"uz": "65–75 bet: BMI titul varag'i, 3 tilda annotatsiya, ilmiy yangilik, 3 bob, 45–55 adabiyot, "
-              "bet ko'rsatilgan snoskalar, ilovalar.",
-        "ru": "65–75 стр.: титул ВКР, аннотация на 3 языках, научная новизна, 3 главы, 45–55 источников, сноски, приложения.",
-        "en": "65–75 pages: thesis title page, abstract in 3 languages, novelty, 3 chapters, 45–55 sources, footnotes, appendices."},
+              "bet ko'rsatilgan snoskalar, har bob bo'yicha xulosa, amaliy ilovalar. Tayyor bo'lgach — «📊 Himoya taqdimoti» tugmasi.",
+        "ru": "65–75 стр.: титул ВКР, аннотация на 3 языках, научная новизна, 3 главы с выводами, 45–55 источников, сноски, практические приложения, кнопка «📊 Презентация к защите».",
+        "en": "65–75 pages: thesis title page, abstract in 3 languages, novelty, 3 chapters with conclusions, 45–55 sources, footnotes, practical appendices, «📊 Defence presentation» button."},
        "bmi bitiruv diplom вкр дипломная выпускная thesis graduation"),
     _x("himoya", "himoya", "asosiy",
        {"uz": "🛡 Himoyaga tayyorlov", "ru": "🛡 Подготовка к защите", "en": "🛡 Defense preparation"},

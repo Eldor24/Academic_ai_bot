@@ -37,6 +37,7 @@ faxriy yorliq va boshqa o'quv hujjatlarini sun'iy intellekt yordamida bir necha 
 
 | Versiya | Nima o'zgardi |
 |---|---|
+| **17.9** | 🎓 BMI namunalar asosida: bob bo'yicha xulosalar, amaliy ilovalar, guruh qatori; 📊 kurs ishi/BMI tayyor bo'lgach — shu ish bo'yicha himoya taqdimoti tugmasi (dizayn tanlash, ilmiy rahbar titulda) |
 | **17.7** | 🧠 AI yordamchi xotirasi: oxirgi 6 ta suhbat (7 kun) va foydalanuvchi o'zi aytgan faktlar (OTM, yo'nalish…); maxfiy ma'lumot saqlanmaydi; `/xotira` — ko'rish va tozalash |
 | **17.6** | 👔 **Rezyume ikki xil**, namuna rasmini ko'rib tanlanadi: 📋 *Ma'lumotnoma (obyektivka)* — davlat tashkilotlari uchun (3×4 rasm, mehnat faoliyati, yaqin qarindoshlar jadvali; lotin/kirill/rus) va 🌍 *Europass CV* — xorijiy universitet va kompaniyalar uchun (qisqa «About me» profili, tajriba, ta'lim, CEFR til jadvali; ingliz/rus/o'zbek) |
 | **17.5** | 👤 Admin kartasida username har doim **hozirgi** holatda — Telegram'dan so'rab olinadi, eskisi tarixda qoladi |
@@ -73,9 +74,9 @@ Admin uchun barcha xizmatlar bepul.
 | Xizmat | Narx (so'm) | Natija |
 |---|---|---|
 | 📊 Taqdimot | 4 500 | 15 ta dizayn shablonidan biri: diagramma, jadval, sxema, sikl, piramida, ilmiy-akademik matn; o'z shabloningizni ham yuklash mumkin |
-| 📄 Kurs ishi (standart) | 10 500 | 25–30 bet: titul, mundarija, kirish, 2 bob, xulosa; bet va yil ko'rsatilgan snoskalar, GOST adabiyotlar |
+| 📄 Kurs ishi (standart) | 10 500 | 25–30 bet: titul, mundarija, kirish, 2 bob, xulosa; bet va yil ko'rsatilgan snoskalar, GOST adabiyotlar; tayyor bo'lgach — 📊 himoya taqdimoti tugmasi |
 | 📚 Kurs ishi (kengaytirilgan) | 22 000 | 65–70 bet: 3 bob, ko'proq jadval va grafiklar |
-| 🎓 BMI (bitiruv malakaviy ishi) | 31 000 | 65–75 bet: BMI tituli, 3 tilda annotatsiya, ilmiy yangilik, 3 bob, 45–55 adabiyot, ilovalar |
+| 🎓 BMI (bitiruv malakaviy ishi) | 31 000 | 65–75 bet: BMI tituli, 3 tilda annotatsiya, ilmiy yangilik, 3 bob + bob bo'yicha xulosalar, 45–55 adabiyot, amaliy ilovalar; 📊 himoya taqdimoti tugmasi |
 | 🛡 Himoyaga tayyorlov | 7 000 | Himoya taqdimoti (9–10 slayd) + 7–9 daqiqalik nutq + komissiyaning 15 ta savoli va javoblari |
 | 📋 Amaliyot hisoboti | 7 000 | Titul, amaliyot kundaligi (har ish kuni), hisobot, tavsifnoma loyihasi |
 | 🗂 Mustaqil ish | 5 500 | OTM namunasi: 12–15 bet, titul (vazirlik, OTM, fakultet, kafedra, bajardi/tekshirdi, pastda tanlangan hudud – joriy yil), reja, kirish, 3 savol, xulosa, snoskalar (≤ adabiyotlar soni), GOST / APA / MLA |

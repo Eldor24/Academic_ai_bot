@@ -59,28 +59,28 @@ POSTS = [
     {"key": "docx", "narx2": "docx_katta",
      "uz": "📄 <b>Kurs ishi uchun tunni bedor o'tkazish shart emas</b>\n\nOTM, fan va mavzuni yozasiz — bot o'zi tuzadi:\n"
            "✅ Titul, mundarija, kirish, boblar, xulosa va takliflar\n✅ Snoskalar va adabiyotlar ro'yxati\n"
-           "✅ Jadval va grafiklar\n🔤 Xohlasangiz — yangi alifboda (Ö Ğ Ş Ç)\n\n📘 25-30 bet — <b>{narx} so'm</b>\n📚 65-70 bet — <b>{narx2} so'm</b>\n\n"
+           "✅ Jadval va grafiklar\n🔤 Xohlasangiz — yangi alifboda (Ö Ğ Ş Ç)\n\n📘 25-30 bet — <b>{narx} so'm</b>\n📚 65-70 bet — <b>{narx2} so'm</b>\n📊 Tayyor bo'lgach — bir tugmada himoya taqdimoti\n\n"
            "💡 O'qituvchi talablarini yozib qo'ysangiz — aynan shunga moslab yozadi.",
      "ru": "📄 <b>Курсовая без бессонных ночей</b>\n\nУкажите вуз, предмет и тему — бот всё сделает:\n"
            "✅ Титул, содержание, введение, главы, заключение\n✅ Сноски и список литературы\n✅ Таблицы и графики\n\n"
-           "📘 25-30 стр. — <b>{narx} сум</b>\n📚 65-70 стр. — <b>{narx2} сум</b>\n\n"
+           "📘 25-30 стр. — <b>{narx} сум</b>\n📚 65-70 стр. — <b>{narx2} сум</b>\n📊 Готово — презентация к защите одной кнопкой\n\n"
            "💡 Напишите требования преподавателя — работа будет сделана по ним.",
      "en": "📄 <b>No more sleepless nights over a course work</b>\n\nEnter the university, subject and topic — the bot does "
            "the rest:\n✅ Title page, contents, introduction, chapters, conclusion\n✅ Footnotes and references\n"
-           "✅ Tables and charts\n\n📘 25-30 pages — <b>{narx} UZS</b>\n📚 65-70 pages — <b>{narx2} UZS</b>\n\n"
+           "✅ Tables and charts\n\n📘 25-30 pages — <b>{narx} UZS</b>\n📚 65-70 pages — <b>{narx2} UZS</b>\n📊 Then — a defence presentation in one tap\n\n"
            "💡 Add your teacher's requirements and the work will follow them."},
     {"key": "bmi", "narx2": None,
      "uz": "🎓 <b>Bitiruv malakaviy ishi (BMI) — OTM talablari bo'yicha</b>\n\nYo'nalish va mavzuni yozasiz — bot to'liq "
            "BMI tuzadi:\n✅ BMI titul varag'i (ilmiy rahbar, taqrizchi, «Himoyaga ruxsat etildi»)\n"
            "✅ Annotatsiya 3 tilda — o'zbek, rus, ingliz\n✅ Kirish: dolzarblik, maqsad, vazifalar, obyekt, predmet, "
            "<b>ilmiy yangilik</b>\n✅ 3 bob, jadval va grafiklar, bet ko'rsatilgan snoskalar\n"
-           "✅ 45-55 ta adabiyot, xulosa va tavsiyalar, ilovalar\n✅ Betlari aniq avtomatik mundarija\n🔤 Xohlasangiz — yangi alifboda (Ö Ğ Ş Ç)\n\n"
+           "✅ Har bob oxirida bob bo'yicha xulosa, amaliy ilovalar\n✅ 45-55 ta adabiyot, xulosa va tavsiyalar\n📊 Tayyor bo'lgach — bir tugmada himoya taqdimoti\n✅ Betlari aniq avtomatik mundarija\n🔤 Xohlasangiz — yangi alifboda (Ö Ğ Ş Ç)\n\n"
            "📄 65-75 bet — <b>{narx} so'm</b>\n\n💡 Keyin «🛡 Himoyaga tayyorlov» bilan taqdimot va nutq ham tayyor.",
      "ru": "🎓 <b>Выпускная квалификационная работа (ВКР) — по требованиям вузов</b>\n\nУкажите направление и тему — "
            "бот подготовит полную ВКР:\n✅ Титул ВКР (руководитель, рецензент, «Допускается к защите»)\n"
            "✅ Аннотация на 3 языках — узбекском, русском, английском\n✅ Введение: актуальность, цель, задачи, объект, "
            "предмет, <b>научная новизна</b>\n✅ 3 главы, таблицы и графики, сноски со страницами\n"
-           "✅ 45-55 источников, заключение и рекомендации, приложения\n✅ Автоматическое содержание с точными страницами\n\n"
+           "✅ Выводы по каждой главе, практические приложения\n✅ 45-55 источников, заключение и рекомендации\n📊 Затем — презентация к защите одной кнопкой\n✅ Автоматическое содержание с точными страницами\n\n"
            "📄 65-75 стр. — <b>{narx} сум</b>\n\n💡 Затем «🛡 Подготовка к защите» — презентация и речь.",
      "en": "🎓 <b>Graduation thesis — following university requirements</b>\n\nEnter your field of study and topic — the bot "
            "prepares the full thesis:\n✅ Thesis title page (supervisor, reviewer, “Admitted to defense”)\n"

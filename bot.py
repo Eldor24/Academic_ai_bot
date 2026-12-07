@@ -14383,6 +14383,7 @@ def h_tur(msg):
         return
 
     update_holat(cid, "tur", tur)
+    update_holat(cid, "ish_ppt", None)          # oddiy taqdimot — ish bo'yicha taqdimot rejimi emas
 
     if tur == "pptx":
         bot.send_message(cid, tx(cid, "ppt_start"),
@@ -17446,6 +17447,8 @@ _BMI_TX = {
         "guruh": ("👨‍🏫 Titul uchun <b>ilmiy rahbar</b> va <b>taqrizchi</b>ni yozing:\n\n"
                   "<i>1-qatorda ilmiy rahbar, 2-qatorda taqrizchi (bilmasangiz yozmang). Masalan:</i>\n"
                   "<code>p.f.n., dots. Karimov A.B.\nf.f.d., prof. Rahimova D.S.</code>\n\n"
+                  "💡 Titulda «304-guruh bitiruvchi talabasi» bo'lishi uchun eng boshiga guruhni yozing:\n"
+                  "<code>304\np.f.n., dots. Karimov A.B.</code>\n\n"
                   "Bilmasangiz — «O'tkazib yuborish» (bo'sh chiziq qoladi)."),
         "done_doc": "✅ <b>{ism}</b>, bitiruv malakaviy ishingiz tayyor! 🎓\n\n"
                     "🛡 Endi «Himoyaga tayyorlov» bilan taqdimot, 7-10 daqiqalik nutq va komissiya savollarini tayyorlab oling.",
@@ -17471,6 +17474,7 @@ _BMI_TX = {
         "guruh": ("👨‍🏫 Укажите для титула <b>научного руководителя</b> и <b>рецензента</b>:\n\n"
                   "<i>1-я строка — руководитель, 2-я — рецензент (если знаете). Например:</i>\n"
                   "<code>к.п.н., доц. Каримов А.Б.\nд.ф.н., проф. Рахимова Д.С.</code>\n\n"
+                  "💡 Чтобы на титуле была группа, напишите её первой строкой: <code>304</code>\n\n"
                   "Не знаете — «Пропустить»."),
         "done_doc": "✅ <b>{ism}</b>, выпускная квалификационная работа готова! 🎓\n\n"
                     "🛡 Теперь в «Подготовка к защите» — презентация, речь на 7-10 минут и вопросы комиссии.",
@@ -17496,6 +17500,7 @@ _BMI_TX = {
         "guruh": ("👨‍🏫 For the title page, send your <b>scientific supervisor</b> and <b>reviewer</b>:\n\n"
                   "<i>Line 1 — supervisor, line 2 — reviewer (if known). Example:</i>\n"
                   "<code>PhD, Assoc. Prof. Karimov A.B.\nDSc, Prof. Rahimova D.S.</code>\n\n"
+                  "💡 To show your group on the title page, put it on the first line: <code>304</code>\n\n"
                   "Not sure — tap «Skip»."),
         "done_doc": "✅ <b>{ism}</b>, your graduation paper is ready! 🎓\n\n"
                     "🛡 Next, use «Defense prep» for slides, a 7-10 minute speech and committee questions.",
@@ -17604,8 +17609,12 @@ def h_kurs_guruh(msg):
         bot.send_message(cid, err_msg, parse_mode="HTML")
         return
     qatorlar = [x.strip() for x in msg.text.strip().split("\n") if x.strip()]
-    if _is_bmi(cid):                                   # BMI: 1-qator ilmiy rahbar, 2-qator taqrizchi
-        update_holat(cid, "kurs_guruh", "")
+    if _is_bmi(cid):                                   # BMI: [guruh], ilmiy rahbar, taqrizchi
+        guruh = ""
+        if qatorlar and len(qatorlar[0]) <= 20 and re.search(r"\d", qatorlar[0]) \
+                and not re.search(r"[.,]", qatorlar[0]):      # «304», «MT-21», «304-guruh»
+            guruh = _titul_norm(cid, qatorlar.pop(0), "guruh")[:60]
+        update_holat(cid, "kurs_guruh", guruh)
         update_holat(cid, "kurs_rahbar", _titul_norm(cid, qatorlar[0], "rahbar")[:120] if qatorlar else "")
         update_holat(cid, "kurs_taqrizchi", _titul_norm(cid, " ".join(qatorlar[1:]), "rahbar")[:120]
                      if len(qatorlar) > 1 else "")
@@ -18292,6 +18301,233 @@ def h_qosh_talab(msg):
     _qtalab_davom(msg)
 
 
+# ═══════════════════════════════════════════════════════════════════
+# 📊 ISH BO'YICHA HIMOYA TAQDIMOTI (kurs ishi / BMI tayyor bo'lgach — taklif tugmasi)
+# ═══════════════════════════════════════════════════════════════════
+_ISH_PPT_T = {
+    "uz": dict(
+        taklif=("📊 <b>Himoya uchun taqdimot ham kerakmi?</b>\n\nShu {ish} mazmuni asosida tayyor himoya taqdimoti: "
+                "mavzu va muallif, dolzarblik, maqsad va vazifalar, obyekt-predmet, metodlar{yangi}, har bir bob "
+                "bo'yicha asosiy natijalar (sxema, bosqichlar, jadval), xulosa va tavsiyalar — {n} ta slayd.\n"
+                "🎨 Shablonni o'zingiz tanlaysiz (taqdimot bo'limidagi barcha shablonlar).\n\n💰 {narx} so'm"),
+        btn="📊 Taqdimot tayyorlash", yoq="❌ Ish ma'lumoti topilmadi. Avval kurs ishi yoki BMI yarating.",
+        kind_bmi="Bitiruv malakaviy ishi himoyasi", kind_kurs="Kurs ishi himoyasi",
+        rahbar="Ilmiy rahbar", wait="📊 Ish bo'yicha himoya taqdimoti tayyorlanmoqda... (1–2 daqiqa)",
+        done=("✅ <b>Himoya taqdimoti tayyor!</b>\n📄 {n} ta slayd — ish mazmuni asosida.\n"
+              "💡 Har bir slaydga 1–1,5 daqiqa — himoya 7–10 daqiqada.\n\n💰 Balans: <b>{c} so'm</b>")),
+    "ru": dict(
+        taklif=("📊 <b>Нужна презентация для защиты?</b>\n\nГотовая презентация по содержанию этой работы: тема и автор, "
+                "актуальность, цель и задачи, объект и предмет, методы{yangi}, основные результаты по главам (схемы, "
+                "этапы, таблицы), выводы и рекомендации — {n} слайдов.\n🎨 Шаблон выбираете сами.\n\n💰 {narx} сум"),
+        btn="📊 Сделать презентацию", yoq="❌ Данные работы не найдены. Сначала создайте курсовую или ВКР.",
+        kind_bmi="Защита выпускной квалификационной работы", kind_kurs="Защита курсовой работы",
+        rahbar="Научный руководитель", wait="📊 Готовлю презентацию для защиты... (1–2 минуты)",
+        done="✅ <b>Презентация для защиты готова!</b>\n📄 {n} слайдов.\n\n💰 Баланс: <b>{c} сум</b>"),
+    "en": dict(
+        taklif=("📊 <b>Need a defence presentation?</b>\n\nA ready presentation based on this work: topic and author, "
+                "relevance, aim and objectives, object and subject, methods{yangi}, key results by chapter (diagrams, "
+                "steps, tables), conclusions and recommendations — {n} slides.\n🎨 You choose the template.\n\n"
+                "💰 {narx} UZS"),
+        btn="📊 Make the presentation", yoq="❌ Work data not found. Create a course work or thesis first.",
+        kind_bmi="Graduation thesis defence", kind_kurs="Course work defence",
+        rahbar="Supervisor", wait="📊 Preparing the defence presentation... (1–2 minutes)",
+        done="✅ <b>Defence presentation ready!</b>\n📄 {n} slides.\n\n💰 Balance: <b>{c} UZS</b>"),
+}
+
+
+def _ish_ppt_t(cid, k, **kw):
+    til = holat.get(cid, {}).get("til", "uz")
+    s = _ISH_PPT_T.get(til, _ISH_PPT_T["uz"])[k]
+    return s.format(**kw) if kw else s
+
+
+def _ish_ppt_manba(data: dict) -> dict:
+    """Kurs ishi/BMI ma'lumotidan taqdimot uchun ixcham manba (users_db da saqlanadi, ~10-15 KB)."""
+    cl = lambda x, n: kurs_ishi._strip_refs(kurs_ishi._clean(str(x or "").replace("[ABZAS]", " ")))[:n]
+    kir = (data.get("plan") or {}).get("kirish") or {}
+    kirish = {k: (cl(" ".join(map(str, v)) if isinstance(v, list) else v, 900))
+              for k, v in kir.items() if k in ("dolzarbligi", "maqsadi", "vazifalari", "obyekti", "predmeti",
+                                               "metodologik_asosi", "ilmiy_yangiligi", "amaliy_ahamiyati")}
+    boblar = []
+    for bi in range(int(data.get("bob_soni") or 0)):
+        bd = data.get(f"bob{bi + 1}_data") or {}
+        rej = []
+        for rj in bd.get("rejalar", []) or []:
+            matn = str(rj.get("matn", ""))
+            jad = re.findall(r"\[JADVAL:([^\]]*)\]", matn, re.S)
+            rej.append({"nomi": kurs_ishi._clean(rj.get("sarlavha", "")), "matn": cl(re.sub(r"\[(JADVAL|GRAFIK):[^\]]*\]", " ",
+                                                                                                matn, flags=re.S), 1600),
+                        "jadval": (jad[0][:700] if jad else "")})
+        boblar.append({"nomi": data.get(f"bob{bi + 1}_nomi", ""), "rejalar": rej, "xulosa": cl(bd.get("xulosa"), 700)})
+    return {"v": 1, "hajm": data.get("hajm"), "til": data.get("til", "uz"), "titul": dict(data.get("titul") or {}),
+            "kirish": kirish, "boblar": boblar, "xulosa": cl((data.get("xulosa_data") or {}).get("xulosa"), 2500),
+            "t": int(time.time())}
+
+
+def _ish_ppt_saqla_va_taklif(cid: int, data: dict) -> None:
+    try:
+        src = _ish_ppt_manba(data)
+        with USERS_DB_LOCK:
+            users_db.setdefault("ish_pptx", {})[str(cid)] = src
+        _mark_dirty()
+    except Exception as e:
+        log.warning(f"[{cid}] Ish taqdimoti manbasi saqlanmadi: {e}")
+        return
+    bmi = src.get("hajm") == "bmi"
+    til = holat.get(cid, {}).get("til", "uz")
+    ish = {"uz": "bitiruv malakaviy ishi" if bmi else "kurs ishi", "ru": "ВКР" if bmi else "курсовой",
+           "en": "thesis" if bmi else "course work"}.get(til, "ish")
+    yangi = {"uz": ", ilmiy yangilik", "ru": ", научная новизна", "en": ", novelty"}.get(til, "") if bmi else ""
+    n = "16–20" if bmi else "12–15"
+    kb = InlineKeyboardMarkup()
+    kb.add(InlineKeyboardButton(_ish_ppt_t(cid, "btn"), callback_data="ish_ppt"))
+    try:
+        bot.send_message(cid, _ish_ppt_t(cid, "taklif", ish=ish, yangi=yangi, n=n, narx=narxlar.som(DOC_NARX["pptx"])),
+                         parse_mode="HTML", reply_markup=kb)
+    except Exception as e:
+        log.warning(f"[{cid}] Ish taqdimoti taklifi: {e}")
+
+
+@bot.callback_query_handler(func=lambda c: c.data == "ish_ppt")
+def h_ish_ppt(call):
+    cid = call.message.chat.id
+    bot.answer_callback_query(call.id)
+    if is_banned(cid):
+        return
+    src = (users_db.get("ish_pptx") or {}).get(str(cid))
+    if not src:
+        bot.send_message(cid, _ish_ppt_t(cid, "yoq")); return
+    kerak, mavjud = DOC_NARX["pptx"], get_coins(cid)
+    if cid != ADMIN_ID and mavjud < kerak:
+        bot.send_message(cid, tx(cid, "yetarsiz_tanga").format(mavjud=mavjud, kerak=kerak), parse_mode="HTML")
+        return
+    update_holat(cid, "tur", "pptx")
+    update_holat(cid, "ish_ppt", True)
+    update_holat(cid, "ppt_tpl", None)
+    update_holat(cid, "qadam", "ppt_shablon")
+    _ppt_shablon_galereya(cid)
+
+
+def _ish_ppt_prompt(src: dict, til: str) -> str:
+    bmi = src.get("hajm") == "bmi"
+    k = src.get("kirish") or {}
+    bob_txt = []
+    for bi, b in enumerate(src.get("boblar") or []):
+        bob_txt.append(f"=== {b.get('nomi')}")
+        for r in b.get("rejalar") or []:
+            bob_txt.append(f"--- {r.get('nomi')}\n{r.get('matn')}" + (f"\n[JADVAL ishdan]: {r['jadval']}" if r.get("jadval") else ""))
+        if b.get("xulosa"):
+            bob_txt.append(f"--- Bob xulosasi: {b['xulosa']}")
+    lang = {"uz": "Barcha matnni O'ZBEK tilida (lotin) yoz.", "ru": "Пиши весь текст на РУССКОМ языке.",
+            "en": "Write all text in ENGLISH."}.get(til, "O'ZBEK tilida yoz.")
+    n = "16-20" if bmi else "12-15"
+    return f"""Sen talabalarga {'bitiruv malakaviy ishi' if bmi else 'kurs ishi'} himoyasi uchun taqdimot tayyorlaydigan
+tajribali ilmiy rahbarsan. {lang}
+Quyidagi ISHNING O'ZI asosida himoya taqdimoti slaydlarini tuz ({n} ta slayd, titul va «rahmat» slaydisiz).
+O'zbekiston OTMlaridagi himoya taqdimoti tartibi:
+1) "reja" — Reja (Kirish, boblar nomi, Xulosa).
+2) Mavzuning dolzarbligi — "matn" (4-5 gap).
+3) Tadqiqot maqsadi va vazifalari — maqsad 1 gap + vazifalar: "bosqichlar" ("Vazifa|izoh" har qatorda, 3-5 ta) yoki "royxat".
+4) Obyekt, predmet va tadqiqot metodlari — "royxat" yoki "taqqoslash".
+{'5) Ilmiy yangiligi va amaliy ahamiyati — "royxat".' if bmi else '5) Amaliy ahamiyati — "royxat".'}
+6) Har bir bob: bob nomi bilan 1 ta umumlashtiruvchi slayd ("sxema": "Markaziy tushuncha\\nQism|izoh\\n...") va har bir
+   paragraf uchun 1 ta slayd — ish matnidagi ASOSIY fikr va natijalar ("royxat", "matn", "bosqichlar", "sikl",
+   "piramida" — mazmunga eng mosi). Ishda jadval bo'lsa — "jadval_slayd" ("Ustun1|Ustun2\\nqiymat|qiymat", ishdagi
+   jadvaldan, raqamlarni o'zgartirma).
+7) "xulosa" — asosiy xulosalar (4-5 ta) va keyingi slaydda tavsiyalar ("royxat").
+QOIDALAR: faqat ishdagi mazmun va raqamlardan foydalan, yangi fakt, statistika, olim yoki manba o'ylab topma;
+"ustun_diag"/"doira_diag" FAQAT ishda aniq raqamlar bo'lsa. Slayd matni qisqa va aniq: royxatda 4-6 band, har band
+1 qator (8-16 so'z); "matn"da 4-5 gap. Har slaydga "izoh" — ma'ruzachi aytadigan 1 gap (slayd mazmunini takrorlamasin).
+Sarlavhalar qisqa (3-8 so'z), bob slaydlarida bob/paragraf raqamini saqla (masalan «1.2. ...»).
+
+ISH: «{src.get('titul', {}).get('mavzu', '')}»
+KIRISH: dolzarbligi: {k.get('dolzarbligi', '')}
+maqsadi: {k.get('maqsadi', '')}
+vazifalari: {k.get('vazifalari', '')}
+obyekti: {k.get('obyekti', '')} | predmeti: {k.get('predmeti', '')}
+metodlari: {k.get('metodologik_asosi', '')}
+{('ilmiy yangiligi: ' + k.get('ilmiy_yangiligi', '')) if bmi else ''}
+amaliy ahamiyati: {k.get('amaliy_ahamiyati', '')}
+BOBLAR:
+{chr(10).join(bob_txt)}
+XULOSA VA TAVSIYALAR: {src.get('xulosa', '')}
+
+FAQAT JSON massiv: [{{"sarlavha":"...","tipo":"reja|matn|royxat|bosqichlar|sxema|sikl|piramida|taqqoslash|jadval_slayd|xulosa",
+"matn":"...","izoh":"...","chapNom":"","ongNom":""}}]"""
+
+
+def _ish_ppt_yarat(msg):
+    cid = msg.chat.id
+    h = dict(holat.get(cid, {}))
+    update_holat(cid, "ish_ppt", None)
+    src = (users_db.get("ish_pptx") or {}).get(str(cid))
+    if not src:
+        bot.send_message(cid, _ish_ppt_t(cid, "yoq")); return
+    if not _deduct_and_notify(cid, "pptx"):
+        holat.setdefault(cid, {}).pop("qadam", None)
+        return
+    if not _ai_jarayon_boshlash(cid):
+        bot.send_message(cid, _ai_band_xabar(cid), parse_mode="HTML")
+        add_coins(cid, DOC_NARX["pptx"])
+        return
+    kuting = bot.send_message(cid, _ish_ppt_t(cid, "wait"), parse_mode="HTML")
+    prog = ProgressUpdater(cid, kuting.message_id)
+    t = src.get("titul") or {}
+    mavzu = t.get("mavzu") or "Taqdimot"
+    bmi = src.get("hajm") == "bmi"
+    doc_til = src.get("til") if src.get("til") in ("uz", "ru", "en") else "uz"
+
+    def _run():
+        fname = None
+        try:
+            with QUEUE_LOCK:
+                raw = call_ai(_ish_ppt_prompt(src, doc_til), max_tokens=7000, temperature=0.4)
+            slides = _pptx_json_massiv(raw)
+            slides = [s for s in slides if isinstance(s, dict) and (s.get("sarlavha") or s.get("matn"))][:24]
+            if len(slides) < 6:
+                raise ValueError(f"Taqdimot slaydlari kam chiqdi: {len(slides)}")
+            ism = t.get("ism", "")
+            rahbar = t.get("rahbar", "")
+            lb_t = _ISH_PPT_T.get(doc_til, _ISH_PPT_T["uz"])
+            fname = make_fname(mavzu, ".pptx")
+            pptx_themes.build_presentation(slides, mavzu, ism, h.get("ppt_theme") or "akademik", doc_til, fname,
+                                           labels={"taqdimot": lb_t["kind_bmi" if bmi else "kind_kurs"],
+                                                   "rahbar_qator": f"{lb_t['rahbar']}: {rahbar}" if rahbar else ""},
+                                           template_path=h.get("ppt_tpl"))
+            prog.delete()
+            _increment_docs_count(cid)
+            safe = re.sub(r'[^\w\s-]', '', mavzu)[:40].strip().replace(' ', '_')
+            vname = f"{'BMI' if bmi else 'Kurs_ishi'}_taqdimot_{safe}.pptx"
+            with open(fname, "rb") as f:
+                sent = bot.send_document(cid, f, caption=_ish_ppt_t(cid, "done", n=len(slides) + 2, c=get_coins(cid)),
+                                         parse_mode="HTML", visible_file_name=vname)
+            _log_bot_javob(cid=cid, javob_turi="📊 Ish bo'yicha himoya taqdimoti",
+                           javob_matn=f"Mavzu: {mavzu}\nTuri: {'BMI' if bmi else 'Kurs ishi'}\nSlaydlar: {len(slides) + 2}",
+                           file_id=sent.document.file_id, file_type="document", visible_name=vname)
+            update_holat(cid, "qadam", None)
+            bot.send_message(cid, tx(cid, "yangi"), reply_markup=main_kb(cid, show_tahrir=True), parse_mode="HTML")
+        except Exception as e:
+            log.error(f"[{cid}] ISH TAQDIMOTI XATOLIK: {e}", exc_info=True)
+            if cid != ADMIN_ID:
+                add_coins(cid, DOC_NARX["pptx"])
+            try:
+                prog.delete()
+            except Exception:
+                pass
+            holat.setdefault(cid, {}).pop("qadam", None)
+            _log_bot_xatolik(cid=cid, xatolik_matn=str(e), xizmat="Ish bo'yicha taqdimot")
+            bot.send_message(cid, tx(cid, "err"), parse_mode="HTML")
+        finally:
+            _ai_jarayon_tugatish(cid)
+            if fname and os.path.exists(fname):
+                try:
+                    os.remove(fname)
+                except Exception:
+                    pass
+
+    _navbat_start(cid, _run)
+
+
 def _yaratish(msg, is_docx: bool):
     """
     PPTX yoki DOCX yaratish.
@@ -18300,6 +18536,9 @@ def _yaratish(msg, is_docx: bool):
     """
     cid = msg.chat.id
     tur = "docx" if is_docx else "pptx"
+    if not is_docx and holat.get(cid, {}).get("ish_ppt"):    # kurs ishi / BMI bo'yicha himoya taqdimoti
+        _ish_ppt_yarat(msg)
+        return
 
     if holat.get(cid, {}).get("mavzu") and _qtalab_gate(msg, tur):
         return
@@ -18455,6 +18694,9 @@ def _yaratish(msg, is_docx: bool):
                     }
                 })
                 save_user_state(cid)
+                # 📊 Shu ish bo'yicha himoya taqdimoti — taklif tugmasi
+                if isinstance(gen_data, dict):
+                    _ish_ppt_saqla_va_taklif(cid, gen_data)
 
             bot.send_message(
                 cid,
