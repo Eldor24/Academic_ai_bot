@@ -1556,6 +1556,135 @@ def qism_qayta_yoz(cid: int, data: dict, qism: str, talab: str) -> dict:
     return data
 
 
+def _p_data(data: dict) -> dict:
+    t = data.get("titul", {})
+    p = {"mavzu": t.get("mavzu", ""), "fan": t.get("fan", ""), "hajm": data.get("hajm", "standart"),
+         "til": data.get("til", "uz")}
+    if p["hajm"] not in HAJMLAR:
+        p["hajm"] = "standart"
+    return p
+
+
+def _taqsimot_data(data: dict, p: dict) -> dict:
+    adab = data.get("plan", {}).get("adabiyotlar", [])
+    tasks = [(b, r) for b in range(data.get("bob_soni", 0)) for r in range(len(data[f"bob{b + 1}_data"]["rejalar"]))]
+    return _manba_taqsimoti(adab, tasks, har=6 if p["hajm"] in ("katta", "bmi") else 5)
+
+
+def hajm_ozgartir(cid: int, data: dict, bet: int) -> dict:
+    """✏️ Tahrir: ishni ~bet betga keltiradi (qisqartirish — abzaslar olib tashlanadi, kengaytirish — AI to'ldiradi)."""
+    import copy
+    data = copy.deepcopy(data)
+    p = _p_data(data)
+    plan = _plan_from_data(data)
+    adab = data.get("plan", {}).get("adabiyotlar", [])
+    bet = max(8, min(150, int(bet)))
+    _hajmga_moslash(cid, p, plan, data, None, adab, _taqsimot_data(data, p), oraliq=(max(6, bet - 2), bet + 2),
+                    min_abz=2)
+    _gap_qisqartir(cid, data, bet + 2)
+    snoska_cheklovi(data)
+    return data
+
+
+def _gap_qisqartir(cid, data: dict, hi: int) -> None:
+    """Abzaslarni o'chirish yetmasa: uzun abzaslardan havolasiz o'rta gaplar olib tashlanadi (AI'siz)."""
+    for urinish in range(10):
+        bet = _sahifalar(data)
+        log.info(f"[{cid}] Gap qisqartirish: {bet} bet (kerak ≤{hi}), urinish {urinish + 1}")
+        if bet <= hi:
+            return
+        ortiq = (bet - hi + 0.5) * WPP
+        # (lug'at, kalit) — paragraflar, kirishning uzun qismlari, xulosa
+        joylar = [(rj, "matn") for bi in range(data.get("bob_soni", 0)) for rj in data[f"bob{bi + 1}_data"]["rejalar"]]
+        kir = data.get("plan", {}).get("kirish", {})
+        joylar += [(kir, k) for k in ("dolzarbligi", "organilganlik_darajasi", "metodologik_asosi", "amaliy_ahamiyati")
+                   if isinstance(kir.get(k), str)]
+        if isinstance(data.get("xulosa_data", {}).get("xulosa"), str):
+            joylar.append((data["xulosa_data"], "xulosa"))
+        bloklar = []
+        for rj, kl in joylar:
+            for k, bl in enumerate(rj[kl].split(" [ABZAS] ")):
+                if not bl.startswith(("[JADVAL:", "[GRAFIK:")) and "{" not in bl and not re.match(r"^\d+\)", bl):
+                    bloklar.append((_words(bl), rj, kl, k))
+        bloklar.sort(key=lambda x: -x[0])
+        ozgardi = False
+        for _, rj, kl, k in bloklar:
+            if ortiq <= 0:
+                break
+            qism = rj[kl].split(" [ABZAS] ")
+            gaplar = re.split(r"(?<=[.!?])\s+(?=[A-ZА-ЯЁЎҚҒҲO‘G‘ʻ'\"«])", qism[k])
+            if len(gaplar) <= 3:
+                continue
+            nomzod = [i for i in range(1, len(gaplar) - 1) if not re.search(r"\[\d+\]", gaplar[i])]
+            if not nomzod:
+                continue
+            i = nomzod[len(nomzod) // 2]
+            ortiq -= _words(gaplar[i])
+            del gaplar[i]
+            qism[k] = " ".join(gaplar)
+            rj[kl] = " [ABZAS] ".join(qism)
+            ozgardi = True
+        if not ozgardi:
+            return
+
+
+def snoska_tuzat(cid: int, data: dict) -> dict:
+    """✏️ Tahrir: barcha paragraflarda snoskalar qayta tekshiriladi (havolasiz olim fikri, betsiz kitob, ro'yxatda yo'q
+    manba) va snoskalar soni adabiyotlar sonidan oshmaydi."""
+    import copy
+    data = copy.deepcopy(data)
+    p = _p_data(data)
+    plan = _plan_from_data(data)
+    adab = data.get("plan", {}).get("adabiyotlar", [])
+    _snoska_nazorati(cid, p, plan, adab, data, _taqsimot_data(data, p))
+    _ish_turi_tuzat(data, p)
+    snoska_cheklovi(data)
+    return data
+
+
+def qoshimcha_qism_yoz(cid: int, data: dict, kod: str, talab: str) -> dict:
+    """✏️ Tahrir: «bobN_xulosa» (bob bo'yicha xulosa) yoki «annotatsiya» (BMI, 3 tilda) ni talab bo'yicha qayta yozadi."""
+    import copy
+    data = copy.deepcopy(data)
+    p = _p_data(data)
+    talab_b = _clean(talab)[:800]
+    if re.fullmatch(r"bob\d_xulosa", kod or ""):
+        bd = data.get(f"bob{kod[3]}_data") or {}
+        eski = _clean(str(bd.get("xulosa", "")))
+        abz = []
+        for rj in bd.get("rejalar", []):
+            a = [x for x in (_strip_refs(_clean(t)) for t in str(rj.get("matn", "")).split("[ABZAS]")) if _words(x) > 20]
+            abz.append(f"• {_clean(rj.get('sarlavha', ''))}: {(a[-1] if a else '')[:500]}")
+        r = _ask(f"""Sen tajribali ilmiy rahbarsan. {L(p['til'])['lang']}
+«{p['mavzu']}» ishining {kod[3]}-bobi oxiridagi «bob bo'yicha xulosa»ni foydalanuvchi talabi bo'yicha QAYTA yoz.
+Faqat bob mazmuniga tayan, yangi raqam va havola qo'shma. 2-3 abzas, [ABZAS] bilan ajrat.
+Bob paragraflari: {chr(10).join(abz)}
+Hozirgi xulosa: {eski[:1500]}
+FOYDALANUVCHI TALABI: {talab_b}
+FAQAT JSON: {{"matn": "1-abzas [ABZAS] 2-abzas"}}""", "Bob xulosasi tahrir", max_tokens=2500, temperature=0.4)
+        x = _strip_refs(_clean(str((r or {}).get("matn", ""))))
+        if _words(x.replace("[ABZAS]", " ")) >= 40 and bd:
+            bd["xulosa"] = x
+        return data
+    if kod == "annotatsiya" and data.get("annotatsiya"):
+        r = _ask(f"""Sen tajribali ilmiy rahbarsan. «{p['mavzu']}» bitiruv malakaviy ishining 3 tildagi ANNOTATSIYASINI
+foydalanuvchi talabi bo'yicha QAYTA yoz. Uchala matn mazmunan bir xil; o'zbekchasi lotin yozuvida. Ishda yo'q fakt qo'shma.
+Hozirgi annotatsiya (JSON): {json.dumps(data["annotatsiya"], ensure_ascii=False)[:4000]}
+FOYDALANUVCHI TALABI: {talab_b}
+FAQAT JSON (shu tuzilishda): {{"uz":{{"matn":"...","kalit":["..."]}},"ru":{{"matn":"...","kalit":["..."]}},"en":{{"matn":"...","kalit":["..."]}}}}""",
+                 "Annotatsiya tahrir", max_tokens=3500, temperature=0.4)
+        yangi = {}
+        for k in ("uz", "ru", "en"):
+            v = (r or {}).get(k) if isinstance(r, dict) else None
+            if isinstance(v, dict) and _words(_clean(str(v.get("matn", "")))) >= 40:
+                yangi[k] = {"matn": _clean(v["matn"]), "kalit": [_clean(x) for x in (v.get("kalit") or []) if _clean(x)]
+                            or data["annotatsiya"].get(k, {}).get("kalit", [])}
+        if yangi:
+            data["annotatsiya"].update(yangi)
+        return data
+    raise ValueError(f"noma'lum qism: {kod}")
+
+
 def _annot_prompt(p: dict, plan: dict, kirish: dict) -> str:
     maq = kirish.get("maqsadi", "")
     return f"""Sen tajribali ilmiy rahbarsan. «{p['mavzu']}» mavzusidagi bitiruv malakaviy ishi uchun ANNOTATSIYA yoz —
@@ -1689,8 +1818,8 @@ def _sahifalar(data: dict) -> int:
     return SH.paginate(B)[1]
 
 
-def _hajmga_moslash(cid, p, plan, data, prog=None, adab=None, taqsimot=None):
-    lo, hi = HAJMLAR[p["hajm"]]["bet_oraliq"]
+def _hajmga_moslash(cid, p, plan, data, prog=None, adab=None, taqsimot=None, oraliq=None, min_abz=3):
+    lo, hi = oraliq or HAJMLAR[p["hajm"]]["bet_oraliq"]
     maqsad = (lo + hi) // 2
     nbob = data["bob_soni"]
     keys = [(bi, ri) for bi in range(nbob) for ri in range(len(data[f"bob{bi + 1}_data"]["rejalar"]))]
@@ -1719,7 +1848,7 @@ def _hajmga_moslash(cid, p, plan, data, prog=None, adab=None, taqsimot=None):
                 bl = bloklar(*eng)
                 cand = [i for i in range(1, len(bl) - 1) if matnli(bl[i]) and "{" not in bl[i]]
                 cand = [i for i in cand if not re.search(r"\[\d+\]", bl[i])] or cand   # havolalilar — oxirgi navbatda
-                if len([x for x in bl if matnli(x)]) <= 3 or not cand:
+                if len([x for x in bl if matnli(x)]) <= min_abz or not cand:
                     keys = [k for k in keys if k != eng]
                     if not keys:
                         break

@@ -145,6 +145,14 @@ FAQ = """- To'lov: hisob O'ZBEK SO'MIDA. «💳 Hisobni to'ldirish» → summani
 - Mustaqil ish titulida vazirlik, OTM, fakultet, kafedra, fan, bajaruvchi, tekshiruvchi va pastda hudud – joriy yil
   bo'ladi; hududni ro'yxatdan tanlash yoki o'zi yozish mumkin. Kurs ishi, BMI va mustaqil ishda snoskalar soni
   foydalanilgan adabiyotlar sonidan (ko'pi bilan 100 tadan) oshmaydi.
+- Har bir Word/PowerPoint natija ostida «✏️ O'zgartirish» tugmasi bor: bosib, nimani o'zgartirishni oddiy
+  so'z bilan yoziladi (masalan «3-slaydni qisqartir», «dizaynni almashtir», «hajmini 25 betga tushir», «snoskalarni
+  to'g'irla», «ilmiy rahbarni … deb yoz», «shrift 14, interval 1.5») — bot shu natijani o'zgartirib qayta yuboradi.
+  Narxi: kurs ishi va BMI — 1-tahrir bepul, 2-sidan boshlab har biri 1 500 so'm; boshqa barcha natijalar — 3 ta tahrir
+  bepul, 4-sidan boshlab har biri 1 000 so'm. Taqdimot dizaynini almashtirish doim bepul. Narx tahrirdan oldin
+  ko'rsatiladi, pul faqat tayyor natija yuborilganda yechiladi. Boshqa mavzudagi yangi ish — xizmatdan buyurtma qilinadi.
+- Xizmatda savollarga javob berayotganda pastda «◀️ Oldingi savol» va «▶️ Keyingi savol» tugmalari bor: xato yozilgan
+  javobni qaytib to'g'irlash mumkin. «🏠 Bosh menyu» — xizmatdan chiqish.
 - Kurs ishi yoki BMI tayyor bo'lgach ostida «📊 Shu ish bo'yicha taqdimot» tugmasi chiqadi (ixtiyoriy, taqdimot narxida):
   dizayn tanlanadi va aynan shu ish matnidan himoya taqdimoti tuziladi (dolzarblik, maqsad, vazifalar, boblar,
   jadval, xulosa; titulda ilmiy rahbar). BMI'da har bob oxirida «bob bo'yicha xulosa» va amaliy ilovalar bor.

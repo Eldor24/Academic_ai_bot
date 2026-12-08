@@ -62,6 +62,9 @@ _N = {
     # ── Rag'batlantirish ──
     "ragbat": 2_000, "rg_bitta": 2_000, "rg_guruh": 3_500, "rg_shablon": 1_000, "rg_dars": 5_500,
     "rg_natija": 4_500, "rg_kart": 2_500, "rg_kart_k": 4_500, "rg_jadval": 2_000,
+    # ── ✏️ Natijani tahrirlash (tahrir2.py): bepul tahrirlar tugagach ──
+    "tahrir": 1_000,          # oddiy natijalar: 3 ta bepul, 4-sidan boshlab
+    "tahrir_katta": 1_500,    # kurs ishi va BMI: 1 ta bepul, 2-sidan boshlab
 }
 NARX: dict = {k: Som(v) for k, v in _N.items()}
 

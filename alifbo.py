@@ -442,7 +442,7 @@ def register(bot) -> None:
         buf._alifbo = True
         stem = re.sub(r"_yangi_alifbo$", "", stem)
         bot.send_document(cid, buf, visible_file_name=f"{stem}_yangi_alifbo{ext}", caption=_t(cid, "done"),
-                          parse_mode="HTML")
+                          parse_mode="HTML", tahrirsiz=True)   # ✏️ tahrir — asl natija ostida (hisob o'sha yerda)
         try:
             _A["log_action"](uid=cid, full_name="", username="", til=_til(cid), action_type="🔤 Yangi alifbo",
                              content=nom)

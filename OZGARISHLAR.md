@@ -1,5 +1,38 @@
 # Academic Bot — o'zgarishlar ro'yxati
 
+## 18.0-versiya (08.12.2026) — ✏️ Universal tahrirlash va ◀️/▶️ savollar bo'ylab yurish
+- ✏️ **Har bir natija ostida «✏️ O'zgartirish»** (`tahrir2.py`). Istalgan xizmatdan kelgan Word (.docx) yoki
+  PowerPoint (.pptx) fayl ostida tugma chiqadi; foydalanuvchi nimani o'zgartirishni oddiy so'z bilan yozadi —
+  bot aynan shu natijani o'zgartirib qayta yuboradi (yangi faylda ham tugma bor — ketma-ket tahrir mumkin).
+  - **Taqdimot** (oddiy va «ish bo'yicha himoya taqdimoti»): slaydni qayta yozish, yangi slayd qo'shish, o'chirish,
+    hamma slaydlarni qisqartirish/soddalashtirish, titul (mavzu, ism); **🎨 dizaynni almashtirish** — 15 ta
+    shablondan, matn o'zgarmaydi, AI'siz darhol.
+  - **Kurs ishi / BMI**: istalgan paragraf, kirish, xulosa, bob xulosasi, annotatsiya; bob/paragraf nomlari; titul
+    (rahbar, guruh, OTM…); **hajm** — «25 betga qisqartir/kengaytir» (abzas va gaplar qisqartiriladi yoki AI
+    to'ldiradi, natijada aniq bet soni aytiladi); **snoskalarni qayta tekshirish**. Mundarija va betlar qayta
+    hisoblanadi.
+  - **Qolgan barcha xizmatlar** (mustaqil ish, referat, maqola, tezis, esse, test, konspekt, rezyume, nutq,
+    amaliyot hisoboti…): fayl ochilib, kerakli paragraflar almashtiriladi/qo'shiladi/o'chiriladi; shrift, o'lcham,
+    interval; snoska matni. Uslub (qalin, shrift) va snoska havolalari joyida saqlanadi. Uzun hujjatlarda ikki
+    bosqich: avval kerakli joylar topiladi, keyin faqat ular to'liq tahrirlanadi.
+  - Tuzilmaga sig'maydigan so'rov (masalan, kurs ishida adabiyotlar ro'yxati, shrift) — tayyor fayl ustida umumiy
+    tahrir bilan bajariladi.
+  - **Narx** (`narxlar.py`): kurs ishi va BMI — 1 ta tahrir bepul, 2-sidan boshlab `tahrir_katta` = 1 500 so'm;
+    qolgan barcha natijalar — 3 ta bepul, 4-sidan boshlab `tahrir` = 1 000 so'm. Hisob «zanjir» bo'yicha: tahrir
+    natijasini yana tahrirlash o'sha ishning hisobiga kiradi. Dizaynni almashtirish — doim bepul, hisobga kirmaydi.
+    Narx tahrir so'ralishidan oldin ko'rsatiladi; pul faqat tayyor fayl yuborilganda yechiladi (o'zgarish bo'lmasa,
+    «yangi ish» yoki xato bo'lsa — yechilmaydi; yuborib bo'lmasa — qaytariladi). Balans yetmasa — oldindan aytiladi.
+  - Suiiste'moldan himoya: kuniga 10 ta bepul tahrir (`tahrir2.KUN_LIMIT`), undan keyin — pulli; admin — cheklovsiz.
+    Yangi alifboga o'girilgan nusxa ostida tugma yo'q (tahrir asl natija ostida). Har foydalanuvchining oxirgi 6 ta
+    natijasi tahrirlanadi. Butunlay boshqa mavzudagi yangi ish so'ralsa — xizmatga yo'naltiriladi.
+  - Eski «✏️ Hujjatni tahrirlash» tugmasi ham yangi tizimni ochadi (oxirgi natija).
+- ◀️ **Oldingi savol / ▶️ Keyingi savol** (`qadam_nav.py`) — barcha xizmatlarda savol-javob paytida pastki
+  klaviaturada. «◀️» — oldingi savolga qaytadi (savol qayta chiqadi, javobni boshqacha yozish mumkin), «▶️» —
+  orqaga qaytgandan keyin hech narsa o'zgartirmay oldinga (javoblar saqlanadi). Xizmat kodlariga tegilmagan:
+  bot har savol paytidagi holatni va savol xabarini eslab qoladi.
+- «⬅️ Orqaga» tugmasi «🏠 Bosh menyu» deb nomlandi (vazifasi o'sha — xizmatdan chiqish); eski klaviaturadagi
+  «⬅️ Orqaga» ham ishlaydi.
+
 ## 17.9-versiya (07.12.2026) — BMI namunalar asosida yaxshilandi + ish bo'yicha himoya taqdimoti
 - 🎓 Andijon DPI BMI namunalari (5 ta ish, 2 ta taqdimot) o'rganildi va BMI ularga moslandi:
   - har bob oxirida **«I bob bo'yicha xulosa»** (mundarijada ham), alohida AI so'rovi bilan, bob mazmunidan;

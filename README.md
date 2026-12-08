@@ -37,6 +37,7 @@ faxriy yorliq va boshqa o'quv hujjatlarini sun'iy intellekt yordamida bir necha 
 
 | Versiya | Nima o'zgardi |
 |---|---|
+| **18.0** | ✏️ Har bir Word/PowerPoint natija ostida «O'zgartirish» (kurs ishi/BMI — 1 ta bepul, keyin 1 500 so'm; boshqalar — 3 ta bepul, keyin 1 000 so'm; dizayn almashtirish bepul): oddiy so'z bilan yoziladi — slayd qo'shish/o'chirish/qayta yozish, dizaynni almashtirish, kurs ishi/BMI paragrafi, titul, hajm (N bet), snoskalar, shrift/interval; ◀️ Oldingi savol / ▶️ Keyingi savol — barcha xizmatlarda |
 | **17.9** | 🎓 BMI namunalar asosida: bob bo'yicha xulosalar, amaliy ilovalar, guruh qatori; 📊 kurs ishi/BMI tayyor bo'lgach — shu ish bo'yicha himoya taqdimoti tugmasi (dizayn tanlash, ilmiy rahbar titulda) |
 | **17.7** | 🧠 AI yordamchi xotirasi: oxirgi 6 ta suhbat (7 kun) va foydalanuvchi o'zi aytgan faktlar (OTM, yo'nalish…); maxfiy ma'lumot saqlanmaydi; `/xotira` — ko'rish va tozalash |
 | **17.6** | 👔 **Rezyume ikki xil**, namuna rasmini ko'rib tanlanadi: 📋 *Ma'lumotnoma (obyektivka)* — davlat tashkilotlari uchun (3×4 rasm, mehnat faoliyati, yaqin qarindoshlar jadvali; lotin/kirill/rus) va 🌍 *Europass CV* — xorijiy universitet va kompaniyalar uchun (qisqa «About me» profili, tajriba, ta'lim, CEFR til jadvali; ingliz/rus/o'zbek) |
@@ -59,7 +60,7 @@ To'liq ro'yxat: [OZGARISHLAR.md](OZGARISHLAR.md)
 3. Xizmat tanlanadi → bot savollar beradi → tayyor fayl keladi. Narx ish boshlanganda balansdan yechiladi,
    texnik xato bo'lsa avtomatik qaytariladi.
 4. Pul yetmasa, bot yetmayotgan summani aytadi va **«💳 N so'm to'ldirish»** tugmasini chiqaradi.
-5. Tayyor hujjatning biror qismini **«✏️ Hujjatni tahrirlash»** tugmasi bilan o'zgartirish mumkin.
+5. Har bir tayyor natija ostidagi **«✏️ O'zgartirish»** tugmasi bilan istalgan joyini oddiy so'z bilan o'zgartirish mumkin (kurs ishi/BMI — 1 ta bepul, boshqalar — 3 ta bepul; keyin 1 500 / 1 000 so'm).
 6. Boshqa savol bo'lsa — **«👨‍💼 Adminga yozish»** (yoki `/murojaat`): xabar adminga boradi, javobi shu chatga keladi.
 
 ---
@@ -263,6 +264,8 @@ Academic_ai_bot/
 ├── rezyume.py             # 👔 Rezyume: ma'lumotnoma (obyektivka) va Europass CV + assets/ namuna rasmlari
 ├── kuzatuv.py             # 📶 Foydalanuvchi holati (faol/bloklagan), kelish manbai, referallar — admin
 ├── alifbo.py              # 🔤 Yangi o'zbek alifbosi (Ö Ğ Ş Ç): /alifbo, hujjatlarni o'girish
+├── tahrir2.py             # ✏️ Har natija ostida «O'zgartirish» (bepul/pulli): slayd/dizayn, kurs ishi qismi, hajm, snoska, istalgan Word/PPTX
+├── qadam_nav.py           # ◀️/▶️ Barcha xizmatlarda oldingi/keyingi savolga o'tish
 ├── ilmiy_izlanuvchi.py    # 👨‍🔬 Ilmiy izlanuvchi bo'limi
 ├── oak_jurnallar.py       # OAK ro'yxatini yuklash va kuzatish
 ├── openalex.py            # OpenAlex: haqiqiy maqolalar va jurnallar

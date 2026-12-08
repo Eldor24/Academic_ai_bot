@@ -335,6 +335,8 @@ import ragbat
 import ragbat_kartochka
 import test_pro
 import uz_apostrof
+import tahrir2          # ✏️ Har natija ostida «O'zgartirish»
+import qadam_nav        # ◀️/▶️ Barcha xizmatlarda oldingi/keyingi savol
 import rezyume          # 👔 Rezyume: standart (ma'lumotnoma/obyektivka) va Europass CV
 import kuzatuv          # 📶 foydalanuvchi holati (faol/bloklagan), kelish manbai, referallar
 import alifbo           # 🔤 yangi o'zbek alifbosi (Ö Ğ Ş Ç) tanlovi
@@ -2816,7 +2818,7 @@ I18N = {
         "prog_pptx1":   "⏳ <b>Taqdimot tayyorlanmoqda...</b>\n\n🎨 <b>Slaydlar chizilmoqda</b>\n\n⏱️ 1-2 daqiqa",
         "prog_pptx2":   "⏳ <b>Taqdimot tayyorlanmoqda...</b>\n\n🎨 <b>Dizayn qo'shilmoqda</b>\n\n⏱️ 1-2 daqiqa...",
         # Orqaga tugmasi
-        "btn_back": "⬅️ Orqaga",
+        "btn_back": "🏠 Bosh menyu",
         "btn_tahrir": "✏️ Hujjatni tahrirlash",
         "tahrir_topilmadi_qayta": "Yana urinib ko'ring, aniqroq yozing:",
 
@@ -3638,7 +3640,7 @@ I18N = {
         "prog_tezis1":  "⏳ <b>Тезис создаётся...</b>\n\n✍️ <b>Текст пишется</b>\n\n⏱️ 1-2 минуты...",
         "prog_pptx1":   "⏳ <b>Презентация создаётся...</b>\n\n🎨 <b>Слайды отрисовываются</b>\n\n⏱️ 1-2 минуты...",
         "prog_pptx2":   "⏳ <b>Презентация создаётся...</b>\n\n🎨 <b>Добавляется дизайн</b>\n\n⏱️ 1-2 минуты...",
-        "btn_back": "⬅️ Назад",
+        "btn_back": "🏠 Главное меню",
         "btn_tahrir": "✏️ Редактировать документ",
         "tahrir_topilmadi_qayta": "Попробуйте ещё раз, напишите точнее:",
         
@@ -4332,7 +4334,7 @@ I18N = {
         "prog_tezis1":  "⏳ <b>Thesis is being created...</b>\n\n✍️ <b>Writing text</b>\n\n⏱️ 1-2 minutes...",
         "prog_pptx1":   "⏳ <b>Presentation is being created...</b>\n\n🎨 <b>Slides being drawn</b>\n\n⏱️ 1-2 minutes",
         "prog_pptx2":   "⏳ <b>Presentation is being created...</b>\n\n🎨 <b>Applying design</b>\n\n⏱️ 1-2 minutes",
-        "btn_back": "⬅️ Back",
+        "btn_back": "🏠 Main menu",
         "btn_tahrir": "✏️ Edit Document",
         "tahrir_topilmadi_qayta": "Try again, be more specific:",
         # ── NEW ──
@@ -11303,9 +11305,11 @@ def kabinet_til_kb():
     return m
 
 def back_kb(cid: int):
-    """Orqaga tugmasi — har qadamda ko'rsatish uchun."""
-    m = ReplyKeyboardMarkup(resize_keyboard=True, row_width=1)
-    m.add(KeyboardButton(tx(cid, "btn_back")))
+    """Har savolda: «◀️ Oldingi savol» / «▶️ Keyingi savol» (qadam_nav.py) va «🏠 Bosh menyu»."""
+    m = ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
+    _p, _n = qadam_nav.tugmalar(holat.get(cid, {}).get("til", "uz"))
+    m.row(KeyboardButton(_p), KeyboardButton(_n))
+    m.row(KeyboardButton(tx(cid, "btn_back")))
     return m
 
 def retry_kb(cid: int):
@@ -11326,7 +11330,12 @@ def _is_back(msg) -> bool:
     """Foydalanuvchi orqaga tugmasini bosdimi?"""
     cid = msg.chat.id
     til = holat.get(cid, {}).get("til", "uz")
-    return msg.text and msg.text.strip() == I18N.get(til, I18N["uz"]).get("btn_back", "⬅️ Orqaga")
+    t = (msg.text or "").strip()
+    return bool(t) and (t == I18N.get(til, I18N["uz"]).get("btn_back", "🏠 Bosh menyu") or t in _ESKI_BACK)
+
+
+# eski klaviaturalar (telefonlarda hali turgan) — «⬅️ Orqaga» ham bosh menyuga qaytaradi
+_ESKI_BACK = {"⬅️ Orqaga", "⬅️ Назад", "⬅️ Back", "🏠 Bosh menyu", "🏠 Главное меню", "🏠 Main menu"}
 
 # ═══════════════════════════════════════════════
 # ADMIN HIMOYA DEKORATORLARI
@@ -14123,6 +14132,8 @@ def h_tahrir_boshlash(msg):
         h_snapshot = dict(holat.get(cid, {}))
 
     last_doc = h_snapshot.get("last_doc")
+    tahrir2.boshlash(cid)                         # ✏️ yangi universal tahrir — oxirgi natija
+    return
 
     if not last_doc:
         til = h_snapshot.get("til", "uz")
@@ -18501,6 +18512,10 @@ def _ish_ppt_yarat(msg):
             with open(fname, "rb") as f:
                 sent = bot.send_document(cid, f, caption=_ish_ppt_t(cid, "done", n=len(slides) + 2, c=get_coins(cid)),
                                          parse_mode="HTML", visible_file_name=vname)
+            tahrir2.ctx_boglash(cid, {"mavzu": mavzu, "ism": ism, "slides": slides, "til": doc_til,
+                                      "theme": h.get("ppt_theme") or "akademik", "tpl": h.get("ppt_tpl"),
+                                      "labels": {"taqdimot": lb_t["kind_bmi" if bmi else "kind_kurs"],
+                                                 "rahbar_qator": f"{lb_t['rahbar']}: {rahbar}" if rahbar else ""}})
             _log_bot_javob(cid=cid, javob_turi="📊 Ish bo'yicha himoya taqdimoti",
                            javob_matn=f"Mavzu: {mavzu}\nTuri: {'BMI' if bmi else 'Kurs ishi'}\nSlaydlar: {len(slides) + 2}",
                            file_id=sent.document.file_id, file_type="document", visible_name=vname)
@@ -18628,6 +18643,7 @@ def _yaratish(msg, is_docx: bool):
                     }
                 })
                 save_user_state(cid)
+                tahrir2.ld_boglash(cid)              # ✏️ «O'zgartirish» — shu taqdimot slaydlari bilan
                 # 🎴 Shu taqdimotdan savol kartochkalari (Rag'batlantirish bo'limi) — taklif yoki sozlama
                 ragbat_kartochka.pptx_tayyor(cid, mavzu, gen_data)
 
@@ -18694,6 +18710,7 @@ def _yaratish(msg, is_docx: bool):
                     }
                 })
                 save_user_state(cid)
+                tahrir2.ld_boglash(cid)              # ✏️ «O'zgartirish» — kurs ishi/BMI ichki ma'lumoti bilan
                 # 📊 Shu ish bo'yicha himoya taqdimoti — taklif tugmasi
                 if isinstance(gen_data, dict):
                     _ish_ppt_saqla_va_taklif(cid, gen_data)
@@ -21044,6 +21061,25 @@ marketing.setup(
 marketing.register(bot)
 ilmiy_izlanuvchi.register(bot, get_db=lambda: users_db, db_lock=USERS_DB_LOCK, mark_dirty=_mark_dirty,
                           til_of=_mk_til, admin_id=ADMIN_ID)   # 👨‍🔬 Ilmiy izlanuvchi (OAK ro'yxati fonda yangilanadi)
+
+# ✏️ Universal tahrirlash: har .docx/.pptx natija ostida «✏️ O'zgartirish» (tahrir2.py)
+tahrir2.setup(
+    get_db=lambda: users_db, db_lock=USERS_DB_LOCK, mark_dirty=_mark_dirty, til_of=_mk_til, holat=holat,
+    update_holat=update_holat, pop_holat_key=pop_holat_key, save_state=save_user_state, admin_id=ADMIN_ID,
+    call_ai=lambda p, **kw: call_ai(p, **kw), parse_ai_json=parse_ai_json,
+    wrap=getattr(security, "wrap_user_block", None), main_kb=main_kb, is_back=_is_back,
+    menu_tugmami=_h_tur_filter, is_banned=lambda c: is_banned(c), ai_start=_ai_jarayon_boshlash,
+    ai_end=_ai_jarayon_tugatish, band_xabar=_ai_band_xabar, navbat_start=_navbat_start, QUEUE_LOCK=QUEUE_LOCK,
+    ProgressUpdater=ProgressUpdater, log_action=log_action, log_javob=_log_bot_javob, kurs_ishi=kurs_ishi,
+    pptx_themes=pptx_themes, slayd_qayta_yoz=tahrir_qism_qayta_yoz, pptx_dan_data=_pptx_dan_data,
+    docx_dan_data=_docx_dan_data, theme_fid=lambda: _THEME_FILE_IDS.get("_hammasi"),
+    narx=narxlar.NARX, get_coins=get_coins, deduct=deduct_coins, add_coins=add_coins,
+)
+tahrir2.register(bot)
+
+# ◀️/▶️ Har savolda oldingi/keyingi savolga o'tish (xizmat kodlariga tegmasdan, qadam tarixi orqali)
+qadam_nav.setup(holat=holat, set_holat=set_holat, update_holat=update_holat, back_kb=back_kb, til_of=_mk_til, is_banned=lambda c: is_banned(c))
+qadam_nav.register(bot)
 
 # ═══════════════════════════════════════════════
 # NOMA'LUM XABARLAR
