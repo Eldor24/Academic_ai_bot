@@ -30,6 +30,9 @@
   klaviaturada. «◀️» — oldingi savolga qaytadi (savol qayta chiqadi, javobni boshqacha yozish mumkin), «▶️» —
   orqaga qaytgandan keyin hech narsa o'zgartirmay oldinga (javoblar saqlanadi). Xizmat kodlariga tegilmagan:
   bot har savol paytidagi holatni va savol xabarini eslab qoladi.
+- 🤖 AI yordamchi yangi imkoniyatlarni biladi (tahrir va uning narxi, ◀️/▶️, ish bo'yicha taqdimot); tahrir narxlarini
+  (1 000 / 1 500 so'm) ayta oladi — boshqa narxlar avvalgidek faqat dasturdan chiqadi. AI to'liq javob berib, xizmat
+  tanlamagan bo'lsa, kalit so'z bo'yicha tasodifiy xizmat qo'shilmaydi. Eskirgan «Hujjatni tahrirlash» qatori olib tashlandi.
 - «⬅️ Orqaga» tugmasi «🏠 Bosh menyu» deb nomlandi (vazifasi o'sha — xizmatdan chiqish); eski klaviaturadagi
   «⬅️ Orqaga» ham ishlaydi.
 

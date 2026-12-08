@@ -134,7 +134,6 @@ FAQ = """- To'lov: hisob O'ZBEK SO'MIDA. «💳 Hisobni to'ldirish» → summani
 - Bepul: yangi foydalanuvchiga sovg'a mablag'i, har bir taklif qilingan do'st uchun bonus (Kabinetdagi havola),
   har dushanba balans bir taqdimot narxigacha to'ldiriladi, birinchi esse tekshiruvi, OAK jurnallari ro'yxati, promokodlar (/promo).
 - Til: bot o'zbek, rus va ingliz tillarida ishlaydi (/til). Hujjatlar Word/PowerPoint/PDF fayl bo'lib keladi.
-- Tayyor hujjatning biror qismi yoqmasa — «✏️ Hujjatni tahrirlash» tugmasi bilan o'zgartirish mumkin.
 - Ko'pchilik xizmatlar bir necha daqiqada tayyor bo'ladi; katta hujjatlar (kurs ishi, BMI) ko'proq vaqt oladi.
 - Kabinet: balans, referal havola, hujjatlar soni — «👤 Kabinet».
 - Yordamchi oxirgi suhbatlarni (7 kun) va foydalanuvchi o'zi aytgan faktlarni (OTM, yo'nalish va h.k.) eslab qoladi;
@@ -151,6 +150,8 @@ FAQ = """- To'lov: hisob O'ZBEK SO'MIDA. «💳 Hisobni to'ldirish» → summani
   Narxi: kurs ishi va BMI — 1-tahrir bepul, 2-sidan boshlab har biri 1 500 so'm; boshqa barcha natijalar — 3 ta tahrir
   bepul, 4-sidan boshlab har biri 1 000 so'm. Taqdimot dizaynini almashtirish doim bepul. Narx tahrirdan oldin
   ko'rsatiladi, pul faqat tayyor natija yuborilganda yechiladi. Boshqa mavzudagi yangi ish — xizmatdan buyurtma qilinadi.
+  Bu tugma PDF natijalarda (rag'bat yorliqlari, savol kartochkalari, esse hisoboti) yo'q — ularda ma'lumot va dizayn
+  tayyorlashdan oldin tanlanadi; matnli javoblarda (masala yechimi va h.k.) — savolni aniqlashtirib qayta so'raladi.
 - Xizmatda savollarga javob berayotganda pastda «◀️ Oldingi savol» va «▶️ Keyingi savol» tugmalari bor: xato yozilgan
   javobni qaytib to'g'irlash mumkin. «🏠 Bosh menyu» — xizmatdan chiqish.
 - Kurs ishi yoki BMI tayyor bo'lgach ostida «📊 Shu ish bo'yicha taqdimot» tugmasi chiqadi (ixtiyoriy, taqdimot narxida):
@@ -268,10 +269,29 @@ _NARX_JUMLA = re.compile(r"[^.!?\n]*\d[\d\s.,]*\s*(so['‘’]?m|сум|uzs|tang
 _HAVOLA = re.compile(r"(https?://\S+|www\.\S+|t\.me/\S+|@\w+|\+?\d[\d\s\-()]{8,}\d)")
 
 
+def _ruxsat_summalar() -> set:
+    """AI aytishi mumkin bo'lgan yagona summalar — FAQ'dagi tahrir narxlari (narxlar.py dan)."""
+    try:
+        import narxlar
+        return {int(narxlar.NARX["tahrir"]), int(narxlar.NARX["tahrir_katta"])}
+    except Exception:
+        return set()
+
+
+def _narx_jumla(m) -> str:
+    jumla = m.group(0)
+    summalar = {int(re.sub(r"\D", "", x)) for x in re.findall(r"\d[\d\s.,]*\d|\d", jumla) if re.sub(r"\D", "", x)}
+    ruxsat = _ruxsat_summalar()
+    # faqat tahrir narxi (va bepul tahrirlar soni kabi kichik sonlar) bo'lsa — jumla qoladi
+    if ruxsat and summalar & ruxsat and all(x in ruxsat or x < 10 for x in summalar):
+        return jumla
+    return ""
+
+
 def tozalash(matn: str) -> str:
     """AI matnini xavfsiz holga keltiradi: narx jumlalari, havolalar, kontaktlar, HTML olib tashlanadi."""
     t = re.sub(r"<[^>]{0,200}>", "", str(matn or ""))
-    t = _NARX_JUMLA.sub("", t)
+    t = _NARX_JUMLA.sub(_narx_jumla, t)
     t = _HAVOLA.sub("", t)
     t = re.sub(r"[*_`#]{1,3}", "", t)
     t = re.sub(r"[ \t]{2,}", " ", t)
@@ -382,7 +402,9 @@ TEZ-TEZ SO'RALADIGAN MA'LUMOTLAR:
 QAT'IY QOIDALAR:
 1. Faqat yuqoridagi xizmatlar va ma'lumotlarga tayan. Ro'yxatda yo'q xizmat, imkoniyat, muddat yoki kafolatni
    to'qima va va'da qilma. Bilmasang — «adminga yozing» deb ayt (admin=true).
-2. Narx, summa, raqam YOZMA — narxlarni bot o'zi ko'rsatadi. Havola, @username, telefon, karta raqami YOZMA.
+2. Xizmat narxlarini YOZMA — ularni bot o'zi tugmalarda ko'rsatadi. Faqat yuqoridagi ma'lumotlarda AYNAN yozilgan
+   raqamlarni (tahrir narxi va bepul tahrirlar soni, to'lov bonuslari foizi) o'shandek aytish mumkin — o'zgartirma,
+   hisoblama. Havola, @username, telefon, karta raqami YOZMA.
 3. Fan bo'yicha savollarga (masalan «fotosintez nima?») mazmunan javob BERMA — bu bot vazifasi emas;
    o'rniga mos xizmatni taklif qil (konspekt, referat, taqdimot, test va h.k.).
 4. Bot va uning xizmatlariga aloqasi yo'q savol (siyosat, shaxsiy maslahat va h.k.) — muloyim rad et va
@@ -455,7 +477,7 @@ def javob(msg):
     tolov = bool(d.get("tolov"))
     admin = bool(d.get("admin"))
     text = tozalash(d.get("javob") or "")
-    if not keys and not tolov and not admin:
+    if not keys and not tolov and not admin and not text:   # AI to'liq javob bergan bo'lsa — xizmat qo'shmaymiz
         keys = K.qidir(matn)
     if not text:
         text = "" if (keys or tolov) else _t(cid, "tushunmadim")
