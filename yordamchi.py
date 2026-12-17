@@ -141,6 +141,13 @@ FAQ = """- To'lov: hisob O'ZBEK SO'MIDA. «💳 Hisobni to'ldirish» → summani
 - Yangi o'zbek alifbosi (Ö, Ğ, Ş, Ç; o‘→ö, g‘→ğ, sh→ş, ch→ç; O'RQ-1184-son Qonun, 2027-yil 22-apreldan kuchga
   kiradi): /alifbo yoki Kabinetda «🔤 Alifbo» → «Yangi alifbo» tanlansa, o'zbekcha Word va PowerPoint hujjatlar
   yangi alifboda keladi. Tanlanmasa ham har o'zbekcha hujjat ostida «🔤 Yangi alifboda olish» tugmasi bor (bepul).
+- Kurs ishi va BMI rejasi: odatda standart kurs ishi 2 bob × 3 reja, kengaytirilgan kurs ishi va BMI 3 bob × 3 reja.
+  Titul ma'lumotlaridan keyin bot «Reja tuzilishi»ni so'raydi: foydalanuvchi har bobda 2 tadan 5 tagacha reja
+  (paragraf) tanlaydi yoki har bob uchun alohida yozadi («3-4», «3-4-3»); kurs ishida 2 yoki 3 bob, BMI da 3 bob.
+  Ish hajmi (bet) o'zgarmaydi. Tayyor rejasi bo'lsa — paragraf nomlarini «Qo'shimcha talablar» qadamida yuboradi.
+- Taqdimot rejasi: slaydlar sonidan keyin bot «Taqdimot rejasi»ni so'raydi — «Reja» slaydida nechta band bo'lishini
+  tugma bilan tanlash (2 tadan 6 tagacha, odatda 3 ta) yoki o'z rejasini yozish mumkin (har band yangi qatordan);
+  o'z rejasi yozilsa, taqdimot aynan shu bandlar bo'yicha tuziladi.
 - Mustaqil ish titulida vazirlik, OTM, fakultet, kafedra, fan, bajaruvchi, tekshiruvchi va pastda hudud – joriy yil
   bo'ladi; hududni ro'yxatdan tanlash yoki o'zi yozish mumkin. Kurs ishi, BMI va mustaqil ishda snoskalar soni
   foydalanilgan adabiyotlar sonidan (ko'pi bilan 100 tadan) oshmaydi.

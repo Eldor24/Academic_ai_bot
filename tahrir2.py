@@ -1206,7 +1206,7 @@ FAQAT JSON: {{"yangi_ish": false, "qismlar": [], "sarlavhalar": [], "titul": {{}
     if data.get("bet"):
         izoh += {"ru": f" Объём: {data['bet']} стр.", "en": f" Length: {data['bet']} pages."}.get(
             _til(cid), f" Hajmi: {data['bet']} bet.")
-    return b, izoh.strip(), (ld, boshqa)
+    return b, izoh.strip(), (ld, boshqa, n)
 
 
 # ═══════════════════════════════════════════════
@@ -1330,12 +1330,17 @@ def _ishlov(cid, rec, talab: str, prog) -> None:
         ld = _kurs_ld(cid, rec)
         natija, izoh, qosh = _kurs_tuzilmali(cid, rec, ld, talab, prog)
         if natija is not None:
-            ld_yangi, boshqa = qosh
+            ld_yangi, boshqa, n_tuz = qosh
             if boshqa:                                # tuzilmaga sig'magan qism — tayyor fayl ustida umumiy tahrir
                 b2, iz2 = _docx_umumiy(cid, natija, rec["nom"], boshqa, prog)
                 if b2 is not None:
                     natija, izoh = b2, (izoh + " " + iz2).strip()
                     ld_yangi = None                   # endi fayl ichki ma'lumotdan farq qiladi
+                elif not n_tuz:
+                    # Hech narsa o'zgarmadi (na tuzilmada, na faylda): o'zgarmagan faylni «O'zgartirildi» deb
+                    # yuborib, bepul tahrirni sarflamaymiz va pul yechmaymiz — pastda asl talab bilan yana bir urinish
+                    natija, ld_yangi = None, None
+                    izoh = iz2 if iz2 in ("yangi_ish", "noaniq") else "ozgarmadi"
     # umumiy yo'l: tuzilmasi yo'q natijalar yoki tuzilmali tahlil mos qism topmagan bo'lsa — fayl ustida
     if kind in ("docx", "pptx_f") or (natija is None and izoh in ("", "ozgarmadi", "noaniq")):
         if True:

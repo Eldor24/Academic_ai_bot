@@ -67,6 +67,94 @@ HAJMLAR = {
 
 WPP = 215          # o'zbekcha so'z / bet (TNR 14, 1,5 interval, A4 — o'lchangan)
 
+# ── Reja tuzilishi: foydalanuvchi har bobda nechta paragraf (reja) bo'lishini o'zi tanlaydi ──
+# Ish hajmi (bet) o'zgarmaydi: paragraflar ko'paysa har biri qisqaroq, kamaysa uzunroq yoziladi.
+REJA_MIN, REJA_MAX = 2, 5                                        # bitta bobdagi paragraflar soni
+BOB_TANLOV = {"standart": (2, 3), "katta": (2, 3), "bmi": (3,)}  # ruxsat etilgan boblar soni
+JAMI_REJA = {"standart": (4, 10), "katta": (6, 15), "bmi": (6, 15)}   # jami paragraflar (kamida, ko'pi bilan)
+BOB_QOSHIMCHA_SOZ = 330                                          # bitta bobning «ustama» hajmi (sarlavha + bob kirishi)
+SEC_WORDS_BIR_SOROV = 1400                                       # bitta AI so'rovida so'raladigan eng uzun paragraf
+
+
+def tuzilma(hajm: str, reja=None) -> list[int]:
+    """Bob bo'yicha paragraflar soni ro'yxati, masalan [3, 4]. reja: None (standart) | son | ro'yxat.
+    Noto'g'ri yoki ruxsat etilmagan qiymat — shu hajmning standart tuzilmasi."""
+    h = HAJMLAR[hajm if hajm in HAJMLAR else "standart"]
+    std = [h["rejalar"]] * h["boblar"]
+    if reja is None or reja == "":
+        return std
+    try:
+        sonlar = [int(reja)] * h["boblar"] if isinstance(reja, (int, str)) else [int(x) for x in reja]
+    except (TypeError, ValueError):
+        return std
+    return sonlar if tuzilma_xato(hajm, sonlar) is None else std
+
+
+def tuzilma_xato(hajm: str, sonlar: list) -> str | None:
+    """None — tuzilma yaroqli; aks holda sabab kodi: "bob" | "reja" | "jami"."""
+    hajm = hajm if hajm in HAJMLAR else "standart"
+    if len(sonlar) not in BOB_TANLOV[hajm]:
+        return "bob"
+    if any(not (REJA_MIN <= int(n) <= REJA_MAX) for n in sonlar):
+        return "reja"
+    lo, hi = JAMI_REJA[hajm]
+    if not (lo <= sum(sonlar) <= hi):
+        return "jami"
+    return None
+
+
+def tuzilma_parse(hajm: str, matn: str) -> tuple:
+    """Foydalanuvchi yozgan «3-4», «3 3 4», «4» kabi matn → ([3, 4], None) yoki (None, sabab kodi)."""
+    hajm = hajm if hajm in HAJMLAR else "standart"
+    t = str(matn or "")[:200]
+    # «1-bobda 3 ta, 2-bobda 4 ta», «глава 1 — 3» kabi yozuvlarda bob tartib raqami son sifatida olinmasin
+    t = re.sub(r"(?i)\b[1-4IV]{1,3}\s*[-–]?\s*(?:bob|боб|глав|chapter)\w*", " ", t)
+    t = re.sub(r"(?i)\b(?:bob|боб|глава|chapter)\s*[1-4]\b", " ", t)
+    m = re.fullmatch(r"\s*(\d)\s*(?:bob\w*|глав\w*|chapters?)?\s*[xх×*]\s*(\d)\s*\D{0,12}", t, re.I)
+    if m:                                                        # «3x3», «2 × 4» — boblar × paragraflar
+        sonlar = [int(m.group(2))] * int(m.group(1))
+        xato = tuzilma_xato(hajm, sonlar)
+        return (None, xato) if xato else (sonlar, None)
+    sonlar = [int(x) for x in re.findall(r"\d+", t)]
+    if not sonlar or len(sonlar) > 4 or len(re.sub(r"[\d\s\-–—,.;:/+]", "", t)) > 30:
+        return None, "format"
+    if len(sonlar) == 1:                                         # bitta son — barcha boblarda shuncha
+        sonlar = sonlar * HAJMLAR[hajm]["boblar"]
+    xato = tuzilma_xato(hajm, sonlar)
+    return (None, xato) if xato else (sonlar, None)
+
+
+def tuzilma_variantlari(hajm: str) -> list[int]:
+    """Tugmalar uchun: barcha boblarda bir xil bo'lganda ruxsat etilgan paragraflar soni."""
+    hajm = hajm if hajm in HAJMLAR else "standart"
+    nb = HAJMLAR[hajm]["boblar"]
+    return [n for n in range(REJA_MIN, REJA_MAX + 1) if tuzilma_xato(hajm, [n] * nb) is None]
+
+
+def _sec_words(p: dict, plan: dict | None = None, tuz: list | None = None) -> int:
+    """Bitta paragrafning so'zlar soni: umumiy hajm saqlanadi, paragraflar soniga bo'linadi."""
+    h = HAJMLAR[p["hajm"]]
+    if plan is not None:
+        sonlar = [len(b.get("rejalar") or []) for b in (plan.get("boblar") or [])]
+    else:
+        sonlar = list(tuz or [])
+    jami, std = sum(sonlar), h["boblar"] * h["rejalar"]
+    if not jami or (jami == std and len(sonlar) == h["boblar"]):
+        return h["sec_words"]
+    # qo'shimcha bob — yangi sahifadan sarlavha va bob kirishi (~1,5 bet): shu hajm paragraflardan olinadi
+    asosiy = h["sec_words"] * std - (len(sonlar) - h["boblar"]) * BOB_QOSHIMCHA_SOZ
+    return max(250, int(round(asosiy / jami / 10.0) * 10))
+
+
+def _rol_orni(ri: int, n: int) -> int:
+    """Paragraf o'rnini 3 paragrafli sxemaga keltiradi (jadval/grafik qoidalari uchun): 0 — birinchi,
+    1 — ikkinchi, 2 — oxirgi; 4-5 paragrafli bobda qolgan o'rtadagilar — 9 (maxsus qoidasiz)."""
+    if n <= 3:
+        return ri
+    if ri == n - 1:
+        return 2
+    return ri if ri <= 1 else 9
+
 _API: dict = {}
 
 
@@ -298,8 +386,9 @@ def _num(v):
 # ═══════════════════════════════════════════════
 # AI SO'ROVLARI
 # ═══════════════════════════════════════════════
-def _rollar(hajm: str) -> list[str]:
-    if hajm == "bmi":
+def _rollar(hajm: str, nbob: int | None = None) -> list[str]:
+    nbob = nbob or HAJMLAR[hajm]["boblar"]
+    if hajm == "bmi" and nbob == 3:
         return [
             "NAZARIY-METODOLOGIK ASOSLAR: asosiy tushunchalar va ta'riflar, o'zbek va xorij olimlarining ilmiy "
             "qarashlari, rivojlanish tarixi, tasnif, omillar, baholash mezonlari va tadqiqot metodologiyasi",
@@ -310,7 +399,7 @@ def _rollar(hajm: str) -> list[str]:
             "tajriba-sinov ishlarining maqsadi, bosqichlari, mezonlari va baholash usuli (natija raqamlari o'ylab "
             "topilmaydi)",
         ]
-    if HAJMLAR[hajm]["boblar"] == 2:
+    if nbob == 2:
         return [
             "NAZARIY-METODOLOGIK ASOSLAR: asosiy tushunchalar va ta'riflar, olimlarning ilmiy qarashlari, "
             "rivojlanish tarixi, tasnif, omillar va baholash mezonlari",
@@ -327,14 +416,23 @@ def _rollar(hajm: str) -> list[str]:
     ]
 
 
+def _tuzilma_matni(tuz: list) -> str:
+    if len(set(tuz)) == 1:
+        return f"aynan {len(tuz)} ta bob, har bobda aynan {tuz[0]} ta paragraf."
+    return (f"aynan {len(tuz)} ta bob; paragraflar soni bob bo'yicha: "
+            + ", ".join(f"{ROMAN[i]} bobda aynan {n} ta" for i, n in enumerate(tuz))
+            + " (ko'p ham, kam ham emas — bu foydalanuvchi tanlagan tuzilma).")
+
+
 def _plan_prompt(p: dict) -> str:
     h = HAJMLAR[p["hajm"]]
-    rollar = "\n".join(f"  {ROMAN[i]} bob — {r}" for i, r in enumerate(_rollar(p["hajm"])))
+    tuz = tuzilma(p["hajm"], p.get("rejalar"))
+    rollar = "\n".join(f"  {ROMAN[i]} bob — {r}" for i, r in enumerate(_rollar(p["hajm"], len(tuz))))
     lo, hi = h["adab"]
     return f"""Sen {_soha(p)} bo'yicha 20 yillik tajribaga ega ilmiy rahbar va professorsan. {L(p['til'])['lang']}
 «{p['mavzu']}» mavzusidagi {_ish(p).upper()} uchun REJA (mundarija) va FOYDALANILGAN ADABIYOTLAR ro'yxatini tuz.
 
-TUZILMA: aynan {h['boblar']} ta bob, har bobda aynan {h['rejalar']} ta paragraf.
+TUZILMA: {_tuzilma_matni(tuz)}
 Boblarning vazifasi:
 {rollar}
 Agar mavzu gumanitar fan (adabiyot, tilshunoslik, tarix, pedagogika, psixologiya, san'at) bo'yicha bo'lsa —
@@ -497,8 +595,9 @@ FAQAT JSON:
  "obyekti":"...","predmeti":"...","material_bazasi":"...","metodologik_asosi":"...",{'"ilmiy_yangiligi":["...","..."],' if _bmi(p) else ""}"amaliy_ahamiyati":"..."}}"""
 
 
-def _section_rules(hajm: str, bi: int, ri: int, nbob: int) -> tuple[bool, bool, bool]:
+def _section_rules(hajm: str, bi: int, ri: int, nbob: int, nrej: int = 3) -> tuple[bool, bool, bool]:
     """(jadval_ruxsat, jadval_majburiy, grafik_ruxsat)"""
+    ri = _rol_orni(ri, nrej)
     oxirgi = bi == nbob - 1
     if bi == 0:                                   # nazariy bob
         return (ri == 1, ri == 1, False)
@@ -515,11 +614,11 @@ def _section_prompt(p: dict, plan: dict, adab: list, bi: int, ri: int, manbalar:
     h = HAJMLAR[p["hajm"]]
     b = plan["boblar"][bi]
     r = b["rejalar"][ri]
-    words = h["sec_words"]
-    npar = max(5, round(words / 115))
+    words = min(_sec_words(p, plan), SEC_WORDS_BIR_SOROV)   # juda uzun paragraf davom so'rovlari bilan to'ldiriladi
+    npar = max(5, round(words / 115)) if words >= 450 else max(3, round(words / 100))
     lo, hi = int(words / npar * 0.85), int(words / npar * 1.15)
-    rol = _rollar(p["hajm"])[bi]
-    jr, jm, gr = _section_rules(p["hajm"], bi, ri, len(plan["boblar"]))
+    rol = _rollar(p["hajm"], len(plan["boblar"]))[bi]
+    jr, jm, gr = _section_rules(p["hajm"], bi, ri, len(plan["boblar"]), len(b["rejalar"]))
     if jr:
         jadval = (
             ("JADVAL (MAJBURIY): " if jm else "JADVAL (agar mazmunni boyitsa): ") +
@@ -646,14 +745,14 @@ def _ask(prompt: str, name: str, max_tokens: int, temperature: float = 0.6) -> d
 # ═══════════════════════════════════════════════
 # NATIJALARNI TEKSHIRISH
 # ═══════════════════════════════════════════════
-def _norm_plan(raw: dict, hajm: str) -> dict:
-    h = HAJMLAR[hajm]
+def _norm_plan(raw: dict, hajm: str, tuz: list | None = None) -> dict:
+    tuz = tuz or tuzilma(hajm)
     boblar = []
-    for b in (raw.get("boblar") or [])[:h["boblar"]]:
+    for bi, b in enumerate((raw.get("boblar") or [])[:len(tuz)]):
         if not isinstance(b, dict):
             continue
         rejalar = []
-        for r in (b.get("rejalar") or [])[:h["rejalar"]]:
+        for r in (b.get("rejalar") or [])[:tuz[bi]]:
             if isinstance(r, str):
                 r = {"sarlavha": r, "bandlar": []}
             s = _sentence_case(_strip_num(r.get("sarlavha", "")))
@@ -662,10 +761,10 @@ def _norm_plan(raw: dict, hajm: str) -> dict:
             band = [_clean(x) for x in (r.get("bandlar") or []) if len(_clean(x)) > 3][:5]
             rejalar.append({"sarlavha": s, "bandlar": band})
         nomi = _strip_num(b.get("nomi", ""))
-        if len(rejalar) == h["rejalar"] and len(nomi) >= 4:
+        if len(rejalar) == tuz[bi] and len(nomi) >= 4:
             boblar.append({"nomi": nomi.upper(), "rejalar": rejalar})
-    if len(boblar) != h["boblar"]:
-        raise ValueError(f"Reja to'liq emas: {len(boblar)} bob")
+    if len(boblar) != len(tuz):
+        raise ValueError(f"Reja to'liq emas: {len(boblar)} bob (kerak {len(tuz)} bob, paragraflar {tuz})")
     return {"boblar": boblar}
 
 
@@ -933,8 +1032,7 @@ def _write_bob_kirish(p, plan, bi) -> str:
 
 
 def _write_section(p, plan, adab, bi, ri, manbalar=None, material: str = "", talab: str = "") -> dict:
-    h = HAJMLAR[p["hajm"]]
-    words = h["sec_words"]
+    words = _sec_words(p, plan)
     data = None
     for attempt in range(2):
         try:
@@ -974,7 +1072,7 @@ def _write_section(p, plan, adab, bi, ri, manbalar=None, material: str = "", tal
     smap: dict = {}
     paras = [_bind_refs(x, adab, snoskalar, smap) for x in paras]
 
-    jr, jm, gr = _section_rules(p["hajm"], bi, ri, len(plan["boblar"]))
+    jr, jm, gr = _section_rules(p["hajm"], bi, ri, len(plan["boblar"]), len(plan["boblar"][bi]["rejalar"]))
     tbl = _norm_table(data.get("jadval"), p["til"]) if jr else None
     gfk = _norm_chart(data.get("grafik")) if gr else None
     blocks = list(paras)
@@ -1348,7 +1446,9 @@ def generate(cid: int, p: dict, progress=None) -> tuple[str, dict]:
         nom = {"uz": ("Kurs ishi", "Bitiruv malakaviy ishi"), "ru": ("Курсовая работа", "ВКР"),
                "en": ("the course work", "the graduation paper")}[p["til"]]
         T = {k: v.replace(nom[0], nom[1]) for k, v in T.items()}
-    jami_qadam = h["boblar"] * h["rejalar"]
+    tuz = tuzilma(p["hajm"], p.get("rejalar"))        # bob bo'yicha paragraflar soni (foydalanuvchi tanlovi)
+    p["rejalar"] = tuz
+    jami_qadam = sum(tuz)
     prog(T["reja"].format(bet=h["bet"]))
 
     # 1) Reja + adabiyotlar
@@ -1356,7 +1456,7 @@ def generate(cid: int, p: dict, progress=None) -> tuple[str, dict]:
     for attempt in range(3):
         plan_raw = _ask(_plan_prompt(p), "Reja", max_tokens=5000, temperature=0.5)
         try:
-            plan = _norm_plan(plan_raw, p["hajm"])
+            plan = _norm_plan(plan_raw, p["hajm"], tuz)
             break
         except ValueError as e:
             log.warning(f"Kurs ishi rejasi: {e} (urinish {attempt + 1})")
@@ -1393,7 +1493,7 @@ def generate(cid: int, p: dict, progress=None) -> tuple[str, dict]:
             kirish[k] = v
 
     # 3) Paragraflar (parallel)
-    tasks = [(bi, ri) for bi in range(h["boblar"]) for ri in range(h["rejalar"])]
+    tasks = [(bi, ri) for bi in range(len(tuz)) for ri in range(tuz[bi])]
     natija: dict = {}
     done = [0]
     ctx = _API.get("ai_ctx")
@@ -1415,7 +1515,7 @@ def generate(cid: int, p: dict, progress=None) -> tuple[str, dict]:
     bob_kirish: dict = {}
     with cf.ThreadPoolExecutor(max_workers=h["workers"]) as ex:
         futs = {ex.submit(run, bi, ri): (bi, ri) for bi, ri in tasks}
-        futs.update({ex.submit(run, bi, -1): (bi, -1) for bi in range(h["boblar"])})
+        futs.update({ex.submit(run, bi, -1): (bi, -1) for bi in range(len(tuz))})
         for f in cf.as_completed(futs):
             key = futs[f]
             if key[1] == -1:
@@ -1444,7 +1544,7 @@ def generate(cid: int, p: dict, progress=None) -> tuple[str, dict]:
     xulosa = " [ABZAS] ".join(xparts)
 
     data = {
-        "v": 2, "hajm": p["hajm"], "til": p["til"], "bob_soni": h["boblar"],
+        "v": 2, "hajm": p["hajm"], "til": p["til"], "bob_soni": len(tuz), "tuzilma": list(tuz),
         "titul": {k: p.get(k, "") for k in ("otm", "fakultet", "kafedra", "fan", "mavzu", "ism", "guruh", "rahbar",
                                             "shahar")},
         "plan": {"kirish": kirish, "adabiyotlar": adab},
@@ -1454,10 +1554,10 @@ def generate(cid: int, p: dict, progress=None) -> tuple[str, dict]:
         prog(T["bmi_qosh"].format(bet=h["bet"]))
         data["titul"]["taqrizchi"] = p.get("taqrizchi", "")
         data["annotatsiya"], data["ilovalar"] = _bmi_qoshimcha(cid, p, plan, kirish, tak)
-    for bi in range(h["boblar"]):
+    for bi in range(len(tuz)):
         data[f"bob{bi + 1}_nomi"] = L(p["til"])["bob"].format(r=ROMAN[bi]) + " " + plan["boblar"][bi]["nomi"]
         data[f"bob{bi + 1}_data"] = {"kirish": bob_kirish.get(bi, ""),
-                                      "rejalar": [natija[(bi, ri)] for ri in range(h["rejalar"])]}
+                                      "rejalar": [natija[(bi, ri)] for ri in range(tuz[bi])]}
 
     if _bmi(p):                                       # har bob oxirida «… bob bo'yicha xulosa» (OTM namunasi)
         _bob_xulosalari(cid, p, plan, data)

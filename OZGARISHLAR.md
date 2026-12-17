@@ -1,5 +1,29 @@
 # Academic Bot — o'zgarishlar ro'yxati
 
+## 18.1-versiya (17.12.2026) — 🗂 Kurs ishi va BMI: reja tuzilishini foydalanuvchi tanlaydi
+- Ilgari tuzilma qat'iy edi: standart kurs ishi — 2 bob × 3 reja, kengaytirilgan kurs ishi va BMI — 3 bob × 3 reja.
+- Endi titul ma'lumotlaridan (shahar) keyin yangi qadam — **«🗂 Reja tuzilishi»**:
+  - tugmalar «2 tadan / 3 tadan / 4 tadan / 5 tadan» — barcha boblarda shuncha reja (paragraf);
+  - yoki har bob uchun alohida yoziladi: `3-4`, `3-4-3`, «1-bobda 3 ta, 2-bobda 4 ta», `3x3`;
+  - kurs ishida boblar soni ham o'zgaradi (2 yoki 3 bob), BMI — doim 3 bob;
+  - chegaralar (`kurs_ishi.py`): bitta bobda 2–5 ta reja; jami — standartda 4–10 ta, kengaytirilgan va BMI da 6–15 ta.
+- Ish hajmi (bet) o'zgarmaydi: umumiy so'zlar soni rejalar soniga bo'linadi (`_sec_words`), oxirida sahifalar
+  avvalgidek aniq hisoblanib moslanadi. Juda uzun paragraf (1 400 so'zdan ortiq) davom so'rovlari bilan to'ldiriladi.
+- AI tanlangan tuzilmadan boshqacha reja qaytarsa — qabul qilinmaydi va qayta so'raladi (ortiqcha paragraflar kesiladi).
+- Tanlov `holat["kurs_reja"]` da (masalan `[3, 4]`), tayyor ish ma'lumotida `tuzilma` sifatida saqlanadi; «🔄 Qayta
+  urinish», «✏️ O'zgartirish», himoya taqdimoti va ◀️/▶️ tugmalari yangi tuzilma bilan ishlaydi.
+- Tayyor rejasi (bob va paragraf nomlari) bor foydalanuvchi sonini shu qadamda tanlaydi, nomlarini keyingi
+  «Qo'shimcha talablar» qadamida yuboradi. AI yordamchi bilimlari yangilandi (`yordamchi.py`).
+- Savol matni misollar bilan: «`3-4` → I bobda 3 ta, II bobda 4 ta», «`3-3-3` → 3 bob: …» (uch tilda).
+- 📊 **Taqdimot rejasi** (yangi qadam, slaydlar sonidan keyin): ilgari «Reja» slaydi doim 3 banddan iborat edi. Endi
+  foydalanuvchi bandlar sonini tugma bilan tanlaydi (2–6 ta; slaydlar sonidan 2 taga kam bo'lishi shart) yoki **o'z
+  rejasini yozadi** (har band yangi qatordan). O'z rejasi «Reja» slaydiga so'zma-so'z qo'yiladi va slaydlar shu bandlar
+  tartibida yoziladi; AI boshqacha qaytarsa ham reja slaydi tanlovga keltiriladi (`bot.py` → `_ppt_reja_qoidalari`).
+  Tanlov `holat["ppt_reja"]` da (son yoki bandlar ro'yxati). Kurs ishi bo'yicha himoya taqdimotiga tegilmagan.
+- 🐞 Tahrirlash (`tahrir2.py`): kurs ishi/BMI da tuzilmaga sig'maydigan so'rov (masalan «2-bobga reja qo'sh») bo'yicha
+  hech narsa o'zgarmagan bo'lsa ham o'zgarmagan fayl «✅ O'zgartirildi» deb yuborilib, bepul tahrir sarflanar yoki
+  1 500 so'm yechilardi. Endi bunday holda fayl yuborilmaydi va pul yechilmaydi («O'zgartiradigan joy topilmadi»).
+
 ## 18.0-versiya (08.12.2026) — ✏️ Universal tahrirlash va ◀️/▶️ savollar bo'ylab yurish
 - ✏️ **Har bir natija ostida «✏️ O'zgartirish»** (`tahrir2.py`). Istalgan xizmatdan kelgan Word (.docx) yoki
   PowerPoint (.pptx) fayl ostida tugma chiqadi; foydalanuvchi nimani o'zgartirishni oddiy so'z bilan yozadi —

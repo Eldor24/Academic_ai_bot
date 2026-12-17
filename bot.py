@@ -10014,6 +10014,7 @@ def docx_yaratish(cid: int, otm: str, fakultet: str,
         kafedra=sanitize_user_input(h.get("kurs_kafedra", ""), max_len=150),
         shahar=sanitize_user_input(h.get("kurs_shahar", ""), max_len=40),
         hajm=h.get("kurs_hajm", "standart"),
+        rejalar=h.get("kurs_reja"),          # har bobdagi rejalar soni (foydalanuvchi tanlovi), masalan [3, 4]
         til=til if til in ("uz", "ru", "en") else "uz",
     )
     return kurs_ishi.generate(cid, p, progress)
@@ -10687,7 +10688,8 @@ def _pptx_json_massiv(raw: str) -> list:
 _PPTX_PARTIYA = 5
 
 
-def _pptx_ikki_bosqich(cid, mavzu, n, til, doc_lang, lang_cmd, intro, tipo_desc, qoidalar, progress=None):
+def _pptx_ikki_bosqich(cid, mavzu, n, til, doc_lang, lang_cmd, intro, tipo_desc, qoidalar, progress=None,
+                       reja_qoida: str = ""):
     """Katta hajmli taqdimot: 1) batafsil reja (har slayd fokus bilan), 2) slaydlar 5 tadan parallel to'liq yoziladi.
     Bitta so'rovda 20 ta slayd yozilganda AI javob hajmi yetmay matn qisqarib qolardi."""
     import concurrent.futures as _cf
@@ -10707,6 +10709,7 @@ ma'lum bo'lsa, jami ko'pi bilan 2 ta. 1 ta "jadval_slayd" yoki "taqqoslash" bo'l
 Vizual xilma-xillik: mazmunga mos ravishda "sxema", "sikl", "piramida", "bosqichlar" turlaridan kamida 2 tasini ishlat
 (10 slayddan ko'p bo'lsa — 3 tasini); "matn" turi jami slaydlarning uchdan biridan oshmasin.
 "fokus" — slaydda aynan nima yoritilishi: 2-3 ta aniq fikr, atama, fakt yoki misol (20-35 so'z).
+{reja_qoida}
 
 FAQAT JSON MASSIV, aynan {n} ta element: [{{"sarlavha":"...","tipo":"...","fokus":"..."}}]""", max_tokens=3000)
     reja = _pptx_json_massiv(reja_raw)[:n]
@@ -10763,8 +10766,48 @@ FAQAT JSON MASSIV, aynan {len(qism)} ta element, tartib bilan:
     return slides
 
 
+def _ppt_reja_qoidalari(reja, til: str) -> tuple:
+    """Foydalanuvchi tanlagan taqdimot rejasi → (bandlar soni, o'z bandlari | None, AI uchun qoida, reja bosqichi qoidasi).
+    reja: None (standart, 3 band) | son (2..6) | ro'yxat (foydalanuvchining o'z bandlari)."""
+    bandlar = None
+    if isinstance(reja, (list, tuple)):
+        bandlar = [sanitize_user_input(str(x), max_len=150).strip() for x in reja]
+        bandlar = [x for x in bandlar if len(x) >= 3][:PPT_REJA_MAX]
+        if len(bandlar) < PPT_REJA_MIN:
+            bandlar = None
+    if bandlar:
+        n = len(bandlar)
+        royxat = "\n".join(f"  {i}. {b}" for i, b in enumerate(bandlar, 1))
+        qoida = {
+            "uz": (f'- Birinchi slayd "Reja": matni AYNAN quyidagi {n} ta band — so\'zma-so\'z, shu tartibda, boshqa band qo\'shma:\n'
+                   f'{royxat}\n  Keyingi slaydlar shu bandlarni tartib bilan ochib bersin (har bandga kamida bitta slayd).\n'),
+            "ru": (f'- Первый слайд "Reja" (план): текст — РОВНО следующие {n} пунктов, дословно, в этом порядке, без добавлений:\n'
+                   f'{royxat}\n  Остальные слайды раскрывают эти пункты по порядку (на каждый пункт минимум один слайд).\n'),
+            "en": (f'- First slide "Reja" (outline): its text is EXACTLY these {n} items — word for word, in this order, nothing added:\n'
+                   f'{royxat}\n  The following slides cover these items in order (at least one slide per item).\n'),
+        }.get(til)
+        bosqich = (f"REJA (foydalanuvchi bergan, MAJBURIY): 1-slayd («reja») aynan quyidagi {n} ta banddan iborat; qolgan slaydlar "
+                   f"shu bandlarni tartib bilan, taxminan teng taqsimlab ochib bersin, rejada yo'q mavzuga o'tma:\n{royxat}")
+        return n, bandlar, qoida, bosqich
+    if isinstance(reja, int) and not isinstance(reja, bool) and PPT_REJA_MIN <= reja <= PPT_REJA_MAX:
+        n = reja
+        qoida = {
+            "uz": (f'- Birinchi slayd: "Reja" yoki "Mundarija" — AYNAN {n} ta band (ko\'p ham, kam ham emas). Har bir band 8-15 so\'zlik '
+                   f'to\'liq akademik gap. Keyingi slaydlar shu {n} ta bandni tartib bilan ochib bersin.\n'),
+            "ru": (f'- Первый слайд: "Reja" (план/содержание) — РОВНО {n} пунктов (не больше и не меньше). Каждый пункт — полное '
+                   f'академическое предложение 8-15 слов. Остальные слайды раскрывают эти {n} пунктов по порядку.\n'),
+            "en": (f'- First slide: "Reja" (agenda/outline) — EXACTLY {n} items (no more, no fewer). Each item is a complete academic '
+                   f'sentence of 8-15 words. The following slides cover these {n} items in order.\n'),
+        }.get(til)
+        bosqich = (f"REJA: 1-slayd («reja») AYNAN {n} ta banddan iborat bo'ladi; qolgan slaydlar shu {n} ta yo'nalishni tartib bilan, "
+                   f"taxminan teng taqsimlab ochib bersin.")
+        return n, None, qoida, bosqich
+    return 3, None, None, ""
+
+
 def pptx_yaratish(cid: int, mavzu: str, ism: str, soni: int, progress=None,
-                  theme: str = "akademik", doc_lang: str | None = None, tpl_path: str | None = None) -> str:
+                  theme: str = "akademik", doc_lang: str | None = None, tpl_path: str | None = None,
+                  reja=None) -> str:
     # ✅ SANITIZATSIYA
     mavzu = sanitize_user_input(mavzu, max_len=300)
     ism   = sanitize_user_input(ism,   max_len=150)
@@ -10920,6 +10963,17 @@ def pptx_yaratish(cid: int, mavzu: str, ism: str, soni: int, progress=None,
     }.get(til, "FAQAT VA FAQAT JSON MASSIV QAYTAR:")
 
     _pptx_qoidalar += _PPTX_EXTRA_QOIDA.get(til, _PPTX_EXTRA_QOIDA["uz"])
+    # 🗂 Foydalanuvchi tanlagan reja: bandlar soni yoki o'z bandlari (tanlanmagan bo'lsa — avvalgidek 3 ta band)
+    reja_n, reja_bandlar, _reja_q, _reja_bosqich = _ppt_reja_qoidalari(reja, til if til in ("uz", "ru", "en") else "uz")
+    if _reja_q:
+        _qat = _pptx_qoidalar.split("\n")
+        if len(_qat) > 1 and "Reja" in _qat[1]:
+            _qat[1] = _reja_q.rstrip("\n")
+            _pptx_qoidalar = "\n".join(_qat)
+        else:
+            _pptx_qoidalar += "\n" + _reja_q
+        _pptx_json_misol = _pptx_json_misol.replace(
+            "1. ...\\n2. ...\\n3. ...", "\\n".join(f"{i}. ..." for i in range(1, reja_n + 1)))
     prompt = f"""{_pptx_intro}
 
 {_tipo_desc}
@@ -10938,7 +10992,7 @@ def pptx_yaratish(cid: int, mavzu: str, ism: str, soni: int, progress=None,
     slides_data = None
     try:
         slides_data = _pptx_ikki_bosqich(cid, mavzu, ai_count, til, doc_lang, lang_cmd, _pptx_intro,
-                                         _tipo_desc, _pptx_qoidalar, progress)
+                                         _tipo_desc, _pptx_qoidalar, progress, reja_qoida=_reja_bosqich)
     except Exception as e:
         log.warning(f"PPTX 2 bosqichli generatsiya o'xshamadi ({e}) — bir so'rovli usulga o'tamiz")
     if slides_data is None:
@@ -11006,6 +11060,23 @@ def pptx_yaratish(cid: int, mavzu: str, ism: str, soni: int, progress=None,
 
     if not slides_data:
         raise Exception("Barcha slaydlar filtrdan o'chib ketdi yoki AI bo'sh ma'lumot yubordi.")
+
+    # 🗂 Reja slaydi foydalanuvchi tanloviga aniq mos bo'lsin (AI adashsa ham)
+    if _reja_q:
+        _rs = next((x for x in slides_data if x.get("tipo") == "reja"), None)
+        if reja_bandlar:
+            _matn = "\n".join(f"{i}. {b}" for i, b in enumerate(reja_bandlar, 1))
+            if _rs is None:
+                slides_data.insert(0, {"sarlavha": {"ru": "План", "en": "Outline"}.get(doc_lang, "Reja"),
+                                       "tipo": "reja", "matn": _matn})
+            else:
+                _rs["matn"] = _matn
+        elif _rs is not None:
+            _band = [x for x in str(_rs.get("matn", "")).split("\n") if x.strip()]
+            if len(_band) > reja_n:
+                _rs["matn"] = "\n".join(_band[:reja_n])
+            elif len(_band) < reja_n:
+                log.warning(f"[{cid}] PPTX reja: {len(_band)} ta band keldi, {reja_n} ta so'ralgan edi")
 
     # ── Tanlangan shablon bilan chizish (pptx_themes.py) ──
     if theme == "random":
@@ -17033,9 +17104,154 @@ def h_ppt_soni(msg):
         ),
     )
 
-    # ✅ YANGI: avval taqdimot TILI, keyin shablon
+    # 🗂 Avval reja (bandlar soni yoki o'z rejasi), keyin taqdimot TILI va shablon
+    _ppt_reja_sora(cid)
+
+
+# ═══════════════════════════════════════════════
+# TAQDIMOT — REJA (bandlar sonini yoki o'z rejasini foydalanuvchi tanlaydi)
+# ═══════════════════════════════════════════════
+PPT_REJA_MIN, PPT_REJA_MAX = 2, 6
+_PPT_REJA_TX = {
+    "uz": {
+        "savol": ("🗂 <b>Taqdimot rejasi</b>\n\n"
+                  "«Reja» slaydida nechta band bo'lsin? Qolgan slaydlar shu bandlar bo'yicha tartib bilan yoziladi.\n\n"
+                  "👇 <b>Eng oson yo'l</b> — tugmani bosing.\n\n"
+                  "✍️ <b>Yoki o'z rejangizni yozing</b> — har bandni yangi qatordan ({lo} tadan {hi} tagacha band):\n"
+                  "<code>Raqamli iqtisodiyot tushunchasi\nO'zbekistondagi hozirgi holati\nRivojlantirish istiqbollari</code>\n\n"
+                  "Shunda taqdimot aynan sizning rejangiz bo'yicha tuziladi."),
+        "btn": "{n} ta band",
+        "ok_son": "✅ Rejada <b>{n} ta</b> band bo'ladi.",
+        "ok_oz": "✅ Reja qabul qilindi — taqdimot shu <b>{n} ta</b> band bo'yicha tuziladi:\n{bandlar}",
+        "x_son": "⚠️ Rejada {lo} tadan {hi} tagacha band bo'lishi mumkin ({soni} ta slayd uchun). Tugmani bosing yoki rejangizni yozing.",
+        "x_kam": ("⚠️ Reja uchun kamida {lo} ta band kerak. Har bandni <b>yangi qatordan</b> yozing, masalan:\n"
+                  "<code>Mavzuning nazariy asoslari\nHozirgi holat tahlili\nXulosa va takliflar</code>\n\nYoki tugmani bosing."),
+        "x_kop": "⚠️ {soni} ta slayd uchun rejada ko'pi bilan <b>{hi} ta</b> band bo'ladi (siz {n} ta yozdingiz). Bandlarni kamaytiring yoki tugmani bosing.",
+    },
+    "ru": {
+        "savol": ("🗂 <b>План презентации</b>\n\n"
+                  "Сколько пунктов должно быть на слайде «План»? Остальные слайды раскрывают эти пункты по порядку.\n\n"
+                  "👇 <b>Проще всего</b> — нажмите кнопку.\n\n"
+                  "✍️ <b>Или напишите свой план</b> — каждый пункт с новой строки (от {lo} до {hi} пунктов):\n"
+                  "<code>Понятие цифровой экономики\nТекущее состояние в Узбекистане\nПерспективы развития</code>\n\n"
+                  "Тогда презентация будет построена точно по вашему плану."),
+        "btn": "Пунктов: {n}",
+        "ok_son": "✅ В плане будет <b>{n}</b> пункт(ов).",
+        "ok_oz": "✅ План принят — презентация будет построена по этим <b>{n}</b> пунктам:\n{bandlar}",
+        "x_son": "⚠️ В плане может быть от {lo} до {hi} пунктов (для {soni} слайдов). Нажмите кнопку или напишите свой план.",
+        "x_kam": ("⚠️ Для плана нужно минимум {lo} пункта. Пишите каждый пункт <b>с новой строки</b>, например:\n"
+                  "<code>Теоретические основы темы\nАнализ текущего состояния\nВыводы и предложения</code>\n\nИли нажмите кнопку."),
+        "x_kop": "⚠️ Для {soni} слайдов в плане может быть не больше <b>{hi}</b> пунктов (вы написали {n}). Сократите план или нажмите кнопку.",
+    },
+    "en": {
+        "savol": ("🗂 <b>Presentation outline</b>\n\n"
+                  "How many items should the «Outline» slide have? The other slides cover these items in order.\n\n"
+                  "👇 <b>Easiest way</b> — tap a button.\n\n"
+                  "✍️ <b>Or type your own outline</b> — each item on a new line ({lo} to {hi} items):\n"
+                  "<code>The concept of the digital economy\nThe current situation in Uzbekistan\nDevelopment prospects</code>\n\n"
+                  "The presentation will then follow your outline exactly."),
+        "btn": "{n} items",
+        "ok_son": "✅ The outline will have <b>{n}</b> items.",
+        "ok_oz": "✅ Outline accepted — the presentation will follow these <b>{n}</b> items:\n{bandlar}",
+        "x_son": "⚠️ The outline can have {lo} to {hi} items (for {soni} slides). Tap a button or type your outline.",
+        "x_kam": ("⚠️ An outline needs at least {lo} items. Put each item <b>on a new line</b>, for example:\n"
+                  "<code>Theoretical background\nAnalysis of the current state\nConclusions and proposals</code>\n\nOr tap a button."),
+        "x_kop": "⚠️ For {soni} slides the outline can have at most <b>{hi}</b> items (you sent {n}). Shorten it or tap a button.",
+    },
+}
+
+
+def _ppt_reja_t(cid: int) -> dict:
+    til = holat.get(cid, {}).get("til", "uz")
+    return _PPT_REJA_TX.get(til, _PPT_REJA_TX["uz"])
+
+
+def _ppt_reja_chegara(cid: int) -> tuple:
+    """(kamida, ko'pi bilan, slaydlar soni): rejadagi bandlar slaydlar sonidan 2 taga kam bo'lishi kerak."""
+    try:
+        soni = int(holat.get(cid, {}).get("soni") or 10)
+    except (TypeError, ValueError):
+        soni = 10
+    return PPT_REJA_MIN, max(PPT_REJA_MIN, min(PPT_REJA_MAX, soni - 2)), soni
+
+
+def _ppt_reja_sora(cid: int):
+    t = _ppt_reja_t(cid)
+    lo, hi, _ = _ppt_reja_chegara(cid)
+    kb = InlineKeyboardMarkup(row_width=3)
+    kb.add(*[InlineKeyboardButton(("✅ " if n == 3 else "") + t["btn"].format(n=n), callback_data=f"pprj_{n}")
+             for n in range(lo, hi + 1)])
+    update_holat(cid, "qadam", "ppt_reja")
+    bot.send_message(cid, t["savol"].format(lo=lo, hi=hi), reply_markup=kb, parse_mode="HTML")
+
+
+def _ppt_reja_parse(cid: int, matn: str) -> tuple:
+    """(qiymat, xato matni): qiymat — son (bandlar soni) yoki ro'yxat (foydalanuvchining o'z bandlari)."""
+    t = _ppt_reja_t(cid)
+    lo, hi, soni = _ppt_reja_chegara(cid)
+    matn = (matn or "").strip()
+    m = re.fullmatch(r"(\d{1,2})(?:\s*(?:ta|та|band\w*|пункт\w*|items?))*\.?", matn, re.I)
+    if m:
+        n = int(m.group(1))
+        if lo <= n <= hi:
+            return n, None
+        return None, t["x_son"].format(lo=lo, hi=hi, soni=soni)
+    qatorlar = [x for x in re.split(r"[\n;]+", matn) if x.strip()]
+    bandlar = []
+    for q in qatorlar:
+        q = re.sub(r"^\s*(?:\d{1,2}\s*[.):\-–]|[•\-–—*])\s*", "", q).strip(" .;")
+        q = re.sub(r"\s+", " ", q)
+        if len(q) >= 3:
+            bandlar.append(q[:150])
+    if len(bandlar) < lo:
+        return None, t["x_kam"].format(lo=lo)
+    if len(bandlar) > hi:
+        return None, t["x_kop"].format(soni=soni, hi=hi, n=len(bandlar))
+    return bandlar, None
+
+
+def _ppt_reja_qabul(cid: int, qiymat):
+    t = _ppt_reja_t(cid)
+    update_holat(cid, "ppt_reja", qiymat)
+    if isinstance(qiymat, list):
+        bandlar = "\n".join(f"{i}. {_html_escape(b)}" for i, b in enumerate(qiymat, 1))
+        bot.send_message(cid, t["ok_oz"].format(n=len(qiymat), bandlar=bandlar), parse_mode="HTML")
+    else:
+        bot.send_message(cid, t["ok_son"].format(n=qiymat), parse_mode="HTML")
     update_holat(cid, "qadam", "ppt_til")
     _ppt_til_sor(cid)
+
+
+@bot.callback_query_handler(func=lambda c: (c.data or "").startswith("pprj_"))
+def cb_ppt_reja(call):
+    cid = call.message.chat.id
+    try:
+        bot.answer_callback_query(call.id)
+        bot.edit_message_reply_markup(cid, call.message.message_id, reply_markup=None)
+    except Exception:
+        pass
+    if is_banned(cid) or holat.get(cid, {}).get("qadam") != "ppt_reja":
+        return
+    qiymat, xato = _ppt_reja_parse(cid, call.data[5:])
+    if qiymat is None:
+        _ppt_reja_sora(cid)
+        return
+    _ppt_reja_qabul(cid, qiymat)
+
+
+@bot.message_handler(func=_q("ppt_reja"))
+def h_ppt_reja(msg):
+    cid = msg.chat.id
+    if _is_back(msg):
+        return
+    if not is_text_safe(msg.text or ""):
+        bot.send_message(cid, FILTER_MSG.get(holat.get(cid, {}).get("til", "uz"), FILTER_MSG["uz"]), parse_mode="HTML")
+        return
+    qiymat, xato = _ppt_reja_parse(cid, msg.text or "")
+    if qiymat is None:
+        bot.send_message(cid, xato, parse_mode="HTML")
+        return
+    _ppt_reja_qabul(cid, qiymat)
 
 
 # ═══════════════════════════════════════════════
@@ -17376,21 +17592,24 @@ _KURS_HAJM_TXT = {
            "📚 <b>Kengaytirilgan — 65-70 bet</b> · {n2} so'm\n"
            "Kirish, 3 bob (9 paragraf), ko'proq jadval va grafiklar, 36-45 ta adabiyot\n\n"
            "Ikkalasida ham: OTM talablari bo'yicha titul, avtomatik mundarija, sahifa raqamlari, "
-           "bet ko'rsatilgan Word snoskalari, kamida 25 ta o'zbekcha manba, «1-jadval», «1-rasm» raqamlari.\n\n💰 Balans: <b>{c} so'm</b>"),
+           "bet ko'rsatilgan Word snoskalari, kamida 25 ta o'zbekcha manba, «1-jadval», «1-rasm» raqamlari.\n"
+           "🗂 Boblar va har bobdagi rejalar sonini keyin o'zingiz tanlaysiz.\n\n💰 Balans: <b>{c} so'm</b>"),
     "ru": ("📄 <b>Курсовая работа</b>\n\nВыберите объём:\n\n"
            "📘 <b>Стандарт — 25-30 стр.</b> · {n1} сум\n"
            "Введение, 2 главы (6 параграфов), заключение, 30-36 источников\n\n"
            "📚 <b>Расширенная — 65-70 стр.</b> · {n2} сум\n"
            "Введение, 3 главы (9 параграфов), больше таблиц и графиков, 36-45 источников\n\n"
            "В обоих: титульный лист по требованиям вуза, автоматическое содержание, нумерация страниц, "
-           "сноски Word, «Таблица 1», «Рис. 1» и источники.\n\n💰 Баланс: <b>{c} сум</b>"),
+           "сноски Word, «Таблица 1», «Рис. 1» и источники.\n"
+           "🗂 Количество глав и параграфов в каждой главе вы выберете сами.\n\n💰 Баланс: <b>{c} сум</b>"),
     "en": ("📄 <b>Course work</b>\n\nChoose the size:\n\n"
            "📘 <b>Standard — 25-30 pages</b> · {n1} UZS\n"
            "Introduction, 2 chapters (6 sections), conclusion, 30-36 references\n\n"
            "📚 <b>Extended — 65-70 pages</b> · {n2} UZS\n"
            "Introduction, 3 chapters (9 sections), more tables and charts, 36-45 references\n\n"
            "Both include: university-style title page, automatic table of contents, page numbers, "
-           "Word footnotes, numbered tables/figures with sources.\n\n💰 Balance: <b>{c} UZS</b>"),
+           "Word footnotes, numbered tables/figures with sources.\n"
+           "🗂 You will choose the number of chapters and sections per chapter yourself.\n\n💰 Balance: <b>{c} UZS</b>"),
 }
 _KURS_HAJM_BTN = {
     "uz": ("📘 Standart · 25-30 bet · {n} so'm", "📚 Kengaytirilgan · 65-70 bet · {n} so'm"),
@@ -17543,6 +17762,7 @@ def bmi_boshlash(msg):
         return
     update_holat(cid, "tur", "docx")
     update_holat(cid, "kurs_hajm", "bmi")
+    update_holat(cid, "kurs_reja", None)
     update_holat(cid, "kurs_taqrizchi", "")
     bot.send_message(cid, _ktx(cid, "start").format(n=kerak), reply_markup=back_kb(cid), parse_mode="HTML")
     update_holat(cid, "qadam", "otm")
@@ -17581,6 +17801,7 @@ def cb_kurs_hajm(call):
         pass
     update_holat(cid, "tur", "docx")
     update_holat(cid, "kurs_hajm", hajm)
+    update_holat(cid, "kurs_reja", None)
     bot.send_message(cid, tx(cid, "doc_start"), reply_markup=back_kb(cid), parse_mode="HTML")
     update_holat(cid, "qadam", "otm")
 
@@ -17721,7 +17942,7 @@ def cb_kurs_shahar(call):
         nom = kurs_ishi.SHAHARLAR[0][til]
     update_holat(cid, "kurs_shahar", nom)
     bot.send_message(cid, f"📍 <b>{nom} – {matn_norm.joriy_yil()}</b>", parse_mode="HTML")
-    _yaratish(call.message, is_docx=True)
+    _kurs_reja_sora(cid)
 
 
 @bot.message_handler(func=_q("kurs_shahar"))
@@ -17734,6 +17955,174 @@ def h_kurs_shahar(msg):
         bot.send_message(cid, err_msg, parse_mode="HTML")
         return
     update_holat(cid, "kurs_shahar", _titul_norm(cid, msg.text, "shahar"))   # «andijon shahri-2026» → «Andijon»
+    _kurs_reja_sora(cid)
+
+
+# ═══════════════════════════════════════════════
+# KURS ISHI / BMI — REJA TUZILISHI (har bobda nechta reja bo'lishini foydalanuvchi tanlaydi)
+# ═══════════════════════════════════════════════
+_KURS_REJA_TX = {
+    "uz": {
+        "savol": ("🗂 <b>Reja tuzilishi</b>\n\n"
+                  "Har bir bobda nechta <b>reja (paragraf)</b> bo'lsin?\n"
+                  "Odatda: <b>{nb} bob</b>, har bobda <b>{nr} tadan</b> reja.\n\n"
+                  "👇 <b>Eng oson yo'l</b> — tugmani bosing: barcha boblarda shuncha reja bo'ladi.\n\n"
+                  "✍️ <b>Yoki o'zingiz yozing</b> — har bob uchun bitta son, orasiga chiziqcha qo'ying. Masalan:\n"
+                  "{misollar}\n\n"
+                  "ℹ️ Bitta bobda {lo} tadan {hi} tagacha reja bo'ladi. {bob}\n"
+                  "📄 Ish hajmi o'zgarmaydi ({bet} bet): rejalar ko'p bo'lsa har biri qisqaroq, kam bo'lsa batafsilroq yoziladi.\n"
+                  "💡 Tayyor rejangiz bo'lsa — bu yerda faqat sonini tanlang, bob va reja nomlarini keyingi qadamda yuborasiz."),
+        "bob_kurs": "Kurs ishi 2 yoki 3 bobli bo'lishi mumkin.",
+        "bob_bmi": "BMI doim 3 bobdan iborat.",
+        "misol": "• <code>{m}</code> → {izoh}", "misol_bob": "{nb} bob: ",
+        "btn": "{n} tadan", "bobda": "{r} bobda {n} ta",
+        "ok": "✅ Reja tuzilishi: <b>{nb} bob</b> — {tafsil} (jami <b>{j} ta</b> reja).",
+        "x_format": "⚠️ Tushunmadim. Har bobdagi rejalar sonini yozing (masalan <code>{misol}</code>) yoki tugmani bosing.",
+        "x_bob_kurs": "⚠️ Kurs ishi 2 yoki 3 bobdan iborat bo'ladi — 2 yoki 3 ta son yozing: <code>3-4</code> yoki <code>3-3-3</code>.",
+        "x_bob_bmi": "⚠️ BMI 3 bobdan iborat — 3 ta son yozing, masalan <code>3-4-3</code>.",
+        "x_reja": "⚠️ Bitta bobda {lo} tadan {hi} tagacha reja bo'lishi mumkin. Masalan: <code>{misol}</code>.",
+        "x_jami": "⚠️ Bu hajm ({bet} bet) uchun jami rejalar soni {lo} tadan {hi} tagacha bo'lishi kerak. Masalan: <code>{misol}</code>.",
+    },
+    "ru": {
+        "savol": ("🗂 <b>Структура плана</b>\n\n"
+                  "Сколько <b>параграфов</b> должно быть в каждой главе?\n"
+                  "Обычно: <b>глав — {nb}</b>, в каждой по <b>{nr}</b> параграфа.\n\n"
+                  "👇 <b>Проще всего</b> — нажмите кнопку: во всех главах будет столько параграфов.\n\n"
+                  "✍️ <b>Или напишите сами</b> — по одному числу на каждую главу, через дефис. Например:\n"
+                  "{misollar}\n\n"
+                  "ℹ️ В одной главе может быть от {lo} до {hi} параграфов. {bob}\n"
+                  "📄 Объём работы не меняется ({bet} стр.): чем больше параграфов, тем каждый короче, чем меньше — тем подробнее.\n"
+                  "💡 Если у вас есть готовый план — здесь выберите только количество, а названия глав и параграфов отправьте на следующем шаге."),
+        "bob_kurs": "В курсовой работе может быть 2 или 3 главы.",
+        "bob_bmi": "В ВКР всегда 3 главы.",
+        "misol": "• <code>{m}</code> → {izoh}", "misol_bob": "глав — {nb}: ",
+        "btn": "по {n}", "bobda": "глава {r} — {n}",
+        "ok": "✅ Структура плана: <b>глав — {nb}</b>: {tafsil} (всего параграфов: <b>{j}</b>).",
+        "x_format": "⚠️ Не понял. Напишите число параграфов в каждой главе (например <code>{misol}</code>) или нажмите кнопку.",
+        "x_bob_kurs": "⚠️ В курсовой работе 2 или 3 главы — напишите 2 или 3 числа: <code>3-4</code> или <code>3-3-3</code>.",
+        "x_bob_bmi": "⚠️ ВКР состоит из 3 глав — напишите 3 числа, например <code>3-4-3</code>.",
+        "x_reja": "⚠️ В одной главе может быть от {lo} до {hi} параграфов. Например: <code>{misol}</code>.",
+        "x_jami": "⚠️ Для этого объёма ({bet} стр.) всего должно быть от {lo} до {hi} параграфов. Например: <code>{misol}</code>.",
+    },
+    "en": {
+        "savol": ("🗂 <b>Plan structure</b>\n\n"
+                  "How many <b>sections</b> should each chapter have?\n"
+                  "Usually: <b>{nb} chapters</b>, <b>{nr}</b> sections each.\n\n"
+                  "👇 <b>Easiest way</b> — tap a button: every chapter gets that many sections.\n\n"
+                  "✍️ <b>Or type it yourself</b> — one number per chapter, separated by a dash. For example:\n"
+                  "{misollar}\n\n"
+                  "ℹ️ A chapter can have {lo} to {hi} sections. {bob}\n"
+                  "📄 The length stays the same ({bet} pages): more sections means shorter ones, fewer means more detailed ones.\n"
+                  "💡 If you already have a plan — choose only the numbers here and send the chapter and section titles at the next step."),
+        "bob_kurs": "A course work can have 2 or 3 chapters.",
+        "bob_bmi": "A graduation paper always has 3 chapters.",
+        "misol": "• <code>{m}</code> → {izoh}", "misol_bob": "{nb} chapters: ",
+        "btn": "{n} each", "bobda": "chapter {r}: {n}",
+        "ok": "✅ Plan structure: <b>{nb} chapters</b> — {tafsil} (<b>{j}</b> sections in total).",
+        "x_format": "⚠️ I didn't get that. Type the number of sections per chapter (e.g. <code>{misol}</code>) or tap a button.",
+        "x_bob_kurs": "⚠️ A course work has 2 or 3 chapters — type 2 or 3 numbers: <code>3-4</code> or <code>3-3-3</code>.",
+        "x_bob_bmi": "⚠️ A graduation paper has 3 chapters — type 3 numbers, e.g. <code>3-4-3</code>.",
+        "x_reja": "⚠️ A chapter can have {lo} to {hi} sections. For example: <code>{misol}</code>.",
+        "x_jami": "⚠️ For this length ({bet} pages) the total must be {lo} to {hi} sections. For example: <code>{misol}</code>.",
+    },
+}
+_KURS_REJA_MISOL = {"standart": ("3-4", "2-5", "3-3-3"), "katta": ("3-4-3", "4-5-4", "4-4"), "bmi": ("3-4-3", "4-4-5")}
+
+
+def _kurs_reja_t(cid: int) -> dict:
+    til = holat.get(cid, {}).get("til", "uz")
+    return _KURS_REJA_TX.get(til, _KURS_REJA_TX["uz"])
+
+
+def _kurs_reja_hajm(cid: int) -> str:
+    hajm = holat.get(cid, {}).get("kurs_hajm", "standart")
+    return hajm if hajm in kurs_ishi.HAJMLAR else "standart"
+
+
+def _kurs_reja_misol(hajm: str) -> str:
+    return "3-4" if kurs_ishi.HAJMLAR[hajm]["boblar"] == 2 else "3-4-3"
+
+
+def _kurs_reja_tafsil(cid: int, tuz: list) -> str:
+    t = _kurs_reja_t(cid)
+    return ", ".join(t["bobda"].format(r=kurs_ishi.ROMAN[i], n=n) for i, n in enumerate(tuz))
+
+
+def _kurs_reja_sora(cid: int):
+    """Titul ma'lumotlaridan keyin: har bobda nechta reja (paragraf) bo'lishini so'raydi (misollar bilan)."""
+    t = _kurs_reja_t(cid)
+    hajm = _kurs_reja_hajm(cid)
+    h = kurs_ishi.HAJMLAR[hajm]
+    std = kurs_ishi.tuzilma(hajm)
+    qatorlar = []
+    for m in _KURS_REJA_MISOL.get(hajm, ()):
+        tuz, _ = kurs_ishi.tuzilma_parse(hajm, m)
+        if tuz:
+            bosh = t["misol_bob"].format(nb=len(tuz)) if len(tuz) != len(std) else ""
+            qatorlar.append(t["misol"].format(m=m, izoh=bosh + _kurs_reja_tafsil(cid, tuz)))
+    kb = InlineKeyboardMarkup(row_width=4)
+    kb.add(*[InlineKeyboardButton(("✅ " if n == h["rejalar"] else "") + t["btn"].format(n=n), callback_data=f"kirj_{n}")
+             for n in kurs_ishi.tuzilma_variantlari(hajm)])
+    update_holat(cid, "qadam", "kurs_reja")
+    bot.send_message(cid, t["savol"].format(nb=len(std), nr=std[0], misollar="\n".join(qatorlar),
+                                            lo=kurs_ishi.REJA_MIN, hi=kurs_ishi.REJA_MAX,
+                                            bob=t["bob_bmi"] if hajm == "bmi" else t["bob_kurs"], bet=h["bet"]),
+                     reply_markup=kb, parse_mode="HTML")
+
+
+def _kurs_reja_qabul(cid: int, tuz: list):
+    t = _kurs_reja_t(cid)
+    update_holat(cid, "kurs_reja", [int(n) for n in tuz])
+    bot.send_message(cid, t["ok"].format(nb=len(tuz), tafsil=_kurs_reja_tafsil(cid, tuz), j=sum(tuz)), parse_mode="HTML")
+    try:
+        h = holat.get(cid, {})
+        log_action(uid=cid, full_name=users_db.get("users_info", {}).get(str(cid), {}).get("ism", ""),
+                   username=users_db.get("users_info", {}).get(str(cid), {}).get("username", "—"),
+                   til=h.get("til", "uz"), action_type="🗂 Reja tuzilishi tanlandi",
+                   content=f"{h.get('kurs_hajm', 'standart')}: " + "-".join(str(n) for n in tuz))
+    except Exception:
+        pass
+
+
+@bot.callback_query_handler(func=lambda c: (c.data or "").startswith("kirj_"))
+def cb_kurs_reja(call):
+    cid = call.message.chat.id
+    try:
+        bot.answer_callback_query(call.id)
+        bot.edit_message_reply_markup(cid, call.message.message_id, reply_markup=None)
+    except Exception:
+        pass
+    if holat.get(cid, {}).get("qadam") != "kurs_reja":
+        return
+    hajm = _kurs_reja_hajm(cid)
+    tuz, xato = kurs_ishi.tuzilma_parse(hajm, call.data[5:])
+    if not tuz:
+        _kurs_reja_sora(cid)
+        return
+    _kurs_reja_qabul(cid, tuz)
+    _yaratish(call.message, is_docx=True)
+
+
+@bot.message_handler(func=_q("kurs_reja"))
+def h_kurs_reja(msg):
+    cid = msg.chat.id
+    if _is_back(msg):
+        return
+    t = _kurs_reja_t(cid)
+    hajm = _kurs_reja_hajm(cid)
+    h = kurs_ishi.HAJMLAR[hajm]
+    misol = _kurs_reja_misol(hajm)
+    tuz, xato = kurs_ishi.tuzilma_parse(hajm, msg.text or "")
+    if not tuz:
+        lo, hi = kurs_ishi.JAMI_REJA[hajm]
+        matn = {
+            "bob": t["x_bob_bmi"] if hajm == "bmi" else t["x_bob_kurs"],
+            "reja": t["x_reja"].format(lo=kurs_ishi.REJA_MIN, hi=kurs_ishi.REJA_MAX, misol=misol),
+            "jami": t["x_jami"].format(bet=h["bet"], lo=lo, hi=hi, misol=misol),
+        }.get(xato) or t["x_format"].format(misol=misol)
+        bot.send_message(cid, matn, parse_mode="HTML")
+        return
+    _kurs_reja_qabul(cid, tuz)
     _yaratish(msg, is_docx=True)
 
 # ═══════════════════════════════════════════════
@@ -18596,6 +18985,7 @@ def _yaratish(msg, is_docx: bool):
                         theme=h.get("ppt_theme", "akademik"),
                         doc_lang=h.get("ppt_doc_til"),
                         tpl_path=h.get("ppt_tpl"),
+                        reja=h.get("ppt_reja"),
                     )
 
                 prog.delete()
@@ -18632,6 +19022,7 @@ def _yaratish(msg, is_docx: bool):
                     "ism":   ism,
                     "soni":  h["soni"],
                     "ppt_theme": h.get("ppt_theme", "akademik"),
+                    "ppt_reja": h.get("ppt_reja"),
                     "last_doc": {
                         "tur":   "pptx",
                         "mavzu": mavzu,
@@ -18696,6 +19087,7 @@ def _yaratish(msg, is_docx: bool):
                     "kurs_taqrizchi": h.get("kurs_taqrizchi", ""),
                     "kurs_kafedra": h.get("kurs_kafedra", ""),
                     "kurs_shahar": h.get("kurs_shahar", ""),
+                    "kurs_reja": h.get("kurs_reja"),
                     "last_doc": {
                         "tur":   "docx",
                         "mavzu": mavzu,
